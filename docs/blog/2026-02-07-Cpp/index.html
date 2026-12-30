@@ -114,71 +114,66 @@ unique_ptr и shared_ptr</a></li>
 </ol>
 </details>
 </div>
+<h2 id="stdweak_ptr-weak-pointer">std::weak_ptr : Weak Pointer</h2>
 <p><a
-href="https://en.cppreference.com/w/cpp/memory/weak_ptr.html">weak_ptr</a></p>
+href="https://en.cppreference.com/w/cpp/memory/weak_ptr.html">https://en.cppreference.com/w/cpp/memory/weak_ptr.html</a></p>
 <p>Указатель, не владеющий объектом. “Пара” для Shared Pointer. Объектом
 он не владеет, но на равных с <code>shared_ptr</code> правах владеет
 блоком с метаданными.</p>
 <p>Учебная имплементация, в которой много чего не хватает: <a
-href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-weak-h-L5">Gist
-· file-weak-h-L5</a></p>
-<h2 id="использование">Использование</h2>
-<p><code>weak_ptr</code> можно создать пустым или из
+href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-weak-h-L5">https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-weak-h-L5</a></p>
+<h2 id="usage">Usage</h2>
+<p><code>weak_ptr</code> можно создать только пустым или из
 <code>shared_ptr</code>. “Наполнить” <code>weak_ptr</code> также можно
 присваиванием <code>shared_ptr</code>.</p>
 <p><code>API</code>, на мой взгляд, очень элегантное.
 <code>weak_ptr</code> не дает доступа к объекту, но если объект еще жив
 - дает создать <code>shared_ptr</code>, тем самым “залочив” объект.
 Метод так и называется - <code>lock</code>.</p>
+<pre><code>Creates a new std::shared_ptr that shares ownership of the managed object. If there is no managed object, i.e. *this is empty, then the returned shared_ptr also is empty.</code></pre>
 <p>Если на момент вызова <code>lock</code> объект уже уничтожен -
 вернется пустой <code>shared_ptr</code>. Альтернатива - создать
 <code>shared_ptr</code> через конструктор, передав туда
 <code>weak_ptr</code>, но в случае, если объект уничтожен - прилетит
 исключение.</p>
-<h2 id="указатель-на-элемент-массива">Указатель на элемент массива</h2>
+<h2 id="alias-pointer">Alias pointer</h2>
 <p>Я не нашел в <code>reference</code> и LLM меня убеждало в обратном,
 но исходя из эксперимента <code>alias shared pointer</code> при
 преобразовании в <code>weak pointer</code> сохраняет
 <code>alias</code></p>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;memory&gt;</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> base_ptr <span class="op">=</span> <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="dt">int</span><span class="op">[]&gt;(</span><span class="kw">new</span> <span class="dt">int</span><span class="op">[</span><span class="dv">2</span><span class="op">]);</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    base_ptr<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">123</span><span class="op">;</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    base_ptr<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="dv">456</span><span class="op">;</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> ptr_1 <span class="op">=</span> <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>base_ptr<span class="op">,</span> <span class="op">&amp;</span>base_ptr<span class="op">.</span>get<span class="op">()[</span><span class="dv">1</span><span class="op">]);</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;ptr_1 = &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">*</span>ptr_1 <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> weak <span class="op">=</span> <span class="bu">std::</span>weak_ptr<span class="op">(</span>ptr_1<span class="op">);</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> ptr_2 <span class="op">=</span> weak<span class="op">.</span>lock<span class="op">();</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;ptr_2 = &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">*</span>ptr_2 <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<pre class="text"><code>$ ./a.out
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> base_ptr <span class="op">=</span> <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="dt">int</span><span class="op">[]&gt;(</span><span class="kw">new</span> <span class="dt">int</span><span class="op">[</span><span class="dv">2</span><span class="op">]);</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    base_ptr<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">123</span><span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    base_ptr<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="dv">456</span><span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> ptr_1 <span class="op">=</span> <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>base_ptr<span class="op">,</span> <span class="op">&amp;</span>base_ptr<span class="op">.</span>get<span class="op">()[</span><span class="dv">1</span><span class="op">]);</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;ptr_1 = &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">*</span>ptr_1 <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> weak <span class="op">=</span> <span class="bu">std::</span>weak_ptr<span class="op">(</span>ptr_1<span class="op">);</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> ptr_2 <span class="op">=</span> weak<span class="op">.</span>lock<span class="op">();</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;ptr_2 = &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">*</span>ptr_2 <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ ./a.out
 ptr_1 = 456
 ptr_2 = 456</code></pre>
-<h2 id="время-жизни-блока-управления">Время жизни блока управления</h2>
+<h2 id="gotcha">gotcha</h2>
 <p>Интересный момент. Если создать <code>shared_ptr</code> через
-<code>std::shared_ptr&lt;Object&gt;(new Object)</code> - то обычно
-произойдут две аллокации. Одна на Object, одна на блок с метаданными.
-Если же создать через <code>std::make_shared&lt;Object&gt;()</code>, то
-обычно всего одна! И объект, на который указывает
-<code>shared_ptr</code> будет храниться прямо вместе с метаданными.</p>
+<code>std::shared_ptr{new Object}</code> - то произойдет две аллокации.
+Одна на Object, одна на блок с метаданными. Если же создать через
+<code>std::make_shared&lt;Object&gt;()</code>, то всего одна! И объект,
+на который указывает <code>shared_ptr</code> будет храниться прямо
+вместе с метаданными.</p>
 <p>И тут получается, что если жив хоть один <code>weak_ptr</code> при
-<code>shared_count == 0</code> - будет вызван деструктор, но при
-совместном размещении память под объект и блок управления ещё не
-освободится. Блок с метаданными нельзя уничтожать пока есть хоть один
-<code>weak_ptr</code>. Если выделить большой кусок памяти через
+<code>shared_count == 0</code> - будет вызван деструктор, но память не
+будет освобождена. Блок с метаданными нельзя уничтожать пока есть хоть
+один <code>weak_ptr</code>. Если выделить большой кусок памяти через
 <code>make_shared</code> - может быть болезненно.</p>
 <figure>
-<img src="images/photo_60@07-02-2026_10-12-46.jpg"
-alt="Иллюстрация к заметке о weak_ptr" />
-<figcaption aria-hidden="true">Иллюстрация к заметке о
-weak_ptr</figcaption>
+<img src="images/photo_60@07-02-2026_10-12-46.jpg" alt="Photo" />
+<figcaption aria-hidden="true">Photo</figcaption>
 </figure>
 <hr />
 <p>← <a href="../2026-01-24-Cpp/index.html">Кто владеет объектом?
