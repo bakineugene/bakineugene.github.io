@@ -234,6 +234,11 @@ href="https://www.st.com/resource/en/reference_manual/rm0008-.pdf#page=161">та
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    GPIOC_ODR <span class="op">&amp;=</span> <span class="op">~</span>GPIOC13<span class="op">;</span></span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">500000</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{}</span></span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<blockquote>
+<p><strong>Примечание.</strong> При компиляции с оптимизацией
+<code>volatile</code> у счётчика <code>i</code> нужен, чтобы компилятор
+не удалил пустой цикл задержки.</p>
+</blockquote>
 <p>Итого: платка опять мигает как и в прошлый раз. Но теперь я понимаю
 что там происходит. Так что теперь я залил ту же прошивку, но с
 уважением =)</p>
