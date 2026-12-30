@@ -35,7 +35,7 @@ bakineugene.github.io/
 
 ```bash
 # Install dependencies (Ubuntu/Debian)
-sudo apt-get install pandoc make
+sudo apt-get install pandoc make rsync
 
 # Clone repository with submodules
 git clone --recursive https://github.com/bakineugene/bakineugene.github.io
@@ -68,10 +68,21 @@ Create Markdown files in `src/` directory. Use relative `.md` links – they wil
 
 ### Updating Resume
 ```bash
-cd resume
-npm install
-node generator.js
+git submodule update --init resume
+make resume-site
 ```
+
+The submodule tracks its generated HTML. The default `make` target publishes
+that HTML and the styles under `docs/resume/`. A checkout without the submodule
+uses the committed copy until the next clean build. Initialize the submodule
+before running `make clean`.
+
+To change the resume content, edit `resume/data.json` in the submodule and
+run `(cd resume && npm ci && node generator.js)` before `make resume-site`.
+Commit the generated HTML with the data in the resume repository, then update
+the submodule pointer and `docs/resume/` here. The resume template lives in
+`resume/index.markup`, and the screen and print styles live in `resume/css/`.
+The site copies these generated HTML and CSS files unchanged.
 
 ## Blog System
 
