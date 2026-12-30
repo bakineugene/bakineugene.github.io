@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2026-01-24" />
-  <title>Cpp</title>
+  <title>Кто владеет объектом? unique_ptr и shared_ptr</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -95,12 +95,26 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Cpp</h1>
+<h1 class="title">Кто владеет объектом? unique_ptr и shared_ptr</h1>
 <p class="author">Eugene</p>
 <p class="date">2026-01-24</p>
 </header>
-<p><em>14:22</em><br />
-Пройдемся теперь по умным указателям.</p>
+<div>
+<details><summary>Управление памятью в C++ · Часть 4 из 5</summary>
+<ol>
+<li><a href="../2025-12-29-Cpp/index.html">От new и delete к
+RAII</a></li>
+<li><a href="../2025-12-30-Cpp/index.html">Правило трёх и лишние
+копирования</a></li>
+<li><a href="../2026-01-06-Cpp/index.html">Семантика перемещения на
+примере SimpleArray</a></li>
+<li><strong>Кто владеет объектом? unique_ptr и shared_ptr</strong></li>
+<li><a href="../2026-02-07-Cpp/index.html">std::weak_ptr и время жизни
+объекта</a></li>
+</ol>
+</details>
+</div>
+<p>Пройдемся теперь по умным указателям.</p>
 <p>Умные указатели - это, конечно, очень крутая штука. После знакомства
 с ними появилось хоть какое-то понимание, как на C++ можно писать
 крупные проекты. Хотя я еще ни одного крупного проекта на плюсах не
@@ -108,12 +122,13 @@
 мазохизмом.</p>
 <p>Чтобы получше понять концепцию - написал самую базовую имплементацию:
 <a
-href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba">https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba</a></p>
-<p><strong>std::unique_ptr : Unique Pointer</strong></p>
+href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba">Gist</a></p>
+<h2 id="stdunique_ptr">std::unique_ptr</h2>
 <p>Первый из них - <code>std::unique_ptr</code> <a
-href="https://en.cppreference.com/w/cpp/memory/unique_ptr.html">https://en.cppreference.com/w/cpp/memory/unique_ptr.html</a>
+href="https://en.cppreference.com/w/cpp/memory/unique_ptr.html">unique_ptr</a>
 Моя упрощенная/учебная имплементация: <a
-href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-unique-h-L4">https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-unique-h-L4</a></p>
+href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-unique-h-L4">Gist
+· file-unique-h-L4</a></p>
 <p>Это как раз <code>movable only</code> тип, хранящий указатель на
 объект. На самом деле тут даже объяснять особо нечего. Все уже было
 сказано в посте про <code>RAII</code> и про move семантику. Но можно
@@ -128,9 +143,9 @@ href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-
 экземпляр <code>Object</code> конструктором по умолчанию.</p>
 <p>std::unique_ptr старается вести себя как обычный указатель Чтобы
 определить владеет ли указатель каким либо объектом - определен
-<code>operator bool</code> Определены операторы <code>operator*</code>,
-<code>operator-&gt;</code>, <code>operator[]</code> для доступа к
-завернутому объекту.</p>
+<code>operator bool</code></p>
+<p>Для доступа к объекту определены <code>operator*</code> и
+<code>operator-&gt;</code>, для массива — <code>operator[]</code>.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Foo <span class="op">{</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> bar<span class="op">{};</span></span>
@@ -143,40 +158,33 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>ptr <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Foo<span class="op">&gt;();</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>ptr<span class="op">-&gt;</span>bar <span class="op">=</span> <span class="dv">42</span><span class="op">;</span></span></code></pre></div>
-<p>Кроме того можно: <code>T* get()</code> - получить доступ
-непосредственно к хранимому указателю <code>T* release()</code> -
-забрать хранимый указатель у <code>unique_ptr</code>. После этого вызова
-владение переходит вызывающему коду (ответственность за вызов delete)
-<code>reset(T*)</code> - позволяет завернуть в <code>unique_ptr</code>
-новый указатель (уничтожив старый) <code>swap(unique_ptr&amp;)</code> -
-позволяет поменять местами содержимое двух <code>unique_ptr</code></p>
-<p>Также есть возможность задавать <code>deleter</code> - но это
-необходимо только на случай, если заворачиваемый объект не умеет
-прибрать за собой - например был инициализирован C кодом</p>
-<p>#cpp #move_semantics #smart_pointers #memory #unique_ptr</p>
-<hr />
-<p><em>20:12</em><br />
-<strong>std::shared_ptr : Shared Pointer</strong></p>
+<p>Кроме того можно:</p>
+<ul>
+<li><code>T* get()</code> - получить доступ непосредственно к хранимому
+указателю</li>
+<li><code>T* release()</code> - забрать хранимый указатель у
+<code>unique_ptr</code>. После этого вызова владение переходит
+вызывающему коду (ответственность за вызов delete)</li>
+<li><code>reset(T*)</code> - позволяет завернуть в
+<code>unique_ptr</code> новый указатель (уничтожив старый)</li>
+<li><code>swap(unique_ptr&amp;)</code> - позволяет поменять местами
+содержимое двух <code>unique_ptr</code></li>
+</ul>
+<p>Также есть возможность задавать <code>deleter</code>, например для
+освобождения ресурсов, выделенных кодом на C.</p>
+<h2 id="stdshared_ptr">std::shared_ptr</h2>
 <p>Это указатель, который позволяет поделить владение объектом. Когда
 последний <code>shared_ptr</code> будет уничтожен - он прихватит с собой
 и managed объект.</p>
 <p><a
-href="https://en.cppreference.com/w/cpp/memory/shared_ptr.html">https://en.cppreference.com/w/cpp/memory/shared_ptr.html</a></p>
+href="https://en.cppreference.com/w/cpp/memory/shared_ptr.html">shared_ptr</a></p>
 <p>Сильно упрощенная версия: <a
-href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-shared-h-L1">https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-shared-h-L1</a></p>
+href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-shared-h-L1">Gist
+· file-shared-h-L1</a></p>
 <p>Объяснение устройства с картинками: <a
-href="https://ddanilov.me/shared-ptr-is-evil/">https://ddanilov.me/shared-ptr-is-evil/</a></p>
-<pre><code>In a typical implementation, shared_ptr holds only two pointers:
-    the stored pointer (one returned by get());
-    a pointer to control block.</code></pre>
+href="https://ddanilov.me/shared-ptr-is-evil/">shared-ptr-is-evil</a></p>
 <p>Кроме самого указателя на managed объект - создаем и храним указатель
 на специальную вспомогательную структуру с метаданными.</p>
-<pre><code>The control block is a dynamically-allocated object that holds:
-    either a pointer to the managed object or the managed object itself;
-    the deleter (type-erased);
-    the allocator (type-erased);
-    the number of shared_ptrs that own the managed object;
-    the number of weak_ptrs that refer to the managed object.</code></pre>
 <p>Структура единая и для <code>shared</code> и для <code>weak</code>,
 поэтому содержит счетчики обоих типов указателей.</p>
 <p>При создании <code>ptr</code> инкрементит соответствующее число. При
@@ -187,52 +195,52 @@ href="https://ddanilov.me/shared-ptr-is-evil/">https://ddanilov.me/shared-ptr-is
 общем случае просто вызывается деструктор). Когда количество и shared и
 weak указателей == 0, уничтожается и структура с метаданными.</p>
 <p>Образно говоря, вот так (но на самом деле нет):</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">~</span>Shared<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span><span class="va">counter_</span><span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span><span class="va">counter_</span><span class="op">-&gt;</span>strong<span class="op">;</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><span class="va">counter_</span><span class="op">-&gt;</span>strong <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">delete</span> <span class="va">pointer_</span><span class="op">;</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><span class="va">counter_</span><span class="op">-&gt;</span>strong <span class="op">==</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> <span class="va">counter_</span><span class="op">-&gt;</span>weak <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="kw">delete</span> <span class="va">counter_</span><span class="op">;</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p><strong>Usage</strong></p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">~</span>Shared<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span><span class="va">counter_</span><span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span><span class="va">counter_</span><span class="op">-&gt;</span>strong<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><span class="va">counter_</span><span class="op">-&gt;</span>strong <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">delete</span> <span class="va">pointer_</span><span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><span class="va">counter_</span><span class="op">-&gt;</span>strong <span class="op">==</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> <span class="va">counter_</span><span class="op">-&gt;</span>weak <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        <span class="kw">delete</span> <span class="va">counter_</span><span class="op">;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h3 id="использование">Использование</h3>
 <p>Использование <code>std::shared_ptr</code> в целом похоже на
 <code>std::unique_ptr</code></p>
 <p>Для создания можно применять конструктор, передав в него
 <code>new Object</code> или
 <code>unique_ptr&lt;Object&gt;&amp;&amp;</code>, либо воспользоваться
 ф-цией <code>std::make_shared&lt;Object&gt;()</code>.</p>
-<p>Добавились функции <code>unique</code> и <code>use_count</code> для
-получении информации о кол-ве <code>shared_ptr</code> пользователей.</p>
-<p><strong>different pointers</strong></p>
-<p>Можно заметить, вот такую интересную фразу в implementation
-details:</p>
-<pre><code>The pointer held by the shared_ptr directly is the one returned by get(), while the pointer/object held by the control block is the one that will be deleted when the number of shared owners reaches zero. These pointers are not necessarily equal.</code></pre>
-<p>Указатель возвращаемый из get() может не указывать на managed object.
-Добиться такого можно используя <code>aliasing constructor</code>:</p>
-<pre><code>The aliasing constructor: constructs a shared_ptr which shares ownership information with the initial value of r, but holds an unrelated and unmanaged pointer ptr. However, calling get() on this shared_ptr will always return a copy of ptr. It is the responsibility of the programmer to make sure that this ptr remains valid as long as this shared_ptr exists</code></pre>
+<p>Количество владельцев можно узнать с помощью
+<code>use_count()</code>.</p>
+<h3 id="указатель-на-элемент-массива">Указатель на элемент массива</h3>
+<p>Указатель, возвращаемый из <code>get()</code>, может не указывать на
+managed object. Добиться такого можно используя
+<code>aliasing constructor</code>.</p>
 <p>Т.е. мы можем получить указатель, который возвращает какое-то
 значение, являющееся составной частью managed объекта. При этом,
 несмотря на то, что из get() будет возвращаться совсем другой указатель
 - подсчет использований будет идти для “базового” managed объекта.</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> base_ptr <span class="op">=</span> <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="dt">int</span><span class="op">[]&gt;(</span><span class="kw">new</span> <span class="dt">int</span><span class="op">[</span><span class="dv">2</span><span class="op">]);</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    base_ptr<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">123</span><span class="op">;</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    base_ptr<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="dv">456</span><span class="op">;</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> ptr_0 <span class="op">=</span> <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>base_ptr<span class="op">,</span> <span class="op">&amp;</span>base_ptr<span class="op">.</span>get<span class="op">()[</span><span class="dv">0</span><span class="op">]);</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> ptr_1 <span class="op">=</span> <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>base_ptr<span class="op">,</span> <span class="op">&amp;</span>base_ptr<span class="op">.</span>get<span class="op">()[</span><span class="dv">1</span><span class="op">]);</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;ptr_0 = &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">*</span>ptr_0 <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;ptr_1 = &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">*</span>ptr_1 <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;base_ptr count = &quot;</span> <span class="op">&lt;&lt;</span> base_ptr<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<pre><code>$ ./a.out
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;memory&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> base_ptr <span class="op">=</span> <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="dt">int</span><span class="op">[]&gt;(</span><span class="kw">new</span> <span class="dt">int</span><span class="op">[</span><span class="dv">2</span><span class="op">]);</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    base_ptr<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">123</span><span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    base_ptr<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> <span class="dv">456</span><span class="op">;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> ptr_0 <span class="op">=</span> <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>base_ptr<span class="op">,</span> <span class="op">&amp;</span>base_ptr<span class="op">.</span>get<span class="op">()[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> ptr_1 <span class="op">=</span> <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>base_ptr<span class="op">,</span> <span class="op">&amp;</span>base_ptr<span class="op">.</span>get<span class="op">()[</span><span class="dv">1</span><span class="op">]);</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;ptr_0 = &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">*</span>ptr_0 <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;ptr_1 = &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">*</span>ptr_1 <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;base_ptr count = &quot;</span> <span class="op">&lt;&lt;</span> base_ptr<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre class="text"><code>$ ./a.out
 ptr_0 = 123
 ptr_1 = 456
 base_ptr count = 3</code></pre>
@@ -240,7 +248,12 @@ base_ptr count = 3</code></pre>
 <p>Но, если создать кольцевую зависимость между разными managed
 объектами - то память никогда не освободится. Тут то и приходит на
 помощь weak_ptr</p>
-<p>#cpp #smart_pointers #memory #shared_ptr</p>
+<hr />
+<p>← <a href="../2026-01-06-Cpp/index.html">Семантика перемещения на
+примере SimpleArray</a><br />
+<a href="../../series/cpp-memory.html">Оглавление серии</a><br />
+<a href="../2026-02-07-Cpp/index.html">std::weak_ptr и время жизни
+объекта</a> →</p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

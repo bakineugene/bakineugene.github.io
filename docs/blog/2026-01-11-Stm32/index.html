@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2026-01-11" />
-  <title>Stm32</title>
+  <title>Два примера прерываний на STM32 — SysTick и EXTI</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -95,53 +95,80 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Stm32</h1>
+<h1 class="title">Два примера прерываний на STM32 — SysTick и EXTI</h1>
 <p class="author">Eugene</p>
 <p class="date">2026-01-11</p>
 </header>
-<p><em>19:47</em><br />
-<strong>SysTick исключение</strong></p>
-<p><a
-href="https://arm-software.github.io/CMSIS_5/Core/html/group__SysTick__gr.html">https://arm-software.github.io/CMSIS_5/Core/html/group__SysTick__gr.html</a></p>
+<div>
+<details><summary>Прерывания в STM32 · Часть 2 из 2</summary>
+<ol>
+<li><a href="../2026-01-08-Interrupts/index.html">Исключения, прерывания
+и NVIC в STM32</a></li>
+<li><strong>Два примера прерываний на STM32 — SysTick и
+EXTI</strong></li>
+</ol>
+</details>
+</div>
+<h2 id="systick">SysTick</h2>
 <p>Самый простой таймер для настройки. Нужно вызвать всего одну CMSIS
-функцию <code>SysTick_Config(ticks_count)</code>: вся магия обращения к
-правильным регистрам произойдет внутри. Таймер вызовет исключение через
-<code>ticks_count</code> тиков.</p>
-<p>Для <code>ticks_count</code> максимальное значение 24bit - 1 ==
-<code>16 777 215</code> Удобно оперировать долей от
-<code>SystemCoreClock</code>, например:</p>
+функцию <a
+href="https://arm-software.github.io/CMSIS_5/Core/html/group__SysTick__gr.html"><code>SysTick_Config(ticks_count)</code></a>:
+вся магия обращения к правильным регистрам произойдет внутри. Таймер
+вызовет исключение через <code>ticks_count</code> тиков.</p>
+<p>Максимальное значение 24-битного регистра <code>LOAD</code> — 16 777
+215. В <a
+href="https://github.com/ARM-software/CMSIS_5/blob/5.9.0/CMSIS/Core/Include/core_cm3.h">реализации
+CMSIS</a> в него записывается <code>ticks_count - 1</code>, поэтому
+максимальный аргумент функции — 16 777 216 тактов.</p>
+<p>Удобно оперировать долей от <code>SystemCoreClock</code>,
+например:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>SysTick_Config<span class="op">(</span>SystemCoreClock <span class="op">/</span> <span class="dv">1000</span><span class="op">))</span> <span class="op">{</span>  <span class="co">// 1 мс</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">/*</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">     * Может вернуть 1 (failure)</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">     * Тогда попадем в этот блок</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">     */</span>  </span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">     */</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Чтобы <code>SystemCoreClock</code> содержал актуальное значение -
-необходимо вызвать <code>SystemCoreClockUpdate</code> после правок RCC
-конфигурации</p>
-<p><a
-href="https://arm-software.github.io/CMSIS_6/main/Core/group__system__init__gr.html">https://arm-software.github.io/CMSIS_6/main/Core/group__system__init__gr.html</a></p>
+необходимо вызвать <a
+href="https://arm-software.github.io/CMSIS_6/main/Core/group__system__init__gr.html"><code>SystemCoreClockUpdate</code></a>
+после правок RCC конфигурации</p>
 <p>Пример обработчика:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> SysTick_Handler<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    UpdateBlinkTime<span class="op">();</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>#stm32 #interrupts #systick</p>
-<hr />
-<p><em>19:57</em><br />
-<strong>EXTI исключение</strong></p>
-<p>Для использования EXTI необходимо подать питание на AFIO (Alternate
-Function Input Output), отвечающее за конфигурацию I/O портов, а не
-только за альтернативные функции.</p>
-<pre><code>To read/write the AFIO_EVCR, AFIO_MAPR and AFIO_EXTICRX registers, the AFIO clock
-should first be enabled.</code></pre>
-<p><strong>RM0008 9.4.3 - 9.4.6 External interrupt configuration
-register [1..4] (AFIO_EXTICR[1..4])</strong></p>
-<pre><code>EXTICR1 - pins 0..3
-EXTICR2 - pins 4..7
-EXTICR3 - pins 8..11
-EXTICR4 - pins 12..15</code></pre>
-<p><strong>RM0008 10.2.5 External interrupt/event line
-mapping</strong></p>
+<h2 id="exti">EXTI</h2>
+<p>Для настройки маршрутизации EXTI на STM32F1 необходимо включить
+тактирование AFIO (Alternate Function Input/Output).</p>
+<h3 id="выбор-порта-в-afio">Выбор порта в AFIO</h3>
+<p><a
+href="https://www.st.com/resource/en/reference_manual/rm0008-.pdf">RM0008</a>,
+разделы 9.4.3–9.4.6 и 10.2.5.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Регистр</th>
+<th>Линии EXTI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EXTICR1</td>
+<td>0–3</td>
+</tr>
+<tr class="even">
+<td>EXTICR2</td>
+<td>4–7</td>
+</tr>
+<tr class="odd">
+<td>EXTICR3</td>
+<td>8–11</td>
+</tr>
+<tr class="even">
+<td>EXTICR4</td>
+<td>12–15</td>
+</tr>
+</tbody>
+</table>
 <p>Все пины с одинаковым номером обрабатываются одной “линией” EXTI. Для
 настройки линии есть 4 бита в EXTICR регистрах, чтобы выбрать, с какого
 именно порта мы будем “ловить” исключение. Т.е. нельзя одновременно
@@ -154,13 +181,13 @@ mapping</strong></p>
 0101: PF[x] pin
 0110: PG[x] pin</code></pre>
 <p>Сделал пару макросов для настройки EXTICR</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RESET_EXTICR</span><span class="op">(</span><span class="pp">exti</span><span class="op">,</span><span class="pp"> pin</span><span class="op">)</span><span class="pp"> AFIO</span><span class="op">-&gt;</span><span class="pp">EXTICR</span><span class="op">[</span><span class="pp">exti </span><span class="op">-</span><span class="pp"> </span><span class="dv">1</span><span class="op">]</span><span class="pp"> </span><span class="op">&amp;=</span><span class="pp"> </span><span class="op">~</span><span class="pp">AFIO_EXTICR</span><span class="op">##</span><span class="pp">exti</span><span class="op">##</span><span class="pp">_EXTI</span><span class="op">##</span><span class="pp">pin</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define SET_EXTICR</span><span class="op">(</span><span class="pp">exti</span><span class="op">,</span><span class="pp"> pin</span><span class="op">,</span><span class="pp"> port</span><span class="op">)</span><span class="pp"> AFIO</span><span class="op">-&gt;</span><span class="pp">EXTICR</span><span class="op">[</span><span class="pp">exti </span><span class="op">-</span><span class="pp"> </span><span class="dv">1</span><span class="op">]</span><span class="pp"> </span><span class="op">|=</span><span class="pp"> AFIO_EXTICR</span><span class="op">##</span><span class="pp">exti</span><span class="op">##</span><span class="pp">_EXTI</span><span class="op">##</span><span class="pp">pin</span><span class="op">##</span><span class="pp">_</span><span class="op">##</span><span class="pp">port</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>RESET_EXTICR<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">9</span><span class="op">);</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>SET_EXTICR<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">9</span><span class="op">,</span> PB<span class="op">);</span></span></code></pre></div>
-<p><strong>RM0008 10.2.4 Functional description</strong></p>
-<p>В этом разделе описывается принципиальная схема работы с EXTI.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RESET_EXTICR</span><span class="op">(</span><span class="pp">reg</span><span class="op">,</span><span class="pp"> pin</span><span class="op">)</span><span class="pp"> </span><span class="op">\</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="pp">    </span><span class="op">(</span><span class="pp">AFIO</span><span class="op">-&gt;</span><span class="pp">EXTICR</span><span class="op">[(</span><span class="pp">reg</span><span class="op">)</span><span class="pp"> </span><span class="op">-</span><span class="pp"> </span><span class="dv">1</span><span class="op">]</span><span class="pp"> </span><span class="op">&amp;=</span><span class="pp"> </span><span class="op">~</span><span class="pp">AFIO_EXTICR</span><span class="op">##</span><span class="pp">reg</span><span class="op">##</span><span class="pp">_EXTI</span><span class="op">##</span><span class="pp">pin</span><span class="op">)</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define SET_EXTICR</span><span class="op">(</span><span class="pp">reg</span><span class="op">,</span><span class="pp"> pin</span><span class="op">,</span><span class="pp"> port</span><span class="op">)</span><span class="pp"> </span><span class="op">\</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="pp">    </span><span class="op">(</span><span class="pp">AFIO</span><span class="op">-&gt;</span><span class="pp">EXTICR</span><span class="op">[(</span><span class="pp">reg</span><span class="op">)</span><span class="pp"> </span><span class="op">-</span><span class="pp"> </span><span class="dv">1</span><span class="op">]</span><span class="pp"> </span><span class="op">|=</span><span class="pp"> AFIO_EXTICR</span><span class="op">##</span><span class="pp">reg</span><span class="op">##</span><span class="pp">_EXTI</span><span class="op">##</span><span class="pp">pin</span><span class="op">##</span><span class="pp">_</span><span class="op">##</span><span class="pp">port</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>RESET_EXTICR<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">9</span><span class="op">);</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>SET_EXTICR<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">9</span><span class="op">,</span> PB<span class="op">);</span></span></code></pre></div>
+<h3 id="настройка-exti">Настройка EXTI</h3>
 <ol type="1">
 <li><code>Hardware interrupt selection</code> - Настроить обработку
 прерывания в ответ на событие</li>
@@ -171,58 +198,73 @@ mapping</strong></p>
 </ol>
 <p>Интересный пункт про возможность задавать реакцию периферии Но пока
 больше интересен пункт 1</p>
-<pre><code>To configure the 20 lines as interrupt sources, use the following procedure:
-* Configure the mask bits of the 20 Interrupt lines (EXTI_IMR)
-* Configure the Trigger Selection bits of the Interrupt lines (EXTI_RTSR and EXTI_FTSR)
-* Configure the enable and mask bits that control the NVIC IRQ channel mapped to the 
-  External Interrupt Controller (EXTI) so that an interrupt coming from one of
-  the 20 lines can be correctly acknowledged</code></pre>
-<p><strong>RM0008 10.3 EXTI registers</strong></p>
-<p>Регистры для управления EXTI</p>
-<p><code>EXTI_IMR</code> для включения прерывания <code>EXTI_EMR</code>
-для включения реакции периферии <code>EXTI_RTSR</code> (Rising Trigger
-Selection) для включения реакции по восходящему фронту
-<code>EXTI_FTSR</code> (Falling Trigger Selection) для включения реакции
-по нисходящему фронту <code>EXTI_SWIER</code> (Software Interrupt Event)
-для запроса прерывания <code>EXTI_PR</code> (Pending) При обработке
-прерывания мы должны сбрасывать этот бит записывая туда 1</p>
-<pre><code>This bit is set when the selected edge event arrives on the external interrupt line. This bit is
-cleared by writing a 1 into the bit or by changing the sensitivity of the edge detector.</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Регистр</th>
+<th>За что отвечает</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>IMR</code></td>
+<td>Пропускать ли запрос прерывания</td>
+</tr>
+<tr class="even">
+<td><code>EMR</code></td>
+<td>Разрешить ли событие</td>
+</tr>
+<tr class="odd">
+<td><code>RTSR</code></td>
+<td>Реагировать на переход из 0 в 1</td>
+</tr>
+<tr class="even">
+<td><code>FTSR</code></td>
+<td>Реагировать на переход из 1 в 0</td>
+</tr>
+<tr class="odd">
+<td><code>SWIER</code></td>
+<td>Сформировать запрос программно</td>
+</tr>
+<tr class="even">
+<td><code>PR</code></td>
+<td>Узнать, на каких линиях есть запрос, и сбросить их флаги</td>
+</tr>
+</tbody>
+</table>
 <p>Тоже временно добавил макросов. Возможно потом пойму, что это
 неудобно, но пока хочется и CMSIS и читаемого кода</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define ENABLE_EXTI</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp"> EXTI</span><span class="op">-&gt;</span><span class="pp">IMR </span><span class="op">|=</span><span class="pp"> EXTI_IMR_MR</span><span class="op">##</span><span class="pp">pin</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define ENABLE_EXTI_FALLING</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp"> EXTI</span><span class="op">-&gt;</span><span class="pp">FTSR </span><span class="op">|=</span><span class="pp"> EXTI_FTSR_TR</span><span class="op">##</span><span class="pp">pin</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define DISABLE_EXTI_FALLING</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp"> EXTI</span><span class="op">-&gt;</span><span class="pp">FTSR </span><span class="op">&amp;=</span><span class="pp"> </span><span class="op">~</span><span class="pp">EXTI_FTSR_TR</span><span class="op">##</span><span class="pp">pin</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define ENABLE_EXTI_RISING</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp"> EXTI</span><span class="op">-&gt;</span>RTSR<span class="pp"> </span><span class="op">|=</span><span class="pp"> EXTI_RTSR_TR</span><span class="op">##</span><span class="pp">pin</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#define DISABLE_EXTI_RISING</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp"> EXTI</span><span class="op">-&gt;</span>RTSR<span class="pp"> </span><span class="op">&amp;=</span><span class="pp"> </span><span class="op">~</span><span class="pp">EXTI_RTSR_TR</span><span class="op">##</span><span class="pp">pin</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RESET_EXTI_PENDING</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp"> EXTI</span><span class="op">-&gt;</span><span class="pp">PR </span><span class="op">=</span><span class="pp"> EXTI_PR_PR</span><span class="op">##</span><span class="pp">pin</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#define EXTI_PENDING</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp"> EXTI</span><span class="op">-&gt;</span><span class="pp">PR </span><span class="op">&amp;</span><span class="pp"> EXTI_PR_PR</span><span class="op">##</span><span class="pp">pin</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>ENABLE_EXTI<span class="op">(</span><span class="dv">9</span><span class="op">);</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>ENABLE_EXTI_FALLING<span class="op">(</span><span class="dv">9</span><span class="op">);</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>DISABLE_EXTI_RISING<span class="op">(</span><span class="dv">9</span><span class="op">);</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>RESET_EXTI_PENDING<span class="op">(</span><span class="dv">9</span><span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define ENABLE_EXTI</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp">         </span><span class="op">(</span><span class="pp">EXTI</span><span class="op">-&gt;</span><span class="pp">IMR </span><span class="op">|=</span><span class="pp"> EXTI_IMR_MR</span><span class="op">##</span><span class="pp">pin</span><span class="op">)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define ENABLE_EXTI_FALLING</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp"> </span><span class="op">(</span><span class="pp">EXTI</span><span class="op">-&gt;</span><span class="pp">FTSR </span><span class="op">|=</span><span class="pp"> EXTI_FTSR_TR</span><span class="op">##</span><span class="pp">pin</span><span class="op">)</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define DISABLE_EXTI_RISING</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp"> </span><span class="op">(</span><span class="pp">EXTI</span><span class="op">-&gt;</span>RTSR<span class="pp"> </span><span class="op">&amp;=</span><span class="pp"> </span><span class="op">~</span><span class="pp">EXTI_RTSR_TR</span><span class="op">##</span><span class="pp">pin</span><span class="op">)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RESET_EXTI_PENDING</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp">  </span><span class="op">(</span><span class="pp">EXTI</span><span class="op">-&gt;</span><span class="pp">PR </span><span class="op">=</span><span class="pp"> EXTI_PR_PR</span><span class="op">##</span><span class="pp">pin</span><span class="op">)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#define EXTI_PENDING</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp">        </span><span class="op">(</span><span class="pp">EXTI</span><span class="op">-&gt;</span><span class="pp">PR </span><span class="op">&amp;</span><span class="pp"> EXTI_PR_PR</span><span class="op">##</span><span class="pp">pin</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>ENABLE_EXTI<span class="op">(</span><span class="dv">9</span><span class="op">);</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>ENABLE_EXTI_FALLING<span class="op">(</span><span class="dv">9</span><span class="op">);</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>DISABLE_EXTI_RISING<span class="op">(</span><span class="dv">9</span><span class="op">);</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>RESET_EXTI_PENDING<span class="op">(</span><span class="dv">9</span><span class="op">);</span></span></code></pre></div>
 <p>После настройки необходимо активировать прерывание</p>
 <pre><code>NVIC_EnableIRQ(EXTI9_5_IRQn);</code></pre>
-<p><strong>Прерывания</strong></p>
+<h3 id="групповые-прерывания">Групповые прерывания</h3>
 <p><code>EXTI0</code>, <code>EXTI1</code>, <code>EXTI2</code>,
 <code>EXTI3</code>, <code>EXTI4</code>, <code>EXTI9_5</code>,
 <code>EXTI15_10</code></p>
-<p>Я было думал, что у stm32 на каждую ногу можно повесить по
-обработчику, но и тут не обошлось без групповых. Разве что, в отличии от
+<p>Я было думал, что у STM32 на каждую ногу можно повесить по
+обработчику, но и тут не обошлось без групповых. Разве что, в отличие от
 AVR, с помощью Pending флага можно в точности узнать на какой ножке
 произошло “событие”.</p>
-<p>Pending флаг нужно сбрасывать вручную:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RESET_EXTI_PENDING</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp"> EXTI</span><span class="op">-&gt;</span><span class="pp">PR </span><span class="op">=</span><span class="pp"> EXTI_PR_PR</span><span class="op">##</span><span class="pp">pin</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define EXTI_PENDING</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp"> EXTI</span><span class="op">-&gt;</span><span class="pp">PR </span><span class="op">&amp;</span><span class="pp"> EXTI_PR_PR</span><span class="op">##</span><span class="pp">pin</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> EXTI9_5_IRQHandler<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>EXTI_PENDING<span class="op">(</span><span class="dv">9</span><span class="op">))</span> <span class="op">{</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        RESET_EXTI_PENDING<span class="op">(</span><span class="dv">9</span><span class="op">);</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        BlinkSecondLED<span class="op">();</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>#stm32 #interrupts #exti</p>
+<p>Pending флаг нужно сбрасывать вручную, записывая единицу в
+соответствующий бит <code>EXTI-&gt;PR</code>.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> EXTI9_5_IRQHandler<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>EXTI_PENDING<span class="op">(</span><span class="dv">9</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>        RESET_EXTI_PENDING<span class="op">(</span><span class="dv">9</span><span class="op">);</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>        BlinkSecondLED<span class="op">();</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<hr />
+<p>← <a href="../2026-01-08-Interrupts/index.html">Исключения,
+прерывания и NVIC в STM32</a><br />
+<a href="../../series/stm32-interrupts.html">Оглавление серии</a></p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

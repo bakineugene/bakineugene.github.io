@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2025-12-30" />
-  <title>Cpp</title>
+  <title>Правило трёх и лишние копирования</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -95,14 +95,28 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Cpp</h1>
+<h1 class="title">Правило трёх и лишние копирования</h1>
 <p class="author">Eugene</p>
 <p class="date">2025-12-30</p>
 </header>
-<p><em>22:48</em><br />
-Часть №2 Правило трех</p>
+<div>
+<details><summary>Управление памятью в C++ · Часть 2 из 5</summary>
+<ol>
+<li><a href="../2025-12-29-Cpp/index.html">От new и delete к
+RAII</a></li>
+<li><strong>Правило трёх и лишние копирования</strong></li>
+<li><a href="../2026-01-06-Cpp/index.html">Семантика перемещения на
+примере SimpleArray</a></li>
+<li><a href="../2026-01-24-Cpp/index.html">Кто владеет объектом?
+unique_ptr и shared_ptr</a></li>
+<li><a href="../2026-02-07-Cpp/index.html">std::weak_ptr и время жизни
+объекта</a></li>
+</ol>
+</details>
+</div>
+<h2 id="правило-трёх">Правило трёх</h2>
 <p><a
-href="https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6">https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6</a></p>
+href="https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6">Gist</a></p>
 <p>Итак, у нас есть класс для управления памятью с помощью RAII
 паттерна.</p>
 <p>Однако сейчас он небезопасен для использования. При присваивании или
@@ -118,111 +132,100 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array<span class="op">(</span><span class="dv">100</span><span class="op">);</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_2<span class="op">;</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>array_2 <span class="op">=</span> array<span class="op">;</span></span></code></pre></div>
-<p>Приведет к:</p>
-<pre class="shell"><code>free(): double free detected in tcache 2
+<p>Двойное освобождение памяти приводит к неопределённому поведению.
+Пример сообщения об ошибке</p>
+<pre class="text"><code>free(): double free detected in tcache 2
 Aborted (core dumped)</code></pre>
 <p>По этой причине сформулировано “правило трех” (на самом деле -
 правило пяти, но об этом позже). <a
-href="https://en.cppreference.com/w/cpp/language/rule_of_three.html">https://en.cppreference.com/w/cpp/language/rule_of_three.html</a></p>
+href="https://en.cppreference.com/w/cpp/language/rule_of_three.html">rule_of_three</a></p>
 <p>Если определен деструктор - скорее всего, также нужно определить
 конструктор копирования (<a
-href="https://en.cppreference.com/w/cpp/language/copy_constructor.html">https://en.cppreference.com/w/cpp/language/copy_constructor.html</a>)
+href="https://en.cppreference.com/w/cpp/language/copy_constructor.html">copy_constructor</a>)
 и оператор копирования (<a
-href="https://en.cppreference.com/w/cpp/language/as_operator.html">https://en.cppreference.com/w/cpp/language/as_operator.html</a>).
+href="https://en.cppreference.com/w/cpp/language/as_operator.html">as_operator</a>).
 Итого 3! Копирование в таких классах должно быть “глубоким”, с
 выделением нового блока памяти и копированием всех данных.</p>
 <div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">(</span><span class="at">const</span> SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> other<span class="op">):</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>        <span class="va">memory_</span><span class="op">{</span><span class="kw">new</span> T<span class="op">[</span>other<span class="op">.</span><span class="va">size_</span><span class="op">]},</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        <span class="va">size_</span><span class="op">{</span>other<span class="op">.</span><span class="va">size_</span><span class="op">}</span> <span class="op">{</span></span>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>SimpleArray<span class="op">(</span><span class="at">const</span> SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> other<span class="op">):</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">memory_</span><span class="op">{</span><span class="kw">new</span> T<span class="op">[</span>other<span class="op">.</span><span class="va">size_</span><span class="op">]},</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">size_</span><span class="op">{</span>other<span class="op">.</span><span class="va">size_</span><span class="op">}</span> <span class="op">{</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>copy<span class="op">(</span>other<span class="op">.</span><span class="va">memory_</span><span class="op">,</span> other<span class="op">.</span><span class="va">memory_</span> <span class="op">+</span> <span class="va">size_</span><span class="op">,</span> <span class="va">memory_</span><span class="op">);</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>copy<span class="op">(</span>other<span class="op">.</span><span class="va">memory_</span><span class="op">,</span> other<span class="op">.</span><span class="va">memory_</span> <span class="op">+</span> <span class="va">size_</span><span class="op">,</span> <span class="va">memory_</span><span class="op">);</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>SimpleArray<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        <span class="kw">delete</span><span class="op">[]</span> <span class="va">memory_</span><span class="op">;</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="op">~</span>SimpleArray<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">delete</span><span class="op">[]</span> <span class="va">memory_</span><span class="op">;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><span class="at">const</span> SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> other<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span><span class="kw">this</span> <span class="op">==</span> <span class="op">&amp;</span>other<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="op">*</span><span class="kw">this</span><span class="op">;</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>SimpleArray<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><span class="at">const</span> SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> other<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><span class="kw">this</span> <span class="op">==</span> <span class="op">&amp;</span>other<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">*</span><span class="kw">this</span><span class="op">;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>        T<span class="op">*</span> memory_copy <span class="op">=</span> <span class="kw">new</span> T<span class="op">[</span>other<span class="op">.</span><span class="va">size_</span><span class="op">];</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>copy<span class="op">(</span>other<span class="op">.</span><span class="va">memory_</span><span class="op">,</span> other<span class="op">.</span><span class="va">memory_</span> <span class="op">+</span> other<span class="op">.</span><span class="va">size_</span><span class="op">,</span> memory_copy<span class="op">);</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    T<span class="op">*</span> memory_copy <span class="op">=</span> <span class="kw">new</span> T<span class="op">[</span>other<span class="op">.</span><span class="va">size_</span><span class="op">];</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>copy<span class="op">(</span>other<span class="op">.</span><span class="va">memory_</span><span class="op">,</span> other<span class="op">.</span><span class="va">memory_</span> <span class="op">+</span> other<span class="op">.</span><span class="va">size_</span><span class="op">,</span> memory_copy<span class="op">);</span></span>
 <span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>        <span class="va">size_</span> <span class="op">=</span> other<span class="op">.</span><span class="va">size_</span><span class="op">;</span></span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>        <span class="kw">delete</span><span class="op">[]</span> <span class="va">memory_</span><span class="op">;</span></span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>        <span class="va">memory_</span> <span class="op">=</span> memory_copy<span class="op">;</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="va">size_</span> <span class="op">=</span> other<span class="op">.</span><span class="va">size_</span><span class="op">;</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">delete</span><span class="op">[]</span> <span class="va">memory_</span><span class="op">;</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="va">memory_</span> <span class="op">=</span> memory_copy<span class="op">;</span></span>
 <span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">*</span><span class="kw">this</span><span class="op">;</span></span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
-<p>#cpp #memory</p>
-<hr />
-<p><em>13:21</em><br />
-Часть №2.5 Лишние копирования</p>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">*</span><span class="kw">this</span><span class="op">;</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h2 id="лишние-копирования">Лишние копирования</h2>
 <p>Теперь класс ведет себя корректно при присваивании и копировании.
 Однако мы получаем лишние копирования в ситуациях, когда задействованы
 “временные” короткоживущие объекты.</p>
-<p>Это должно было быть начало части 3, но я подзастрял с демонстрацией
-лишних копирований. Оказалось, что добиться их не так просто из-за
-оптимизаций, избегающих копирования - copy elision (<a
-href="https://en.cppreference.com/w/cpp/language/copy_elision.html">https://en.cppreference.com/w/cpp/language/copy_elision.html</a>)</p>
-<p>Я хотел продемострировать лишнее копирование, добавив оператор
+<p>Я подзастрял с демонстрацией лишних копирований. Оказалось, что
+добиться их не так просто из-за оптимизаций, избегающих копирования -
+copy elision (<a
+href="https://en.cppreference.com/w/cpp/language/copy_elision.html">copy_elision</a>)</p>
+<p>Я хотел продемонстрировать лишнее копирование, добавив оператор
 <code>+</code>, объединяющий два массива, а также добавив логирование в
 конструктор копирования и оператор копирующего присваивания:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;</span> operator<span class="op">+(</span><span class="dt">const</span> SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> other<span class="op">)</span> <span class="dt">const</span> <span class="op">{</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>        SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;</span> result<span class="op">(</span>size_ <span class="op">+</span> other<span class="op">.</span>size_<span class="op">);</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>        std<span class="op">::</span>copy<span class="op">(</span>memory_<span class="op">,</span> memory_ <span class="op">+</span> size_<span class="op">,</span> result<span class="op">.</span>memory_<span class="op">);</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        std<span class="op">::</span>copy<span class="op">(</span>other<span class="op">.</span>memory_<span class="op">,</span> other<span class="op">.</span>memory_ <span class="op">+</span> other<span class="op">.</span>size_<span class="op">,</span> result<span class="op">.</span>memory_ <span class="op">+</span> size_<span class="op">);</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> result<span class="op">;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
-<p>Место вызова:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="kw">operator</span><span class="op">+(</span><span class="at">const</span> SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> other<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;</span> result<span class="op">(</span><span class="va">size_</span> <span class="op">+</span> other<span class="op">.</span><span class="va">size_</span><span class="op">);</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>copy<span class="op">(</span><span class="va">memory_</span><span class="op">,</span> <span class="va">memory_</span> <span class="op">+</span> <span class="va">size_</span><span class="op">,</span> result<span class="op">.</span><span class="va">memory_</span><span class="op">);</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>copy<span class="op">(</span>other<span class="op">.</span><span class="va">memory_</span><span class="op">,</span> other<span class="op">.</span><span class="va">memory_</span> <span class="op">+</span> other<span class="op">.</span><span class="va">size_</span><span class="op">,</span> result<span class="op">.</span><span class="va">memory_</span> <span class="op">+</span> <span class="va">size_</span><span class="op">);</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result<span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Место вызова</p>
 <div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_4 <span class="op">=</span> array_2 <span class="op">+</span> array_3<span class="op">;</span></span></code></pre></div>
-<p>Однако в этом случае они не вызываются из-за NRVO (Named Return Value
-Optimization). Вместо создания временного объекта компилятор
-конструирует объект сразу в памяти, зарезервированной для возвращаемого
-значения.</p>
-<pre><code>In a return statement in a function with a class return type, when the operand is the name of a non-volatile object obj with automatic storage duration (other than a function parameter or a handler parameter), the copy-initialization of the result object can be omitted by constructing obj directly into the function call’s result object. This variant of copy elision is known as named return value optimization (NRVO).</code></pre>
-<p>При этом отдельно выделяется URVO - оптимизация для возвращения
-безымянного значения. Она проще, безопаснее и, со стандарта C++17
-является обязательной!</p>
-<pre><code>When a class object target is copy-initialized with a temporary class object obj that has not been bound to a reference, the copy-initialization can be omitted by constructing obj directly into target. This variant of copy elision is known as unnamed return value optimization (URVO). Since C++17, URVO is mandatory and no longer considered a form of copy elision; </code></pre>
-<p>Пример:</p>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_6 <span class="op">=</span> <span class="op">[](){</span> <span class="cf">return</span> SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span><span class="dv">100</span><span class="op">);</span> <span class="op">}();</span></span></code></pre></div>
-<p>К гарантированным оптимизациям также относятся любые цепочки из
-“временных” безымянных объектов:</p>
-<div class="sourceCode" id="cb10"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_5<span class="op">(</span>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span><span class="dv">100</span><span class="op">)));</span></span></code></pre></div>
-<p>Наконец, удалось добиться копирования в том случае, когда компилятор
-заранее не способен определить, какой объект будет возвращен из
-функции:</p>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> maybe_fun <span class="op">=</span> <span class="op">[](</span><span class="dt">bool</span> what<span class="op">){</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> temp1 <span class="op">=</span> SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span><span class="dv">100</span><span class="op">);</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> temp2 <span class="op">=</span> SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;();</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>what<span class="op">)</span> <span class="cf">return</span> temp1<span class="op">;</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span> <span class="cf">return</span> temp2<span class="op">;</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    cout <span class="op">&lt;&lt;</span> <span class="st">&quot;create array_7&quot;</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_7 <span class="op">=</span> maybe_fun<span class="op">(</span><span class="kw">true</span><span class="op">);</span></span></code></pre></div>
-<pre><code>create array_4
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_4 <span class="op">=</span> array_2 <span class="op">+</span> array_3<span class="op">;</span></span></code></pre></div>
+<p>В этом примере компилятор применил NRVO (Named Return Value
+Optimization). Объект <code>result</code> конструируется сразу в памяти,
+зарезервированной для результата вызова.</p>
+<p>В C++17 в следующих примерах с безымянными объектами того же типа
+промежуточные копии не создаются.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_5<span class="op">(</span>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span><span class="dv">100</span><span class="op">)));</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_6 <span class="op">=</span> <span class="op">[](){</span> <span class="cf">return</span> SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span><span class="dv">100</span><span class="op">);</span> <span class="op">}();</span></span></code></pre></div>
+<p>Наконец, удалось добиться копирования в примере с двумя локальными
+массивами.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> maybe_fun <span class="op">=</span> <span class="op">[](</span><span class="dt">bool</span> what<span class="op">){</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> temp1 <span class="op">=</span> SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span><span class="dv">100</span><span class="op">);</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> temp2 <span class="op">=</span> SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;();</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>what<span class="op">)</span> <span class="cf">return</span> temp1<span class="op">;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span> <span class="cf">return</span> temp2<span class="op">;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;create array_7&quot;</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_7 <span class="op">=</span> maybe_fun<span class="op">(</span><span class="kw">true</span><span class="op">);</span></span></code></pre></div>
+<pre class="text"><code>create array_4
 create array_5
 create array_6
 create array_7
 constructor copy</code></pre>
 <p>Вот наконец оно - лишнее копирование! Для борьбы с ним и существует
 семантика перемещения.</p>
-<p>#cpp #memory #move_semantics</p>
 <hr />
-<p><em>17:10</em><br />
-С наступающим</p>
-<p><a href="https://xkcd.com/835/">https://xkcd.com/835/</a> <a
-href="https://xkcd.ru/835/">https://xkcd.ru/835/</a> <img
-src="images/photo_55@31-12-2025_17-10-01.jpg" alt="Photo" /></p>
+<p>← <a href="../2025-12-29-Cpp/index.html">От new и delete к
+RAII</a><br />
+<a href="../../series/cpp-memory.html">Оглавление серии</a><br />
+<a href="../2026-01-06-Cpp/index.html">Семантика перемещения на примере
+SimpleArray</a> →</p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

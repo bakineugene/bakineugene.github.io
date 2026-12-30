@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2025-12-14" />
-  <title>Stm32</title>
+  <title>Перенос мигалки с STM32F1 на G0</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -31,57 +31,39 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Stm32</h1>
+<h1 class="title">Перенос мигалки с STM32F1 на G0</h1>
 <p class="author">Eugene</p>
 <p class="date">2025-12-14</p>
 </header>
-<p><em>00:31</em><br />
-Сегодня в качестве эксперимента попробовал получить из HAL проекта
+<div>
+<details><summary>STM32 с нуля · Часть 5 из 5</summary>
+<ol>
+<li><a href="../2025-10-19-STM32-GPIO/index.html">Как зажечь светодиод
+на STM32 через регистры</a></li>
+<li><a href="../2025-11-06-Cmsis/index.html">Мигалка на STM32F1 с
+CMSIS</a></li>
+<li><a href="../2025-12-08-Stm32/index.html">Мигалка на SPL и где искать
+документацию</a></li>
+<li><a href="../2025-12-12-Stm32/index.html">Почему после CubeMX
+прошивка загружалась только с Reset</a></li>
+<li><strong>Перенос мигалки с STM32F1 на G0</strong></li>
+</ol>
+</details>
+</div>
+<p>Сегодня в качестве эксперимента попробовал получить из HAL проекта
 одного семейства (F1) stm32 проект для другого семейства (G0) stm32
 простой заменой репозиториев hal и cmsis на соответствующие версии</p>
 <p>Фокус не особо удался. Все таки надо читать документацию 😅</p>
-<p>Во первых для G0 почему-то не положили скрипт линкера в cmsis Во
-вторых файлы с настройками все же существенно отличаются.</p>
-<p>Сгенерировал проект в cubemx и почистил по аналогии с предыдущим (<a
-href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/">https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/</a>)</p>
-<p>#stm32 #hal #cubemx <a
-href="videos/video_11@14-12-2025_00-31-25.mp4">Video:
-videos/video_11@14-12-2025_00-31-25.mp4</a></p>
+<p>Во-первых, для G0 почему-то не положили скрипт линкера в cmsis
+Во-вторых, файлы с настройками все же существенно отличаются.</p>
+<p>Сгенерировал проект в CubeMX и почистил по аналогии с предыдущим (<a
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/">stm32-g0-cubemx-hal-blink</a>)</p>
+<p><a href="videos/video_11@14-12-2025_00-31-25.mp4">Видео с
+результатом</a></p>
 <hr />
-<p><em>17:10</em><br />
-Я обзавелся гирляндой для программистов.</p>
-<p>Типа такой: <a
-href="https://ozon.ru/t/8Ds9UT3">https://ozon.ru/t/8Ds9UT3</a></p>
-<p>К счастью сначала потренировался на небольших кусочках светодиодных
-лент, т.к. каким-то умудрился сжечь парочку светодиодов.</p>
-<p>В общем оно работает. Режимы работы пока придумываю. Среди вариантов
-обязательно должна быть сортировка. Где-то я видел такое видео 😂</p>
-<p>#ws2812 <a href="videos/video_12@14-12-2025_17-10-21.mp4">Video:
-videos/video_12@14-12-2025_17-10-21.mp4</a></p>
-<hr />
-<p><em>20:06</em><br />
-<a
-href="https://github.com/bakineugene/atmega_new_years_lights">https://github.com/bakineugene/atmega_new_years_lights</a></p>
-<p>В итоге, чтобы завести “огоньки” я воспользовался “гайверовской”
-библиотечкой “tinyLED” (<a
-href="https://github.com/GyverLibs/microLED">https://github.com/GyverLibs/microLED</a>)</p>
-<p>Ссылка на “microLED”, а внутри есть header only cpp библиотечка
-tinyLED (<a
-href="https://github.com/GyverLibs/microLED/blob/470f4f5a1aabb362cd584b7be62b6afc44fae37f/src/tinyLED.h">https://github.com/GyverLibs/microLED/blob/470f4f5a1aabb362cd584b7be62b6afc44fae37f/src/tinyLED.h</a>)</p>
-<p>Так я “внезапно” узнал, что у avr и arm тулзов под линукс есть не
-только C компилятор, но и C++ 😅</p>
-<p>Библиотечка изначально написана под Arduino, но с парой
-<code>#define</code> ее можно использовать без всякого ардуино.</p>
-<p>Немного замеров</p>
-<p>100 RGB LED светодиодов</p>
-<p>Белый цвет + “яркость 250/255” = 4.5 Ватт Желтый цвет + “яркость
-250/255” ~ 3.4 Ватт Желтый цвет + “яркость 150/255” ~ 1.8 Ватт “Радужный
-цвет” + “яркость 150/255” ~ 1.55 Ватт</p>
-<p>Ну и с “точностью” цветопередачи у данной гирлянды (или библиотеки)
-все не очень хорошо. Если врубать не на полную мощность - то цвет сильно
-“уходит в красный” и приходится уменьшать кол-во красного, чтобы цвет
-соответствовал задуманному.</p>
-<p>#ws2812 #avr #atmega</p>
+<p>← <a href="../2025-12-12-Stm32/index.html">Почему после CubeMX
+прошивка загружалась только с Reset</a><br />
+<a href="../../series/stm32.html">Оглавление серии</a></p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

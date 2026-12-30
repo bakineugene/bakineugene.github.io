@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Eugene" />
+  <meta name="dcterms.date" content="2025-10-19" />
+  <title>Как зажечь светодиод на STM32 через регистры</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<div class="nav-home">
+<p><a href="https://bakineugene.github.io/">На главную</a></p>
+</div>
+<header id="title-block-header">
+<h1 class="title">Как зажечь светодиод на STM32 через регистры</h1>
+<p class="author">Eugene</p>
+<p class="date">2025-10-19</p>
+</header>
+<div>
+<details><summary>STM32 с нуля · Часть 1 из 5</summary>
+<ol>
+<li><strong>Как зажечь светодиод на STM32 через регистры</strong></li>
+<li><a href="../2025-11-06-Cmsis/index.html">Мигалка на STM32F1 с
+CMSIS</a></li>
+<li><a href="../2025-12-08-Stm32/index.html">Мигалка на SPL и где искать
+документацию</a></li>
+<li><a href="../2025-12-12-Stm32/index.html">Почему после CubeMX
+прошивка загружалась только с Reset</a></li>
+<li><a href="../2025-12-14-Stm32/index.html">Перенос мигалки с STM32F1
+на G0</a></li>
+</ol>
+</details>
+</div>
+<p>Разбираюсь с кодом инициализации stm32 (форкнул репозиторий <a
+href="https://github.com/bakineugene/stm32-blink/">stm32-blink</a>)</p>
+<h2 id="карта-памяти">Карта памяти</h2>
+<p>Есть <a
+href="https://www.st.com/resource/en/datasheet/stm32f103c6.pdf#page=11">datasheet</a>,
+а есть <a
+href="https://www.st.com/resource/en/reference_manual/rm0008-.pdf">reference
+manual RM0008</a>.</p>
+<p>Т.е. для разработки нужен RM, а за какой-то спецификой RM посылает в
+datasheet конкретной модели.</p>
+<p>Адреса в <code>linker.ld</code> для STM32F103C6</p>
+<pre><code>MEMORY
+{
+  FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 32K
+  RAM (xrw)  : ORIGIN = 0x20000000, LENGTH = 10K
+}</code></pre>
+<figure>
+<img src="../2025-10-18-Cpp/images/photo_40@19-10-2025_22-51-59.jpg"
+alt="Начало флеш-памяти и SRAM на карте памяти" />
+<figcaption aria-hidden="true">Начало флеш-памяти и SRAM на карте
+памяти</figcaption>
+</figure>
+<h2 id="инициализация-периферии">Инициализация периферии</h2>
+<p>Периферия - это все, что не память и CPU. GPIO порты, таймеры, ADC,
+i2c, spi, usart и вообще все встроенное в чип, что может предложить
+конкретная модель stm32.</p>
+<p>Вся периферия подключена через шины AHB и APB. Первая Advanced
+High-Performance Bus, вторая Advanced Peripheral Bus.</p>
+<figure>
+<img src="../2025-10-18-Cpp/images/photo_41@19-10-2025_22-52-00.jpg"
+alt="Порт GPIOC и шина APB2 на блок-схеме STM32F103" />
+<figcaption aria-hidden="true">Порт GPIOC и шина APB2 на блок-схеме
+STM32F103</figcaption>
+</figure>
+<p>Для работы с GPIOC нужно включить тактирование порта.</p>
+<p>Включить периферию - означает “затактировать” ее. Т.е. начать
+подавать на нее тактирующие импульсы. После чего можно настроить работу
+самой периферии.</p>
+<p>Для настройки мы обращаемся к некоторым блокам памяти, называемым
+регистрами. В STM32 регистры периферии обычно имеют размер 32 бита.</p>
+<p>Регистры объединены в логические блоки. Начало каждого блока
+регистров (его адрес) можно найти в разделе <code>3.3 Memory map</code>
+документа RM0008.</p>
+<p>Например для настройки тактирования периферии используется блок
+регистров RCC (<code>0x40021000</code> -
+<code>Reset and clock control</code>).</p>
+<h2 id="тактирование-gpioc">Тактирование GPIOC</h2>
+<p>Идем дальше</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdint.h&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_BASE </span><span class="bn">0x40021000</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_APB2ENR </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span>RCC_BASE<span class="pp"> </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x18</span><span class="op">))</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_IOPCEN </span><span class="op">(</span><span class="dv">1</span><span class="bu">U</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> </span><span class="dv">4</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>RCC_APB2ENR <span class="op">|=</span> RCC_IOPCEN<span class="op">;</span></span></code></pre></div>
+<p>Откуда взялся RCC_BASE - уже понятно.</p>
+<p>Поскольку задача - мигать встроенным в BluePill светодиодом (GPIOC
+13), а GPIOx подключены к APB2 - нам нужен регистр управления
+тактированием для APB2 - называется RCC_APB2ENR.</p>
+<figure>
+<img src="../2025-10-18-Cpp/images/photo_42@20-10-2025_12-40-50.jpg"
+alt="Регистр RCC_APB2ENR и бит включения порта C" />
+<figcaption aria-hidden="true">Регистр RCC_APB2ENR и бит включения порта
+C</figcaption>
+</figure>
+<p>С этой схемы мы берем и 0x18 адрес регистра в блоке и смещение 4 для
+IOPC_EN</p>
+<p>Переключая IOPC_EN в 1 - включаем тактирование для GPIOC порта</p>
+<h2 id="настройка-pc13">Настройка PC13</h2>
+<p>Добрались до регистров, работающих с пинами.</p>
+<p><strong>CRL, CRH</strong> (Configuration Register Low/High) Первый
+отведен под конфигурацию для пинов с 0 по 7, второй для пинов с 8 по
+15</p>
+<p>Позволяет задать MODE (режим)</p>
+<pre><code>00: Input mode (reset state)
+01: Output mode, max speed 10 MHz.
+10: Output mode, max speed 2 MHz.
+11: Output mode, max speed 50 MHz.</code></pre>
+<p>Еще два бита позволяют задать конфигурацию</p>
+<pre><code>Для выхода (Output):
+00: Push-Pull - можем подтянуть к земле/питанию
+01: Open-Drain можем подтянуть к земле/подвесить в воздухе</code></pre>
+<figure>
+<img src="../2025-10-18-Cpp/images/photo_44@20-10-2025_23-09-02.jpg"
+alt="Начало блока GPIOC по адресу 0x40011000" />
+<figcaption aria-hidden="true">Начало блока GPIOC по адресу
+0x40011000</figcaption>
+</figure>
+<figure>
+<img src="../2025-10-18-Cpp/images/photo_43@20-10-2025_23-09-02.jpg"
+alt="В регистре CRH поля CNF13 и MODE13 занимают биты 23–20" />
+<figcaption aria-hidden="true">В регистре CRH поля CNF13 и MODE13
+занимают биты 23–20</figcaption>
+</figure>
+<p><a
+href="https://github.com/bakineugene/stm32-blink/blob/master/blinky-no-lib/src/main.c">Исходный
+код мигалки</a></p>
+<p>Мы берем адрес блока регистров GPIOC из таблицы (0x40011000)
+Добавляем оффсет для GPIOx_CRH (0x04) CRH - т.к. там лежат настройки 13
+пина</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_BASE </span><span class="bn">0x40011000</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_CRH </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x04</span><span class="op">))</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_ODR </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x0C</span><span class="op">))</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC13 </span><span class="op">(</span><span class="dv">1</span><span class="bu">U</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> </span><span class="dv">13</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">&amp;=</span> <span class="bn">0xFF0FFFFF</span><span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">|=</span> <span class="bn">0x00200000</span><span class="op">;</span></span></code></pre></div>
+<p><code>0x2</code> в двоичной записи — <code>0010</code>. Старшие два
+бита <code>00</code> задают push-pull, младшие <code>10</code> — выход с
+максимальной скоростью 2 МГц по <a
+href="https://www.st.com/resource/en/reference_manual/rm0008-.pdf#page=161">таблице
+режимов GPIO</a>.</p>
+<h2 id="регистры-idr-и-odr">Регистры IDR и ODR</h2>
+<p>IDR - для чтения (input) ODR - для записи (output)</p>
+<p>Для мигания мы используем 13 бит “выходного” регистра.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    GPIOC_ODR <span class="op">|=</span> GPIOC13<span class="op">;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">500000</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{}</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    GPIOC_ODR <span class="op">&amp;=</span> <span class="op">~</span>GPIOC13<span class="op">;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">500000</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{}</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Итого: платка опять мигает как и в прошлый раз. Но теперь я понимаю
+что там происходит. Так что теперь я залил ту же прошивку, но с
+уважением =)</p>
+<h3 id="дополнение-от-19-декабря">Дополнение от 19 декабря</h3>
+<p><a
+href="https://habr.com/ru/companies/timeweb/articles/787328/">Статья про
+настройку среды для работы с STM32 под Linux</a></p>
+<p>Я уже забыл, что конкретно ставил. Плюс дебаггер я так и не
+настраивал.</p>
+<hr />
+<p><a href="../../series/stm32.html">Оглавление серии</a><br />
+<a href="../2025-11-06-Cmsis/index.html">Мигалка на STM32F1 с CMSIS</a>
+→</p>
+<div class="nav-home">
+<p><a href="https://bakineugene.github.io/">На главную</a></p>
+</div>
+</body>
+</html>

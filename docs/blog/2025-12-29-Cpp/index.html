@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2025-12-29" />
-  <title>Cpp</title>
+  <title>От new и delete к RAII</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -95,83 +95,107 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Cpp</h1>
+<h1 class="title">От new и delete к RAII</h1>
 <p class="author">Eugene</p>
 <p class="date">2025-12-29</p>
 </header>
-<p><em>09:57</em><br />
-Про управление памятью в c++</p>
-<p>Часть №0</p>
-<p>Вместо ф-ций malloc/calloc в C++ для выделения памяти используется
-оператор new/new[] (<a
-href="https://en.cppreference.com/w/cpp/memory/new/operator_new.html">https://en.cppreference.com/w/cpp/memory/new/operator_new.html</a>).
+<div>
+<details><summary>Управление памятью в C++ · Часть 1 из 5</summary>
+<ol>
+<li><strong>От new и delete к RAII</strong></li>
+<li><a href="../2025-12-30-Cpp/index.html">Правило трёх и лишние
+копирования</a></li>
+<li><a href="../2026-01-06-Cpp/index.html">Семантика перемещения на
+примере SimpleArray</a></li>
+<li><a href="../2026-01-24-Cpp/index.html">Кто владеет объектом?
+unique_ptr и shared_ptr</a></li>
+<li><a href="../2026-02-07-Cpp/index.html">std::weak_ptr и время жизни
+объекта</a></li>
+</ol>
+</details>
+</div>
+<h2 id="выделение-и-освобождение-памяти">Выделение и освобождение
+памяти</h2>
+<p>Вместо функций <code>malloc</code> и <code>calloc</code> в C++ для
+выделения памяти используются выражения <code>new</code> и
+<code>new[]</code> (<a
+href="https://en.cppreference.com/w/cpp/memory/new/operator_new.html">operator_new</a>).
 Если не вдаваться в подробности (которых я толком пока не знаю), то
 можно думать о new как о malloc + вызов конструктора (инициализация).
 new можно переопределять как глобально, так и на уровне класса.</p>
-<p>Вместо ф-ции free используется выражение delete/delete[] (<a
-href="https://en.cppreference.com/w/cpp/language/delete.html">https://en.cppreference.com/w/cpp/language/delete.html</a>).
+<p>Вместо функции free используются выражения <code>delete</code> и
+<code>delete[]</code> (<a
+href="https://en.cppreference.com/w/cpp/language/delete.html">delete</a>).
 Опять же (очень упрощенно) можно его представить в виде пары вызовов -
 деструктор + free.</p>
 <p>В C++ появляются конструкторы и деструкторы (<a
-href="https://en.cppreference.com/w/cpp/language/destructor.html">https://en.cppreference.com/w/cpp/language/destructor.html</a>),
+href="https://en.cppreference.com/w/cpp/language/destructor.html">destructor</a>),
 с помощью которых можно инициализировать struct/class, а также “прибрать
 за собой”.</p>
-<p>Очень важная особенность: стандарт гарантирует, что деструктор будет
-вызван при выходе из области видимости объекта!</p>
-<p>Это важно, поскольку, в отличии от C - в плюсах появляются
-исключения, и просто освободить память при выходе из функции уже не
-получится.</p>
-<pre><code>A destructor is a special member function that is called when the lifetime of an object ends.
-The purpose of the destructor is to free the resources that the object may have acquired during its lifetime.</code></pre>
-<p>Часть №1 RAII</p>
-<p>На основе этих гарантий основан паттерн RAII (<a
-href="https://en.cppreference.com/w/cpp/language/raii.html">https://en.cppreference.com/w/cpp/language/raii.html</a>).</p>
+<p>При выходе из области видимости вызывается деструктор локального
+объекта с автоматическим временем хранения, если объект был полностью
+сконструирован.</p>
+<p>Это важно, поскольку, в отличие от C, в плюсах появляются исключения,
+и просто освободить память при выходе из функции уже не получится.</p>
+<h2 id="raii">RAII</h2>
+<p>На этих гарантиях основан паттерн RAII (<a
+href="https://en.cppreference.com/w/cpp/language/raii.html">raii</a>).</p>
 <p>Расшифровывается как Resource Acquisition Is Initialization -
 получение ресурса это инициализация (видимо инициализация объекта).
 Альтернативное название: SBRM (Scope‑Bound Resource Management) -
 управление ресурсами с помощью области видимости.</p>
 <p>Если нам важно не забыть про ресурс (память в данном случае) - мы
-привязываем его к некоторому объекту. * Храним указатель на ресурс
-внутри объекта * Память выделяем в конструкторе * Освобождаем в
-деструкторе При этом сам объект мы создаем на стеке. И при выходе из
-области видимости объекта память (или другой ресурс) освободится даже
-если выход произошел из-за исключения.</p>
+привязываем его к некоторому объекту.</p>
+<ul>
+<li>Храним указатель на ресурс внутри объекта</li>
+<li>Память выделяем в конструкторе</li>
+<li>Освобождаем в деструкторе</li>
+</ul>
+<p>При этом сам объект мы создаем на стеке. И при выходе из области
+видимости объекта память (или другой ресурс) освободится даже если выход
+произошел из-за исключения.</p>
 <p><a
-href="https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/6a5558956875524b2b16eb3df94b41d62e2d26eb">https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/6a5558956875524b2b16eb3df94b41d62e2d26eb</a></p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RAII <span class="op">{</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    RAII<span class="op">(</span>string name_input<span class="op">):</span> name<span class="op">{</span>name_input<span class="op">}</span> <span class="op">{</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        memory <span class="op">=</span> <span class="kw">new</span> <span class="dt">int</span><span class="op">[</span><span class="dv">100</span><span class="op">];</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;    constructor call for &quot;</span> <span class="op">&lt;&lt;</span> name  <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>RAII<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        <span class="kw">delete</span><span class="op">[]</span> memory<span class="op">;</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;    destructor call for &quot;</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span><span class="op">*</span> memory<span class="op">;</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    string name<span class="op">;</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;entering block 1&quot;</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        RAII raii<span class="op">(</span><span class="st">&quot;object 1&quot;</span><span class="op">);</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;leaving block 1&quot;</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span> <span class="op">{</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;entering block 2&quot;</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>        RAII raii<span class="op">(</span><span class="st">&quot;object 2&quot;</span><span class="op">);</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">throw</span> <span class="bu">std::</span>logic_error<span class="op">(</span><span class="st">&quot;error&quot;</span><span class="op">);</span></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;leaving block 2&quot;</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">catch</span> <span class="op">(</span><span class="bu">std::</span>logic_error a<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;catch block 2&quot;</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<pre class="shell"><code>entering block 1
+href="https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/6a5558956875524b2b16eb3df94b41d62e2d26eb">Gist</a></p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdexcept&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> <span class="kw">namespace</span> std<span class="op">;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RAII <span class="op">{</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    RAII<span class="op">(</span>string name_input<span class="op">):</span> name<span class="op">{</span>name_input<span class="op">}</span> <span class="op">{</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        memory <span class="op">=</span> <span class="kw">new</span> <span class="dt">int</span><span class="op">[</span><span class="dv">100</span><span class="op">];</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;    constructor call for &quot;</span> <span class="op">&lt;&lt;</span> name  <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>RAII<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        <span class="kw">delete</span><span class="op">[]</span> memory<span class="op">;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;    destructor call for &quot;</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span><span class="op">*</span> memory<span class="op">;</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    string name<span class="op">;</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;entering block 1&quot;</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        RAII raii<span class="op">(</span><span class="st">&quot;object 1&quot;</span><span class="op">);</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;leaving block 1&quot;</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;entering block 2&quot;</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        RAII raii<span class="op">(</span><span class="st">&quot;object 2&quot;</span><span class="op">);</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">throw</span> <span class="bu">std::</span>logic_error<span class="op">(</span><span class="st">&quot;error&quot;</span><span class="op">);</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;leaving block 2&quot;</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>logic_error<span class="op">&amp;)</span> <span class="op">{</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>        cout <span class="op">&lt;&lt;</span> <span class="st">&quot;catch block 2&quot;</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre class="text"><code>entering block 1
     constructor call for object 1
 leaving block 1
     destructor call for object 1
@@ -179,7 +203,10 @@ entering block 2
     constructor call for object 2
     destructor call for object 2
 catch block 2</code></pre>
-<p>#cpp #memory #raii</p>
+<hr />
+<p><a href="../../series/cpp-memory.html">Оглавление серии</a><br />
+<a href="../2025-12-30-Cpp/index.html">Правило трёх и лишние
+копирования</a> →</p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

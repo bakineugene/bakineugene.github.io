@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2026-01-08" />
-  <title>Interrupts</title>
+  <title>Исключения, прерывания и NVIC в STM32</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -95,41 +95,78 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Interrupts</h1>
+<h1 class="title">Исключения, прерывания и NVIC в STM32</h1>
 <p class="author">Eugene</p>
 <p class="date">2026-01-08</p>
 </header>
-<p><em>20:55</em><br />
-<strong>STM32: исключения/прерывания</strong></p>
-<p>Работа с прерываниями для STM32F10xxx подробно описана в
-<code>PM0056 (Programming Manual)</code></p>
-<p>В доках stm32 есть более “общее” понятие чем прерывания - это
-исключения. Для разработчика я пока не вижу между ними большой разницы.
-Почти у любого исключения есть IRQn - идентификатор запроса на
-прерывание, почти все обрабатываются через
-<code>NVIC (Nested vectored interrupt controller)</code>. Для каждого
-есть место в таблице векторов исключений.</p>
-<p>К системным исключениям относятся: <code>Reset</code>,
-<code>NMI</code> - исключения из исключений. Не управляются NVIC
-<code>Hard fault</code>, <code>Memory management fault</code>,
-<code>Bus fault</code>, <code>Usage fault</code> - ошибки
-<code>SVCall</code>, <code>PendSV</code> - исключения для имплементации
-<code>RTOS</code> <code>SysTick</code> - исключение при срабатывании
-<code>SysTick</code> таймера. Базовый таймер в STM32.</p>
-<p>Все остальное это прерывания (<code>Interrupt</code> or
-<code>IRQ</code>). Это исключения, запрошенные периферией или
-пользовательским кодом. Предназначено для коммуникации периферии с
-процессором. Системные исключения имеют отрицательный IRQn и
-настраиваются через <code>SCB_XXXX</code> регистры, а периферийные
-исключения имеют положительный IRQn и настраиваются через
-<code>NVIC_XXXX</code> регистры.</p>
-<p><strong>Обработчики исключений</strong></p>
+<div>
+<details><summary>Прерывания в STM32 · Часть 1 из 2</summary>
+<ol>
+<li><strong>Исключения, прерывания и NVIC в STM32</strong></li>
+<li><a href="../2026-01-11-Stm32/index.html">Два примера прерываний на
+STM32 — SysTick и EXTI</a></li>
+</ol>
+</details>
+</div>
+<p>Читаю про STM32 NVIC. Похоже, конспект опять будет в нескольких
+частях 🤯</p>
+<figure>
+<img src="images/photo_56@07-01-2026_16-26-25.jpg" alt="AVR и NVIC" />
+<figcaption aria-hidden="true">AVR и NVIC</figcaption>
+</figure>
+<h2 id="исключения-и-прерывания">Исключения и прерывания</h2>
+<p>В <a
+href="https://www.st.com/resource/en/programming_manual/pm0056-stm32f10xxx20xxx21xxxl1xxxx-cortexm3-programming-manual-stmicroelectronics.pdf#page=32">PM0056,
+руководстве по программированию Cortex-M3</a>, исключение — общее
+название для событий, при которых процессор переходит к обработчику.
+Прерывания от периферии тоже сюда попадают.</p>
+<p>Для разработчика я пока не вижу между ними большой разницы.</p>
+<ul>
+<li><strong>Системные исключения.</strong> Сюда относятся сброс, NMI,
+ошибки вроде HardFault, вызов системной службы SVCall, PendSV и таймер
+ядра SysTick.</li>
+<li><strong>Внешние прерывания.</strong> Внешние по отношению к ядру.
+Таймер на самом микроконтроллере вполне может быть источником такого
+прерывания. Запрос можно сформировать и программно.</li>
+</ul>
+<p>Разница хорошо видна в <a
+href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Include/stm32f103x6.h">заголовочном
+файле STM32F103x6</a>. У системных исключений, перечисленных в
+<code>IRQn_Type</code>, номера отрицательные. У внешних начинаются с
+нуля.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Имя в CMSIS</th>
+<th style="text-align: right;">IRQn</th>
+<th>Откуда приходит запрос</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SysTick_IRQn</code></td>
+<td style="text-align: right;">−1</td>
+<td>Таймер ядра</td>
+</tr>
+<tr class="even">
+<td><code>WWDG_IRQn</code></td>
+<td style="text-align: right;">0</td>
+<td>Оконный сторожевой таймер</td>
+</tr>
+<tr class="odd">
+<td><code>EXTI9_5_IRQn</code></td>
+<td style="text-align: right;">23</td>
+<td>Линии EXTI с 5 по 9</td>
+</tr>
+</tbody>
+</table>
+<h2 id="обработчики-исключений">Обработчики исключений</h2>
 <p>Адреса обработчиков исключений определены в таблице векторов
 исключений, которая задается в startup скрипте. Он поставляется с CMSIS,
 но можно и свой написать.</p>
 <p><a
-href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/gcc/startup_stm32f103x6.s#L129">https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/gcc/startup_stm32f103x6.s#L129</a></p>
-<p>Отрывок:</p>
+href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/gcc/startup_stm32f103x6.s#L129">Таблица
+векторов для STM32F103x6</a></p>
 <pre><code>g_pfnVectors:
 ...
   .word PendSV_Handler
@@ -145,62 +182,99 @@ href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2
 ...</code></pre>
 <p>Для каждого обработчика определено имя имплементирующей его функции,
 которую необходимо написать разработчику.</p>
-<pre><code>  .weak SysTick_Handler
-  .thumb_set SysTick_Handler,Default_Handler</code></pre>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode asm"><code class="sourceCode fasm"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>  .weak SysTick_Handler</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  .thumb_set SysTick_Handler<span class="op">,</span>Default_Handler</span></code></pre></div>
 <p>Если функции нет, а исключение прилетело - вместо нее подставляется
 бесконечный цикл.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co">  This is the code that gets called when the processor receives an</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"> *         unexpected interrupt.  This simply enters an infinite loop, preserving</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"> *         the system state for examination by a debugger.</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">*/</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>Default_Handler<span class="op">:</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>Infinite_Loop<span class="op">:</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  b Infinite_Loop</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode asm"><code class="sourceCode fasm"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Default_Handler:</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Infinite_Loop:</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  b Infinite_Loop</span></code></pre></div>
 <p>Интересно, что можно определить несколько “таблиц векторов” и менять
 сразу весь набор хендлеров, записав оффсет до альтернативной таблицы в
 регистр <code>SCB_VTOR</code>.</p>
-<p><strong>Управление прерываниями</strong></p>
+<h2 id="управление-прерываниями">Управление прерываниями</h2>
 <p>Практически идентично AVR</p>
-<p>Каждое исключение может быть в одном из состояний:
-<code>Inactive</code> - не активно и не запланировано
-<code>Pending</code> - запланировано для обработки. Определяется флагом
-в одном из регистров. <code>Active</code> - обрабатывается процессором
-прямщас <code>Active + Pending</code> - и обрабатывается и
-запланировано.</p>
-<p>Прерывания можно <strong>глобально включить/выключить</strong> по
-аналогии с sei()/cli() используя CMSIS функции:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> __disable_irq<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="co">// Disable Interrupts</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> __enable_irq<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="co">// Enable Interrupts</span></span></code></pre></div>
-<p>Конкретное <strong>прерывание можно включить/выключить</strong>
-используя специальные наборы регистров. Бит соответствует IRQn.</p>
-<p><code>NVIC_ISER[0..2] (Interrupt Set-Enable Register)</code> - Для
-включения прерывания
-<code>NVIC_ICER[0..2] (Interrupt Clear-Enable Register)</code> - Для
-выключения прерывания</p>
-<p>Также доступны CMSIS функции:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> NVIC_EnableIRQ<span class="op">(</span>IRQn_t IRQn<span class="op">)</span> <span class="co">// Enable IRQn</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> NVIC_DisableIRQ<span class="op">(</span>IRQn_t IRQn<span class="op">)</span> <span class="co">// Disable IRQn</span></span></code></pre></div>
-<p><strong>Pending</strong> состояние для прерываний управляется
-регистрами:
-<code>NVIC_ISPR[0..2] (Interrupt set-pending registers)</code> для
-установки pending
-<code>NVIC_ICPR[0..2] (Interrupt clear-pending registers)</code> для
-сброса pending
-<code>NVIC_STIR (Software Trigger Interrupt Register)</code> - Это
-отдельный регистр для программного вызова одного прерывания.</p>
-<p>Также доступны CMSIS функции:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> NVIC_SetPendingIRQ<span class="op">(</span>IRQn_t IRQn<span class="op">)</span> <span class="co">// Set IRQn pending</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> NVIC_ClearPendingIRQ<span class="op">(</span>IRQn_t IRQn<span class="op">)</span> <span class="co">// Clear IRQn pending status</span></span></code></pre></div>
-<p><strong>Активный статус</strong> можно посмотреть с помощью
-<code>NVIC_IABRx</code> - показывает какие прерывания обрабатываются
-(Active)</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">uint32_t</span> NVIC_GetActive <span class="op">(</span>IRQn_t IRQn<span class="op">)</span> <span class="co">//  Returns 1 for active, 0 for inactive</span></span></code></pre></div>
-<p>#interrupts #stm32</p>
-<hr />
-<p><em>20:55</em><br />
-Системные исключения управляются через отдельные регистры примерно так,
-как это сделано у AVR. Поэтому не вижу смысла пока в них
+<p>Каждое исключение может быть в одном из состояний:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Состояние</th>
+<th>Что происходит</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Inactive</td>
+<td>Запроса нет, обработчик не выполняется</td>
+</tr>
+<tr class="even">
+<td>Pending</td>
+<td>Запрос ждёт обработки</td>
+</tr>
+<tr class="odd">
+<td>Active</td>
+<td>Обработка началась и ещё не завершилась</td>
+</tr>
+<tr class="even">
+<td>Active + Pending</td>
+<td>Пока обрабатывали один запрос, поступил следующий</td>
+</tr>
+</tbody>
+</table>
+<h3 id="регистры-nvic-и-функции-cmsis">Регистры NVIC и функции
+CMSIS</h3>
+<p>Для внешнего прерывания с номером <code>irq</code> в CMSIS есть такие
+функции.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Задача</th>
+<th>Вызов</th>
+<th>Регистр NVIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Разрешить</td>
+<td><code>NVIC_EnableIRQ(irq)</code></td>
+<td>ISER</td>
+</tr>
+<tr class="even">
+<td>Запретить</td>
+<td><code>NVIC_DisableIRQ(irq)</code></td>
+<td>ICER</td>
+</tr>
+<tr class="odd">
+<td>Поставить запрос программно</td>
+<td><code>NVIC_SetPendingIRQ(irq)</code></td>
+<td>ISPR</td>
+</tr>
+<tr class="even">
+<td>Убрать ожидающий запрос</td>
+<td><code>NVIC_ClearPendingIRQ(irq)</code></td>
+<td>ICPR</td>
+</tr>
+<tr class="odd">
+<td>Проверить, ждёт ли запрос</td>
+<td><code>NVIC_GetPendingIRQ(irq)</code></td>
+<td>ISPR</td>
+</tr>
+<tr class="even">
+<td>Проверить, идёт ли обработка</td>
+<td><code>NVIC_GetActive(irq)</code></td>
+<td>IABR</td>
+</tr>
+</tbody>
+</table>
+<p>Для программного запроса есть ещё регистр <code>STIR</code>. А на
+роль знакомых по AVR <code>cli()</code> и <code>sei()</code> больше
+всего похожи <code>__disable_irq()</code> и <code>__enable_irq()</code>.
+Они меняют общую маску прерываний с настраиваемым приоритетом. NMI и
+HardFault под эту маску не попадают.</p>
+<p>Системные исключения управляются через отдельные регистры примерно
+так, как это сделано у AVR. Поэтому не вижу смысла пока в них
 закапываться.</p>
 <p>В принципе на данном уровне уже доступен тот же набор
 функциональности, что и AVR разработчику. Но NVIC также позволяет
@@ -209,7 +283,11 @@ href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2
 <p>P.S. Уперся в лимиты телеги 😢 Подключить что-ли премиум 🤔</p>
 <p>P.P.S. Премиум не дает писать больше 4096 символов 😕 Придется
 подружиться с сестрой таланта.</p>
-<p>#interrupts #stm32</p>
+<hr />
+<p><a href="../../series/stm32-interrupts.html">Оглавление
+серии</a><br />
+<a href="../2026-01-11-Stm32/index.html">Два примера прерываний на STM32
+— SysTick и EXTI</a> →</p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

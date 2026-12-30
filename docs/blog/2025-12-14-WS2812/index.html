@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Eugene" />
+  <meta name="dcterms.date" content="2025-12-14" />
+  <title>Первые огоньки на WS2812</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<div class="nav-home">
+<p><a href="https://bakineugene.github.io/">На главную</a></p>
+</div>
+<header id="title-block-header">
+<h1 class="title">Первые огоньки на WS2812</h1>
+<p class="author">Eugene</p>
+<p class="date">2025-12-14</p>
+</header>
+<div>
+<details><summary>Проект · Новогодняя гирлянда · Запись 1 из 6</summary>
+<ol>
+<li><strong>Первые огоньки на WS2812 и замеры мощности</strong></li>
+<li><a href="../2025-12-16-Avr/index.html">Прошивка в 330 байт и выбор
+ATtiny13A</a></li>
+<li><a href="../2025-12-20-Interrupts/index.html">Обработка нажатия
+кнопки и подавление дребезга</a></li>
+<li><a href="../2026-01-02-Attiny/index.html">Переключение цветовых
+режимов гирлянды</a></li>
+<li><a href="../2026-01-19-Eeprom/index.html">Память EEPROM для хранения
+настроек</a></li>
+<li><a href="../2026-01-20-Avr/index.html">Короткое нажатие для смены
+режима, длинное для сохранения</a></li>
+</ol>
+</details>
+</div>
+<p>Я обзавелся гирляндой для программистов.</p>
+<p>Типа такой: <a href="https://ozon.ru/t/8Ds9UT3">Гирлянда</a></p>
+<p>К счастью сначала потренировался на небольших кусочках светодиодных
+лент, т.к. каким-то умудрился сжечь парочку светодиодов.</p>
+<p>В общем оно работает. Режимы работы пока придумываю. Среди вариантов
+обязательно должна быть сортировка. Где-то я видел такое видео 😂</p>
+<p><a
+href="../2025-12-14-Stm32/videos/video_12@14-12-2025_17-10-21.mp4">Видео
+с гирляндой</a></p>
+<h2 id="tinyled">tinyLED</h2>
+<p><a
+href="https://github.com/bakineugene/atmega_new_years_lights">atmega_new_years_lights</a></p>
+<p>В итоге, чтобы завести “огоньки” я воспользовался “гайверовской”
+библиотечкой “tinyLED” (<a
+href="https://github.com/GyverLibs/microLED">microLED</a>)</p>
+<p>Ссылка на “microLED”, а внутри есть header only cpp библиотечка
+tinyLED (<a
+href="https://github.com/GyverLibs/microLED/blob/470f4f5a1aabb362cd584b7be62b6afc44fae37f/src/tinyLED.h">tinyLED.h</a>)</p>
+<p>Так я “внезапно” узнал, что у avr и arm тулзов под линукс есть не
+только C компилятор, но и C++ 😅</p>
+<p>Библиотечка изначально написана под Arduino, но с парой
+<code>#define</code> ее можно использовать без всякого ардуино.</p>
+<h2 id="немного-замеров">Немного замеров</h2>
+<p>100 RGB LED светодиодов</p>
+<table>
+<thead>
+<tr class="header">
+<th>Цвет</th>
+<th style="text-align: right;">Яркость</th>
+<th style="text-align: right;">Мощность</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Белый</td>
+<td style="text-align: right;">250/255</td>
+<td style="text-align: right;">4,5 Вт</td>
+</tr>
+<tr class="even">
+<td>Жёлтый</td>
+<td style="text-align: right;">250/255</td>
+<td style="text-align: right;">≈ 3,4 Вт</td>
+</tr>
+<tr class="odd">
+<td>Жёлтый</td>
+<td style="text-align: right;">150/255</td>
+<td style="text-align: right;">≈ 1,8 Вт</td>
+</tr>
+<tr class="even">
+<td>Радуга</td>
+<td style="text-align: right;">150/255</td>
+<td style="text-align: right;">≈ 1,55 Вт</td>
+</tr>
+</tbody>
+</table>
+<p>Ну и с “точностью” цветопередачи у данной гирлянды (или библиотеки)
+все не очень хорошо. Если врубать не на полную мощность - то цвет сильно
+“уходит в красный” и приходится уменьшать кол-во красного, чтобы цвет
+соответствовал задуманному.</p>
+<hr />
+<p><a href="../../projects/garland.html">Все записи проекта</a><br />
+<a href="../2025-12-16-Avr/index.html">Прошивка в 330 байт и выбор
+ATtiny13A</a> →</p>
+<div class="nav-home">
+<p><a href="https://bakineugene.github.io/">На главную</a></p>
+</div>
+</body>
+</html>

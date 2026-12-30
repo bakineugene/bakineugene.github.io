@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2025-12-08" />
-  <title>Stm32</title>
+  <title>Мигалка на SPL и где искать документацию</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -95,14 +95,47 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Stm32</h1>
+<h1 class="title">Мигалка на SPL и где искать документацию</h1>
 <p class="author">Eugene</p>
 <p class="date">2025-12-08</p>
 </header>
-<p><em>12:20</em><br />
-<a
-href="https://github.com/bakineugene/stm32-f1-spl-blink/blob/main/main.c">https://github.com/bakineugene/stm32-f1-spl-blink/blob/main/main.c</a></p>
-<p>“Мигалка” на spl</p>
+<div>
+<details><summary>STM32 с нуля · Часть 3 из 5</summary>
+<ol>
+<li><a href="../2025-10-19-STM32-GPIO/index.html">Как зажечь светодиод
+на STM32 через регистры</a></li>
+<li><a href="../2025-11-06-Cmsis/index.html">Мигалка на STM32F1 с
+CMSIS</a></li>
+<li><strong>Мигалка на SPL и где искать документацию</strong></li>
+<li><a href="../2025-12-12-Stm32/index.html">Почему после CubeMX
+прошивка загружалась только с Reset</a></li>
+<li><a href="../2025-12-14-Stm32/index.html">Перенос мигалки с STM32F1
+на G0</a></li>
+</ol>
+</details>
+</div>
+<p>Следующий шаг - SPL (Standard Peripheral Library)</p>
+<p>В каком-то виде можно найти на гитхабе, но там структура немного
+отличается <a
+href="https://github.com/dcmde/stm32f103_spl">stm32f103_spl</a> <a
+href="https://github.com/Derppening/stm32f103">stm32f103</a></p>
+<p>Можно пройти квест с VPN и регистрацией и скачать у ST</p>
+<p><a
+href="https://www.st.com/en/embedded-software/stsw-stm32054.html#get-software">ST
+· stsw-stm32054</a></p>
+<figure>
+<img src="../2025-10-18-Cpp/images/photo_45@21-10-2025_12-25-02.jpg"
+alt="Сообщение ST об ограничении загрузки" />
+<figcaption aria-hidden="true">Сообщение ST об ограничении
+загрузки</figcaption>
+</figure>
+<p>Discovering the STM32 Microcontroller</p>
+<p>Достаточно глубокая, но доступная книга по SPL для STM32F1xx.
+Примечательно использование GNU Linux тулчейна.</p>
+<h2 id="мигалка-на-spl">Мигалка на SPL</h2>
+<p><a
+href="https://github.com/bakineugene/stm32-f1-spl-blink/blob/main/main.c">Исходник
+мигалки с функцией delay</a></p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    RCC_APB2PeriphClockCmd<span class="op">(</span>RCC_APB2Periph_GPIOC<span class="op">,</span> ENABLE<span class="op">);</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -119,38 +152,28 @@ href="https://github.com/bakineugene/stm32-f1-spl-blink/blob/main/main.c">https:
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        GPIO_SetBits<span class="op">(</span>GPIOC<span class="op">,</span> GPIO_Pin_13<span class="op">);</span></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        delay<span class="op">(</span><span class="dv">1000000</span><span class="op">);</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
-<p>Прошивка занимает 2.4 Kb против примерно 1 Kb для чистого CMSIS</p>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Прошивка занимает 2,4 Кбайт против примерно 1 Кбайт для чистого
+CMSIS</p>
 <p>SPL при этом поставляется вместе с CMSIS, но поскольку SPL официально
 больше не поддерживается; версия, которая поставляется с SPL-пакетом,
 устарела (а важно ли это вообще?).</p>
 <p>Каждый элемент периферии поддержан в отдельном “модуле” SPL, который
 нужно подключать отдельно. В данном случае использованы gpio и rcc.</p>
-<p>При этом SPL по дефолту, похоже, устанавливает частоту работы 72Mhz и
-чтобы версия на cmsis соответствовала - пришлось нагенерировать еще кода
-(<a
-href="https://github.com/bakineugene/stm32-f1-cmsis-blink/commit/12682b2b6d1edecfba93ae0f2969d8f63a92226e">https://github.com/bakineugene/stm32-f1-cmsis-blink/commit/12682b2b6d1edecfba93ae0f2969d8f63a92226e</a>)</p>
-<p>#stm32 #spl #cmsis</p>
+<p>При этом SPL по дефолту, похоже, устанавливает частоту работы 72 МГц
+и чтобы версия на cmsis соответствовала - пришлось нагенерировать еще
+кода (<a
+href="https://github.com/bakineugene/stm32-f1-cmsis-blink/commit/12682b2b6d1edecfba93ae0f2969d8f63a92226e">Изменения
+на GitHub</a>)</p>
+<p><a href="../2025-12-12-Stm32/index.html#sizes">Сравнение размеров
+прошивок с одинаковым уровнем оптимизации</a></p>
 <hr />
-<p><em>23:49</em><br />
-Современные альтернативы SPL - HAL и LL</p>
-<p>По идее лежат в репозиториях по типу вот этого (<a
-href="https://github.com/STMicroelectronics/stm32f1xx-hal-driver">https://github.com/STMicroelectronics/stm32f1xx-hal-driver</a>),
-и также представляют собой отдельные модули для каждого элемента
-периферии. Насколько я понимаю можно пользоваться прямо так.</p>
-<p>Сегодня я добрался до Stm32 Cube MX - <a
-href="https://www.st.com/en/development-tools/stm32cubemx.html">https://www.st.com/en/development-tools/stm32cubemx.html</a>.
-Инструмента, который позволяет забутстрапить проект (на основе HAL или
-LL) для любого доступного MCU натыкав нужное в графическом интерфейсе.
-Есть вариант сгенерировать Makefile, который сходу работает.</p>
-<p>Получился вот такой проектик. <a
-href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/main/Core/Src/main.c">https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/main/Core/Src/main.c</a></p>
-<p>Единственный прикол, который я словил - почему то прошивку,
-сгенерированную этим проектом, нужно перезатирать удерживая reset, иначе
-“unable to connect to the target” - пока еще не понял в чем причина.</p>
-<p>P.S. Размер blink прошивки с HAL - 3.5Kb</p>
-<p>#stm32 #hal #ll #cubemx <img
-src="images/photo_48@08-12-2025_23-49-59.jpg" alt="Photo" /></p>
+<p>← <a href="../2025-11-06-Cmsis/index.html">Мигалка на STM32F1 с
+CMSIS</a><br />
+<a href="../../series/stm32.html">Оглавление серии</a><br />
+<a href="../2025-12-12-Stm32/index.html">Почему после CubeMX прошивка
+загружалась только с Reset</a> →</p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
