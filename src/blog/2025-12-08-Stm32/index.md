@@ -1,15 +1,31 @@
 ---
-title: "Stm32"
+title: "Мигалка на SPL и где искать документацию"
 date: 2025-12-08
 author: Eugene
-tags: ['cmsis', 'cubemx', 'hal', 'll', 'spl', 'stm32']
-summary: "*12:20* \"Мигалка\" на spl Прошивка занимает 2.4 Kb против примерно 1 Kb для чистого CMSIS SPL при этом поставляется вместе с CMSIS, но поскольку SPL официально больше не поддерживается; версия, ко..."
+tags: ['stm32', 'spl', 'cmsis', 'gpio']
+series: stm32
+summary: "Standard Peripheral Library для STM32F1. Модули GPIO и RCC, размер прошивки и частота тактирования."
 ---
 
-*12:20*  
-[https://github.com/bakineugene/stm32-f1-spl-blink/blob/main/main.c](https://github.com/bakineugene/stm32-f1-spl-blink/blob/main/main.c)
+Следующий шаг - SPL (Standard Peripheral Library)
 
-"Мигалка" на spl
+В каком-то виде можно найти на гитхабе, но там структура немного отличается
+[stm32f103_spl](https://github.com/dcmde/stm32f103_spl)
+[stm32f103](https://github.com/Derppening/stm32f103)
+
+Можно пройти квест с VPN и регистрацией и скачать у ST
+
+[ST · stsw-stm32054](https://www.st.com/en/embedded-software/stsw-stm32054.html#get-software)
+
+![Сообщение ST об ограничении загрузки](../2025-10-18-Cpp/images/photo_45@21-10-2025_12-25-02.jpg)
+
+Discovering the STM32 Microcontroller
+
+Достаточно глубокая, но доступная книга по SPL для STM32F1xx. Примечательно использование GNU Linux тулчейна.
+
+## Мигалка на SPL
+
+[Исходник мигалки с функцией delay](https://github.com/bakineugene/stm32-f1-spl-blink/blob/main/main.c)
 
 ```c
 int main(void) {
@@ -29,33 +45,15 @@ int main(void) {
         GPIO_SetBits(GPIOC, GPIO_Pin_13);
         delay(1000000);
     }
+}
 ```
 
-Прошивка занимает 2.4 Kb против примерно 1 Kb для чистого CMSIS
+Прошивка занимает 2,4 Кбайт против примерно 1 Кбайт для чистого CMSIS
 
 SPL при этом поставляется вместе с CMSIS, но поскольку SPL официально больше не поддерживается; версия, которая поставляется с SPL-пакетом, устарела (а важно ли это вообще?).
 
 Каждый элемент периферии поддержан в отдельном "модуле" SPL, который нужно подключать отдельно. В данном случае использованы gpio и rcc.
 
-При этом SPL по дефолту, похоже, устанавливает частоту работы 72Mhz и чтобы версия на cmsis соответствовала - пришлось нагенерировать еще кода ([https://github.com/bakineugene/stm32-f1-cmsis-blink/commit/12682b2b6d1edecfba93ae0f2969d8f63a92226e](https://github.com/bakineugene/stm32-f1-cmsis-blink/commit/12682b2b6d1edecfba93ae0f2969d8f63a92226e))
+При этом SPL по дефолту, похоже, устанавливает частоту работы 72 МГц и чтобы версия на cmsis соответствовала - пришлось нагенерировать еще кода ([Изменения на GitHub](https://github.com/bakineugene/stm32-f1-cmsis-blink/commit/12682b2b6d1edecfba93ae0f2969d8f63a92226e))
 
-#stm32 #spl #cmsis
-
----
-
-*23:49*  
-Современные альтернативы SPL - HAL и LL
-
-По идее лежат в репозиториях по типу вот этого ([https://github.com/STMicroelectronics/stm32f1xx-hal-driver](https://github.com/STMicroelectronics/stm32f1xx-hal-driver)), и также представляют собой отдельные модули для каждого элемента периферии. Насколько я понимаю можно пользоваться прямо так.
-
-Сегодня я добрался до Stm32 Cube MX - [https://www.st.com/en/development-tools/stm32cubemx.html](https://www.st.com/en/development-tools/stm32cubemx.html). Инструмента, который позволяет забутстрапить проект (на основе HAL или LL) для любого доступного MCU натыкав нужное в графическом интерфейсе. Есть вариант сгенерировать Makefile, который сходу работает.  
-
-Получился вот такой проектик.
-[https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/main/Core/Src/main.c](https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/main/Core/Src/main.c)
-
-Единственный прикол, который я словил - почему то прошивку, сгенерированную этим проектом, нужно перезатирать удерживая reset, иначе "unable to connect to the target" - пока еще не понял в чем причина.
-
-P.S. Размер blink прошивки с HAL - 3.5Kb
-
-#stm32 #hal #ll #cubemx
-![Photo](images/photo_48@08-12-2025_23-49-59.jpg)
+[Сравнение размеров прошивок с одинаковым уровнем оптимизации](../2025-12-12-Stm32/index.html#sizes)

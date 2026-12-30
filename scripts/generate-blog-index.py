@@ -8,12 +8,16 @@ Generates markdown list in reverse chronological order
 import os
 import re
 import sys
-import locale
 from datetime import datetime
+
+MONTHS = (
+    "января", "февраля", "марта", "апреля", "мая", "июня",
+    "июля", "августа", "сентября", "октября", "ноября", "декабря",
+)
+
 
 def extract_date_title(dirname):
     """Extract date and title from directory name"""
-    locale.setlocale(locale.LC_TIME, 'ru_RU.UTF-8')
     pattern = r'^(\d{4})-(\d{2})-(\d{2})-(.+)$'
     match = re.match(pattern, dirname)
     if match:
@@ -21,7 +25,7 @@ def extract_date_title(dirname):
         # Convert to readable date
         try:
             date_obj = datetime(int(year), int(month), int(day))
-            readable_date = date_obj.strftime('%d %B %Y')
+            readable_date = f"{day} {MONTHS[date_obj.month - 1]} {year}"
         except ValueError:
             # Fallback if date is invalid
             readable_date = f"{day}-{month}-{year}"

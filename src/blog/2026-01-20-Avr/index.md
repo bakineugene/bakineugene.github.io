@@ -3,6 +3,8 @@ title: "Avr"
 date: 2026-01-20
 author: Eugene
 tags: ['attiny', 'avr', 'avrlibc', 'eeprom']
+series: attiny13a
+project: garland
 summary: "*22:53* **AVR EEPROM programming** В AVR-libc есть очень удобная обертка над EEPROM и я поленился досконально разбираться в работе с регистрами."
 ---
 

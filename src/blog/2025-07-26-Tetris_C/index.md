@@ -3,6 +3,7 @@ title: "Tetris C"
 date: 2025-07-26
 author: Eugene
 tags: ['3dprinting', 'avr', 'openscad', 'tetris_c']
+project: tetris-avr
 summary: "*14:30* #tetris_c #avr Решения было два - либо \"нарисовать\" границу физически на экране, либо программно."
 ---
 
