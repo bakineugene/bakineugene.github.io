@@ -1,0 +1,70 @@
+body {
+    overflow-wrap: anywhere;
+}
+
+nav {
+    margin-top: 1.5rem;
+}
+
+.company__projects {
+    padding: 0;
+}
+
+.company__projects .company__projects__project {
+    min-width: 0;
+}
+
+@media screen and (max-width: 760px) {
+    .general, .contacts, .company__projects .company__projects__project {
+        display: block;
+        width: 100%;
+        padding: 0;
+    }
+
+    dd, .work > ul, .education > ul, .skills__list {
+        margin-left: 0;
+        padding-left: 0;
+    }
+
+    h1, h2, h3 {
+        margin: 1em 0 0.5em;
+    }
+}
+
+@page {
+    size: A4;
+    margin: 14mm;
+}
+
+@media print {
+    nav {
+        display: none;
+    }
+
+    html, a, a:visited, .company__time, .company__position,
+    .skills__list__item--familiar .skills__list__item__name {
+        color: black;
+        background: white;
+        text-decoration: none;
+    }
+
+    body {
+        font-size: 10pt;
+    }
+
+    h1, h2, h3 {
+        margin: 0.7em 0 0.3em;
+        break-after: avoid;
+    }
+
+    h1 { font-size: 14pt; }
+    h2 { font-size: 12pt; }
+    h3 { font-size: 11pt; }
+    .d__lh { line-height: 1.3; }
+    .general, .contacts { width: 48%; }
+    .general dt, .contacts dt { margin-top: 0.3em; }
+    dd { margin-left: 0; }
+    ul, dl, p { margin: 0.4em 0; }
+    .skills__list__item { margin-bottom: 0; }
+    .company, .education, .company__projects__project { break-inside: avoid; }
+}
