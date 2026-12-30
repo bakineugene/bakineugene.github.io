@@ -12,13 +12,13 @@ summary: "Интерфейс unique_ptr и shared_ptr, подсчёт ссыло
 Умные указатели - это, конечно, очень крутая штука. После знакомства с ними появилось хоть какое-то понимание, как на C++ можно писать крупные проекты. Хотя я еще ни одного крупного проекта на плюсах не трогал, но с умными указателями это уже не кажется таким уж мазохизмом.
 
 Чтобы получше понять концепцию - написал самую базовую имплементацию:
-[Gist](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba)
+[https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba)
 
-## std::unique_ptr
+## std::unique_ptr : Unique Pointer
 
 Первый из них - `std::unique_ptr`
-[unique_ptr](https://en.cppreference.com/w/cpp/memory/unique_ptr.html)
-Моя упрощенная/учебная имплементация: [Gist · file-unique-h-L4](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-unique-h-L4)
+[https://en.cppreference.com/w/cpp/memory/unique_ptr.html](https://en.cppreference.com/w/cpp/memory/unique_ptr.html)
+Моя упрощенная/учебная имплементация: [https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-unique-h-L4](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-unique-h-L4)
 
 Это как раз `movable only` тип, хранящий указатель на объект.
 На самом деле тут даже объяснять особо нечего. Все уже было сказано в посте про `RAII` и про move семантику.
@@ -33,8 +33,7 @@ summary: "Интерфейс unique_ptr и shared_ptr, подсчёт ссыло
 
 std::unique_ptr старается вести себя как обычный указатель
 Чтобы определить владеет ли указатель каким либо объектом - определен `operator bool`
-
-Для доступа к объекту определены `operator*` и `operator->`, для массива — `operator[]`.
+Определены операторы `operator*`, `operator->`, `operator[]` для доступа к завернутому объекту.
 
 ```cpp
 struct Foo {
@@ -57,21 +56,36 @@ ptr->bar = 42;
 - `reset(T*)` - позволяет завернуть в `unique_ptr` новый указатель (уничтожив старый)
 - `swap(unique_ptr&)` - позволяет поменять местами содержимое двух `unique_ptr`
 
-Также есть возможность задавать `deleter`, например для освобождения ресурсов, выделенных кодом на C.
+Также есть возможность задавать `deleter` - но это необходимо только на случай, если заворачиваемый объект не умеет прибрать за собой - например был инициализирован C кодом
 
-## std::shared_ptr
+## std::shared_ptr : Shared Pointer
 
 Это указатель, который позволяет поделить владение объектом.
 Когда последний `shared_ptr` будет уничтожен - он прихватит с собой и managed объект.
 
-[shared_ptr](https://en.cppreference.com/w/cpp/memory/shared_ptr.html)
+[https://en.cppreference.com/w/cpp/memory/shared_ptr.html](https://en.cppreference.com/w/cpp/memory/shared_ptr.html)
 
 Сильно упрощенная версия:
-[Gist · file-shared-h-L1](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-shared-h-L1)
+[https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-shared-h-L1](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-shared-h-L1)
 
-Объяснение устройства с картинками: [shared-ptr-is-evil](https://ddanilov.me/shared-ptr-is-evil/)
+Объяснение устройства с картинками: [https://ddanilov.me/shared-ptr-is-evil/](https://ddanilov.me/shared-ptr-is-evil/)
+
+```
+In a typical implementation, shared_ptr holds only two pointers:
+    the stored pointer (one returned by get());
+    a pointer to control block.
+```
 
 Кроме самого указателя на managed объект - создаем и храним указатель на специальную вспомогательную структуру с метаданными.
+
+```
+The control block is a dynamically-allocated object that holds:
+    either a pointer to the managed object or the managed object itself;
+    the deleter (type-erased);
+    the allocator (type-erased);
+    the number of shared_ptrs that own the managed object;
+    the number of weak_ptrs that refer to the managed object.
+```
 
 Структура единая и для `shared` и для `weak`, поэтому содержит счетчики обоих типов указателей.
 
@@ -94,25 +108,32 @@ ptr->bar = 42;
 }
 ```
 
-### Использование
+### Usage
 
 Использование `std::shared_ptr` в целом похоже на `std::unique_ptr`
 
 Для создания можно применять конструктор, передав в него `new Object` или `unique_ptr<Object>&&`, либо воспользоваться ф-цией `std::make_shared<Object>()`.
 
-Количество владельцев можно узнать с помощью `use_count()`.
+Добавились функции `unique` и `use_count` для получении информации о кол-ве `shared_ptr` пользователей.
 
-### Указатель на элемент массива
+### different pointers
 
-Указатель, возвращаемый из `get()`, может не указывать на managed object. Добиться такого можно используя `aliasing constructor`.
+Можно заметить, вот такую интересную фразу в implementation details:
+
+```
+The pointer held by the shared_ptr directly is the one returned by get(), while the pointer/object held by the control block is the one that will be deleted when the number of shared owners reaches zero. These pointers are not necessarily equal.
+```
+
+Указатель возвращаемый из get() может не указывать на managed object. Добиться такого можно используя `aliasing constructor`:
+
+```
+The aliasing constructor: constructs a shared_ptr which shares ownership information with the initial value of r, but holds an unrelated and unmanaged pointer ptr. However, calling get() on this shared_ptr will always return a copy of ptr. It is the responsibility of the programmer to make sure that this ptr remains valid as long as this shared_ptr exists
+```
 
 Т.е. мы можем получить указатель, который возвращает какое-то значение, являющееся составной частью managed объекта.
 При этом, несмотря на то, что из get() будет возвращаться совсем другой указатель - подсчет использований будет идти для "базового" managed объекта.
 
 ```cpp
-#include <iostream>
-#include <memory>
-
 int main(void) {
     auto base_ptr = std::shared_ptr<int[]>(new int[2]);
 
@@ -128,7 +149,7 @@ int main(void) {
 }
 ```
 
-```text
+```
 $ ./a.out
 ptr_0 = 123
 ptr_1 = 456
