@@ -20,6 +20,11 @@ summary: "Выделение и освобождение памяти, конс�
 
 Это важно, поскольку, в отличие от C, в плюсах появляются исключения, и просто освободить память при выходе из функции уже не получится.
 
+```
+A destructor is a special member function that is called when the lifetime of an object ends.
+The purpose of the destructor is to free the resources that the object may have acquired during its lifetime.
+```
+
 ## RAII
 
 На этих гарантиях основан паттерн RAII ([raii](https://en.cppreference.com/w/cpp/language/raii.html)).
