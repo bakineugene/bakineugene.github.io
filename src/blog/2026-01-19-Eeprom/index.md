@@ -3,6 +3,8 @@ title: "Eeprom"
 date: 2026-01-19
 author: Eugene
 tags: ['attiny', 'eeprom']
+series: attiny13a
+project: garland
 summary: "*12:07* 🎄 Пора уже елку убирать, а я еще не доделал некоторых вещей для гирлянды, которыми хотел заняться на праздниках."
 ---
 

@@ -53,9 +53,9 @@ docs/index.html: src/index.md style.css md-to-html-links.lua
 	@mkdir -p $(dir $@)
 	pandoc $< -o $@ -s --css=$(CSS) --lua-filter=md-to-html-links.lua --lua-filter=add-navigation.lua $(PANDOC_SITE_ROOT_VAR)
 
-docs/%.html: src/%.md | $(CSS_DST)
+docs/%.html: src/%.md series.lua src/topics/index.md $(wildcard src/series/*.md src/projects/*.md) | $(CSS_DST)
 	@mkdir -p $(dir $@)
-	pandoc $< -o $@ -s --css=$(CSS) --lua-filter=md-to-html-links.lua --lua-filter=add-navigation.lua $(PANDOC_SITE_ROOT_VAR)
+	pandoc $< -o $@ -s --css=$(CSS) --lua-filter=md-to-html-links.lua --lua-filter=series.lua --lua-filter=add-navigation.lua $(PANDOC_SITE_ROOT_VAR)
 
 # Copy media files (images, videos, audio, etc.) preserving directory structure
 media-copy:

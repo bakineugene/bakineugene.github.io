@@ -3,6 +3,7 @@ title: "Подключение max7219"
 date: 2025-06-12
 author: Eugene
 tags: ['avr', 'max7219', 'tetris_c']
+project: tetris-avr
 summary: "Подключение max7219"
 ---
 

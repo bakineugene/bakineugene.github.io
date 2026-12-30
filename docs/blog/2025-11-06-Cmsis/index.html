@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2025-11-06" />
-  <title>Cmsis</title>
+  <title>Мигалка на STM32F1 с CMSIS</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -95,25 +95,70 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Cmsis</h1>
+<h1 class="title">Мигалка на STM32F1 с CMSIS</h1>
 <p class="author">Eugene</p>
 <p class="date">2025-11-06</p>
 </header>
-<p><em>12:30</em><br />
-<a
-href="https://github.com/bakineugene/stm32-f1-cmsis-blink">https://github.com/bakineugene/stm32-f1-cmsis-blink</a></p>
+<div>
+<details><summary>STM32 с нуля · Часть 2 из 5</summary>
+<ol>
+<li><a href="../2025-10-19-STM32-GPIO/index.html">Как зажечь светодиод
+на STM32 через регистры</a></li>
+<li><strong>Мигалка на STM32F1 с CMSIS</strong></li>
+<li><a href="../2025-12-08-Stm32/index.html">Мигалка на SPL и где искать
+документацию</a></li>
+<li><a href="../2025-12-12-Stm32/index.html">Почему после CubeMX
+прошивка загружалась только с Reset</a></li>
+<li><a href="../2025-12-14-Stm32/index.html">Перенос мигалки с STM32F1
+на G0</a></li>
+</ol>
+</details>
+</div>
+<p>Хотя прошлые посты я пометил как <code>#cmsis</code> - оказалось, что
+это не совсем корректно.</p>
+<p>CMSIS это набор стандартов для разработки кода под Cortex-M
+микроконтроллеры (<a
+href="https://www.arm.com/technologies/cmsis">CMSIS</a>).</p>
+<p>Т.е. включает в себя в том числе и набор инструментов для бутстрапа
+(<a
+href="https://github.com/Open-CMSIS-Pack/cmsis-toolbox/blob/main/README.md">CMSIS
+Toolbox</a>)</p>
+<p>Со стороны ST есть как адаптация армового репозитория под нужды stm32
+(<a
+href="https://github.com/STMicroelectronics/cmsis-core">cmsis-core</a>)
+Так и наборы “расширений” для конкретных семейств микроконтроллеров</p>
+<p>Эти репозитории могут как использоваться самостоятельно, так и в
+рамках более масштабного инструмента под названием Stm32Cube (<a
+href="https://github.com/STMicroelectronics/STM32CubeF1">STM32CubeF1</a>)</p>
+<p>Конкретно cmsis репозитории (<a
+href="https://github.com/STMicroelectronics/cmsis-device-f1">cmsis-device-f1</a>)
+содержат:</p>
+<ol type="1">
+<li>Скрипт для линкера</li>
+<li>Ассемблерный код для инициализации микроконтроллера</li>
+<li>C код инициализации</li>
+<li>Макросы и определения с адресами блоков регистров, регистров и
+бит</li>
+</ol>
+<figure>
+<img src="../2025-10-18-Cpp/images/photo_46@22-10-2025_11-43-57.jpg"
+alt="Репозитории CMSIS" />
+<figcaption aria-hidden="true">Репозитории CMSIS</figcaption>
+</figure>
+<h2 id="мигалка-на-cmsis">Мигалка на CMSIS</h2>
+<p><a
+href="https://github.com/bakineugene/stm32-f1-cmsis-blink">stm32-f1-cmsis-blink</a></p>
 <p>На этот раз собрал пример моргалки используя cmsis репозитории В
 итоге понадобились</p>
 <p><a
-href="https://github.com/STMicroelectronics/cmsis-device-f1">https://github.com/STMicroelectronics/cmsis-device-f1</a>
-И <a
-href="https://github.com/ARM-software/CMSIS_5">https://github.com/ARM-software/CMSIS_5</a></p>
+href="https://github.com/STMicroelectronics/cmsis-device-f1">cmsis-device-f1</a>
+И <a href="https://github.com/ARM-software/CMSIS_5">CMSIS_5</a></p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;stm32f1xx.h&quot;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Need that for some reason</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> _init<span class="op">(){}</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> _init<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{}</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    RCC<span class="op">-&gt;</span>APB2ENR <span class="op">|=</span> RCC_APB2ENR_IOPCEN<span class="op">;</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    GPIOC<span class="op">-&gt;</span>CRH <span class="op">&amp;=</span> <span class="op">~(</span>GPIO_CRH_CNF13 <span class="op">|</span> GPIO_CRH_MODE13<span class="op">);</span></span>
@@ -122,13 +167,18 @@ href="https://github.com/ARM-software/CMSIS_5">https://github.com/ARM-software/C
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        GPIOC<span class="op">-&gt;</span>ODR <span class="op">|=</span> GPIO_ODR_ODR13<span class="op">;</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">500000</span><span class="op">;</span> i<span class="op">++)</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">500000</span><span class="op">;</span> i<span class="op">++)</span></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>            <span class="op">;</span> <span class="co">// arbitrary delay</span></span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        GPIOC<span class="op">-&gt;</span>ODR <span class="op">&amp;=</span> <span class="op">~</span>GPIO_ODR_ODR13<span class="op">;</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">100000</span><span class="op">;</span> i<span class="op">++)</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">100000</span><span class="op">;</span> i<span class="op">++)</span></span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>            <span class="op">;</span> <span class="co">// arbitrary delay</span></span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<blockquote>
+<p><strong>Примечание.</strong> При компиляции с оптимизацией
+<code>volatile</code> у счётчика <code>i</code> нужен, чтобы компилятор
+не удалил пустой цикл задержки.</p>
+</blockquote>
 <p>В cmsis каждый блок регистров задается через структуру. Поля
 структуры задают смещения для конкретных регистров блока. Также есть
 define’ы для битовых масок определенных значений.</p>
@@ -136,16 +186,22 @@ define’ы для битовых масок определенных значе
 <div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_APB2ENR_IOPCEN                   </span>RCC_APB2ENR_IOPCEN_Msk<span class="pp">            </span><span class="co">/*!&lt; I/O port C clock enable */</span></span></code></pre></div>
 <p>Кажется без чтения документации все равно не обойтись, но кое-что
 можно найти просто поиском по header файлу</p>
+<h2 id="ошибка-линкера">Ошибка линкера</h2>
 <p>Единственное с чем я не разобрался - это ошибка линкера</p>
 <pre><code> undefined reference to `_init&#39;</code></pre>
-<p>Этот референс определен в .s файле</p>
+<p>В стартовом файле есть вызов <code>__libc_init_array</code>.</p>
 <pre><code>/* Call static constructors */
     bl __libc_init_array
 </code></pre>
 <p>и, вроде бы, отвечает за инициализацию c++ объектов. Т.е. скорее
 всего не важен для c кода. Заткнул заглушкой, как нужно делать
 идиоматично - пока без понятия.</p>
-<p>#cmsis #stm32</p>
+<hr />
+<p>← <a href="../2025-10-19-STM32-GPIO/index.html">Как зажечь светодиод
+на STM32 через регистры</a><br />
+<a href="../../series/stm32.html">Оглавление серии</a><br />
+<a href="../2025-12-08-Stm32/index.html">Мигалка на SPL и где искать
+документацию</a> →</p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

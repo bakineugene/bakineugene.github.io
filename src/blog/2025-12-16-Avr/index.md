@@ -3,6 +3,7 @@ title: "Avr"
 date: 2025-12-16
 author: Eugene
 tags: ['attiny', 'avr', 'ws2812']
+project: garland
 summary: "*21:59* В воскресенье, когда смотрел на вывод avrdude - я сначала не понял, а потом как понял, что размер прошивки меньше килобайта."
 ---
 

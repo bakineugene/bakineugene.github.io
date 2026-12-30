@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2025-12-30" />
-  <title>Cpp</title>
+  <title>Правило трёх и лишние копирования</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -95,12 +95,26 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Cpp</h1>
+<h1 class="title">Правило трёх и лишние копирования</h1>
 <p class="author">Eugene</p>
 <p class="date">2025-12-30</p>
 </header>
-<p><em>22:48</em><br />
-Часть №2 Правило трех</p>
+<div>
+<details><summary>Управление памятью в C++ · Часть 2 из 5</summary>
+<ol>
+<li><a href="../2025-12-29-Cpp/index.html">От new и delete к
+RAII</a></li>
+<li><strong>Правило трёх и лишние копирования</strong></li>
+<li><a href="../2026-01-06-Cpp/index.html">Семантика перемещения на
+примере SimpleArray</a></li>
+<li><a href="../2026-01-24-Cpp/index.html">Кто владеет объектом?
+unique_ptr и shared_ptr</a></li>
+<li><a href="../2026-02-07-Cpp/index.html">std::weak_ptr и время жизни
+объекта</a></li>
+</ol>
+</details>
+</div>
+<h2 id="часть-2-правило-трех">Часть №2 Правило трех</h2>
 <p><a
 href="https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6">https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6</a></p>
 <p>Итак, у нас есть класс для управления памятью с помощью RAII
@@ -157,10 +171,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#c
 <span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">*</span><span class="kw">this</span><span class="op">;</span></span>
 <span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
-<p>#cpp #memory</p>
-<hr />
-<p><em>13:21</em><br />
-Часть №2.5 Лишние копирования</p>
+<h2 id="часть-2.5-лишние-копирования">Часть №2.5 Лишние копирования</h2>
 <p>Теперь класс ведет себя корректно при присваивании и копировании.
 Однако мы получаем лишние копирования в ситуациях, когда задействованы
 “временные” короткоживущие объекты.</p>
@@ -188,7 +199,7 @@ Optimization). Вместо создания временного объекта
 <p>При этом отдельно выделяется URVO - оптимизация для возвращения
 безымянного значения. Она проще, безопаснее и, со стандарта C++17
 является обязательной!</p>
-<pre><code>When a class object target is copy-initialized with a temporary class object obj that has not been bound to a reference, the copy-initialization can be omitted by constructing obj directly into target. This variant of copy elision is known as unnamed return value optimization (URVO). Since C++17, URVO is mandatory and no longer considered a form of copy elision; </code></pre>
+<pre><code>When a class object target is copy-initialized with a temporary class object obj that has not been bound to a reference, the copy-initialization can be omitted by constructing obj directly into target. This variant of copy elision is known as unnamed return value optimization (URVO). Since C++17, URVO is mandatory and no longer considered a form of copy elision;</code></pre>
 <p>Пример:</p>
 <div class="sourceCode" id="cb9"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_6 <span class="op">=</span> <span class="op">[](){</span> <span class="cf">return</span> SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span><span class="dv">100</span><span class="op">);</span> <span class="op">}();</span></span></code></pre></div>
@@ -216,13 +227,12 @@ create array_7
 constructor copy</code></pre>
 <p>Вот наконец оно - лишнее копирование! Для борьбы с ним и существует
 семантика перемещения.</p>
-<p>#cpp #memory #move_semantics</p>
 <hr />
-<p><em>17:10</em><br />
-С наступающим</p>
-<p><a href="https://xkcd.com/835/">https://xkcd.com/835/</a> <a
-href="https://xkcd.ru/835/">https://xkcd.ru/835/</a> <img
-src="images/photo_55@31-12-2025_17-10-01.jpg" alt="Photo" /></p>
+<p>← <a href="../2025-12-29-Cpp/index.html">От new и delete к
+RAII</a><br />
+<a href="../../series/cpp-memory.html">Оглавление серии</a><br />
+<a href="../2026-01-06-Cpp/index.html">Семантика перемещения на примере
+SimpleArray</a> →</p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

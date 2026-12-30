@@ -2,6 +2,7 @@
 title: "AVR под Linux"
 date: 2025-06-08
 tags: ['avr', 'max7219']
+project: tetris-avr
 summary: "Общая информация и коллекция ссылок по работе с AVR и MAX7219 под линуксом"
 ---
 

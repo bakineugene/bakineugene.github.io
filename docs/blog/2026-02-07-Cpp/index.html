@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2026-02-07" />
-  <title>Cpp</title>
+  <title>std::weak_ptr и время жизни объекта</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -95,12 +95,26 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Cpp</h1>
+<h1 class="title">std::weak_ptr и время жизни объекта</h1>
 <p class="author">Eugene</p>
 <p class="date">2026-02-07</p>
 </header>
-<p><em>10:12</em><br />
-<strong>std::weak_ptr : Weak Pointer</strong></p>
+<div>
+<details><summary>Управление памятью в C++ · Часть 5 из 5</summary>
+<ol>
+<li><a href="../2025-12-29-Cpp/index.html">От new и delete к
+RAII</a></li>
+<li><a href="../2025-12-30-Cpp/index.html">Правило трёх и лишние
+копирования</a></li>
+<li><a href="../2026-01-06-Cpp/index.html">Семантика перемещения на
+примере SimpleArray</a></li>
+<li><a href="../2026-01-24-Cpp/index.html">Кто владеет объектом?
+unique_ptr и shared_ptr</a></li>
+<li><strong>std::weak_ptr и время жизни объекта</strong></li>
+</ol>
+</details>
+</div>
+<h2 id="stdweak_ptr-weak-pointer">std::weak_ptr : Weak Pointer</h2>
 <p><a
 href="https://en.cppreference.com/w/cpp/memory/weak_ptr.html">https://en.cppreference.com/w/cpp/memory/weak_ptr.html</a></p>
 <p>Указатель, не владеющий объектом. “Пара” для Shared Pointer. Объектом
@@ -108,7 +122,7 @@ href="https://en.cppreference.com/w/cpp/memory/weak_ptr.html">https://en.cpprefe
 блоком с метаданными.</p>
 <p>Учебная имплементация, в которой много чего не хватает: <a
 href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-weak-h-L5">https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-weak-h-L5</a></p>
-<p><strong>Usage</strong></p>
+<h2 id="usage">Usage</h2>
 <p><code>weak_ptr</code> можно создать только пустым или из
 <code>shared_ptr</code>. “Наполнить” <code>weak_ptr</code> также можно
 присваиванием <code>shared_ptr</code>.</p>
@@ -122,7 +136,7 @@ href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-
 <code>shared_ptr</code> через конструктор, передав туда
 <code>weak_ptr</code>, но в случае, если объект уничтожен - прилетит
 исключение.</p>
-<p><strong>Alias pointer</strong></p>
+<h2 id="alias-pointer">Alias pointer</h2>
 <p>Я не нашел в <code>reference</code> и LLM меня убеждало в обратном,
 но исходя из эксперимента <code>alias shared pointer</code> при
 преобразовании в <code>weak pointer</code> сохраняет
@@ -145,7 +159,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#c
 <pre><code>$ ./a.out
 ptr_1 = 456
 ptr_2 = 456</code></pre>
-<p><strong>gotcha</strong></p>
+<h2 id="gotcha">gotcha</h2>
 <p>Интересный момент. Если создать <code>shared_ptr</code> через
 <code>std::shared_ptr{new Object}</code> - то произойдет две аллокации.
 Одна на Object, одна на блок с метаданными. Если же создать через
@@ -157,8 +171,14 @@ ptr_2 = 456</code></pre>
 будет освобождена. Блок с метаданными нельзя уничтожать пока есть хоть
 один <code>weak_ptr</code>. Если выделить большой кусок памяти через
 <code>make_shared</code> - может быть болезненно.</p>
-<p>#cpp #smart_pointers #memory #weak_ptr #shared_ptr <img
-src="images/photo_60@07-02-2026_10-12-46.jpg" alt="Photo" /></p>
+<figure>
+<img src="images/photo_60@07-02-2026_10-12-46.jpg" alt="Photo" />
+<figcaption aria-hidden="true">Photo</figcaption>
+</figure>
+<hr />
+<p>← <a href="../2026-01-24-Cpp/index.html">Кто владеет объектом?
+unique_ptr и shared_ptr</a><br />
+<a href="../../series/cpp-memory.html">Оглавление серии</a></p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

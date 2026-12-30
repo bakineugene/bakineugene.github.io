@@ -3,6 +3,8 @@ title: "Interrupts"
 date: 2025-12-20
 author: Eugene
 tags: ['attiny', 'avr', 'interrupt', 'interrupts']
+series: attiny13a
+project: garland
 summary: "*23:57* Я наконец-то закончил с hello world мигалками на всем подряд. Перехожу к изучению прерываний. Для начала прерывания на AVR, как более простой вариант."
 ---
 

@@ -1,12 +1,12 @@
 ---
-title: "Cpp"
+title: "Кто владеет объектом? unique_ptr и shared_ptr"
 date: 2026-01-24
 author: Eugene
 tags: ['cpp', 'memory', 'move_semantics', 'shared_ptr', 'smart_pointers', 'unique_ptr']
-summary: "*14:22* Пройдемся теперь по умным указателям. Умные указатели - это, конечно, очень крутая штука. После знакомства с ними появилось хоть какое-то понимание, как на C++ можно писать крупные проекты."
+series: cpp-memory
+summary: "Интерфейс unique_ptr и shared_ptr, подсчёт ссылок и указатели на отдельные элементы общего массива."
 ---
 
-*14:22*  
 Пройдемся теперь по умным указателям.
 
 Умные указатели - это, конечно, очень крутая штука. После знакомства с ними появилось хоть какое-то понимание, как на C++ можно писать крупные проекты. Хотя я еще ни одного крупного проекта на плюсах не трогал, но с умными указателями это уже не кажется таким уж мазохизмом.
@@ -14,7 +14,7 @@ summary: "*14:22* Пройдемся теперь по умным указате
 Чтобы получше понять концепцию - написал самую базовую имплементацию:
 [https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba)
 
-**std::unique_ptr : Unique Pointer**
+## std::unique_ptr : Unique Pointer
 
 Первый из них - `std::unique_ptr`
 [https://en.cppreference.com/w/cpp/memory/unique_ptr.html](https://en.cppreference.com/w/cpp/memory/unique_ptr.html)
@@ -50,19 +50,15 @@ ptr->bar = 42;
 ```
 
 Кроме того можно:
-`T* get()` - получить доступ непосредственно к хранимому указателю
-`T* release()` - забрать хранимый указатель у `unique_ptr`. После этого вызова владение переходит вызывающему коду (ответственность за вызов delete)
-`reset(T*)` - позволяет завернуть в `unique_ptr` новый указатель (уничтожив старый)
-`swap(unique_ptr&)` - позволяет поменять местами содержимое двух `unique_ptr`
+
+- `T* get()` - получить доступ непосредственно к хранимому указателю
+- `T* release()` - забрать хранимый указатель у `unique_ptr`. После этого вызова владение переходит вызывающему коду (ответственность за вызов delete)
+- `reset(T*)` - позволяет завернуть в `unique_ptr` новый указатель (уничтожив старый)
+- `swap(unique_ptr&)` - позволяет поменять местами содержимое двух `unique_ptr`
 
 Также есть возможность задавать `deleter` - но это необходимо только на случай, если заворачиваемый объект не умеет прибрать за собой - например был инициализирован C кодом
 
-#cpp #move_semantics #smart_pointers #memory #unique_ptr
-
----
-
-*20:12*  
-**std::shared_ptr : Shared Pointer**
+## std::shared_ptr : Shared Pointer
 
 Это указатель, который позволяет поделить владение объектом.
 Когда последний `shared_ptr` будет уничтожен - он прихватит с собой и managed объект.
@@ -112,7 +108,7 @@ The control block is a dynamically-allocated object that holds:
 }
 ```
 
-**Usage**
+### Usage
 
 Использование `std::shared_ptr` в целом похоже на `std::unique_ptr`
 
@@ -120,7 +116,7 @@ The control block is a dynamically-allocated object that holds:
 
 Добавились функции `unique` и `use_count` для получении информации о кол-ве `shared_ptr` пользователей.
 
-**different pointers**
+### different pointers
 
 Можно заметить, вот такую интересную фразу в implementation details:
 
@@ -160,9 +156,7 @@ ptr_1 = 456
 base_ptr count = 3
 ```
 
-В целом - подсчет ссылок это уже почти GC. 
+В целом - подсчет ссылок это уже почти GC.
 
 Но, если создать кольцевую зависимость между разными managed объектами - то память никогда не освободится.
 Тут то и приходит на помощь weak_ptr
-
-#cpp #smart_pointers #memory #shared_ptr

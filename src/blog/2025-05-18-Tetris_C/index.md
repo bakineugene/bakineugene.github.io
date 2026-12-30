@@ -2,6 +2,7 @@
 title: "Tetris C"
 date: 2025-05-18
 tags: ['tetris_c']
+project: tetris-avr
 summary: "Tetris на C / sdl2"
 ---
 

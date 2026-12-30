@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2026-01-08" />
-  <title>Interrupts</title>
+  <title>Исключения, прерывания и NVIC в STM32</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -95,12 +95,26 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Interrupts</h1>
+<h1 class="title">Исключения, прерывания и NVIC в STM32</h1>
 <p class="author">Eugene</p>
 <p class="date">2026-01-08</p>
 </header>
-<p><em>20:55</em><br />
-<strong>STM32: исключения/прерывания</strong></p>
+<div>
+<details><summary>Прерывания в STM32 · Часть 1 из 2</summary>
+<ol>
+<li><strong>Исключения, прерывания и NVIC в STM32</strong></li>
+<li><a href="../2026-01-11-Stm32/index.html">Два примера прерываний на
+STM32 — SysTick и EXTI</a></li>
+</ol>
+</details>
+</div>
+<p>Читаю про STM32 NVIC</p>
+<p>Похоже, конспект опять будет в нескольких частях 🤯</p>
+<figure>
+<img src="images/photo_56@07-01-2026_16-26-25.jpg" alt="Photo" />
+<figcaption aria-hidden="true">Photo</figcaption>
+</figure>
+<h2 id="stm32-исключенияпрерывания">STM32: исключения/прерывания</h2>
 <p>Работа с прерываниями для STM32F10xxx подробно описана в
 <code>PM0056 (Programming Manual)</code></p>
 <p>В доках stm32 есть более “общее” понятие чем прерывания - это
@@ -109,13 +123,17 @@
 прерывание, почти все обрабатываются через
 <code>NVIC (Nested vectored interrupt controller)</code>. Для каждого
 есть место в таблице векторов исключений.</p>
-<p>К системным исключениям относятся: <code>Reset</code>,
-<code>NMI</code> - исключения из исключений. Не управляются NVIC
-<code>Hard fault</code>, <code>Memory management fault</code>,
-<code>Bus fault</code>, <code>Usage fault</code> - ошибки
-<code>SVCall</code>, <code>PendSV</code> - исключения для имплементации
-<code>RTOS</code> <code>SysTick</code> - исключение при срабатывании
-<code>SysTick</code> таймера. Базовый таймер в STM32.</p>
+<p>К системным исключениям относятся:</p>
+<ul>
+<li><code>Reset</code>, <code>NMI</code> - исключения из исключений. Не
+управляются NVIC</li>
+<li><code>Hard fault</code>, <code>Memory management fault</code>,
+<code>Bus fault</code>, <code>Usage fault</code> - ошибки</li>
+<li><code>SVCall</code>, <code>PendSV</code> - исключения для
+имплементации <code>RTOS</code></li>
+<li><code>SysTick</code> - исключение при срабатывании
+<code>SysTick</code> таймера. Базовый таймер в STM32.</li>
+</ul>
 <p>Все остальное это прерывания (<code>Interrupt</code> or
 <code>IRQ</code>). Это исключения, запрошенные периферией или
 пользовательским кодом. Предназначено для коммуникации периферии с
@@ -123,7 +141,7 @@
 настраиваются через <code>SCB_XXXX</code> регистры, а периферийные
 исключения имеют положительный IRQn и настраиваются через
 <code>NVIC_XXXX</code> регистры.</p>
-<p><strong>Обработчики исключений</strong></p>
+<h2 id="обработчики-исключений">Обработчики исключений</h2>
 <p>Адреса обработчиков исключений определены в таблице векторов
 исключений, которая задается в startup скрипте. Он поставляется с CMSIS,
 но можно и свой написать.</p>
@@ -160,35 +178,42 @@ href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2
 <p>Интересно, что можно определить несколько “таблиц векторов” и менять
 сразу весь набор хендлеров, записав оффсет до альтернативной таблицы в
 регистр <code>SCB_VTOR</code>.</p>
-<p><strong>Управление прерываниями</strong></p>
+<h2 id="управление-прерываниями">Управление прерываниями</h2>
 <p>Практически идентично AVR</p>
-<p>Каждое исключение может быть в одном из состояний:
-<code>Inactive</code> - не активно и не запланировано
-<code>Pending</code> - запланировано для обработки. Определяется флагом
-в одном из регистров. <code>Active</code> - обрабатывается процессором
-прямщас <code>Active + Pending</code> - и обрабатывается и
-запланировано.</p>
+<p>Каждое исключение может быть в одном из состояний:</p>
+<ul>
+<li><code>Inactive</code> - не активно и не запланировано</li>
+<li><code>Pending</code> - запланировано для обработки. Определяется
+флагом в одном из регистров.</li>
+<li><code>Active</code> - обрабатывается процессором прямщас</li>
+<li><code>Active + Pending</code> - и обрабатывается и
+запланировано.</li>
+</ul>
 <p>Прерывания можно <strong>глобально включить/выключить</strong> по
 аналогии с sei()/cli() используя CMSIS функции:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> __disable_irq<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="co">// Disable Interrupts</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> __enable_irq<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="co">// Enable Interrupts</span></span></code></pre></div>
 <p>Конкретное <strong>прерывание можно включить/выключить</strong>
 используя специальные наборы регистров. Бит соответствует IRQn.</p>
-<p><code>NVIC_ISER[0..2] (Interrupt Set-Enable Register)</code> - Для
-включения прерывания
-<code>NVIC_ICER[0..2] (Interrupt Clear-Enable Register)</code> - Для
-выключения прерывания</p>
+<ul>
+<li><code>NVIC_ISER[0..2] (Interrupt Set-Enable Register)</code> - Для
+включения прерывания</li>
+<li><code>NVIC_ICER[0..2] (Interrupt Clear-Enable Register)</code> - Для
+выключения прерывания</li>
+</ul>
 <p>Также доступны CMSIS функции:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> NVIC_EnableIRQ<span class="op">(</span>IRQn_t IRQn<span class="op">)</span> <span class="co">// Enable IRQn</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> NVIC_DisableIRQ<span class="op">(</span>IRQn_t IRQn<span class="op">)</span> <span class="co">// Disable IRQn</span></span></code></pre></div>
 <p><strong>Pending</strong> состояние для прерываний управляется
-регистрами:
-<code>NVIC_ISPR[0..2] (Interrupt set-pending registers)</code> для
-установки pending
-<code>NVIC_ICPR[0..2] (Interrupt clear-pending registers)</code> для
-сброса pending
-<code>NVIC_STIR (Software Trigger Interrupt Register)</code> - Это
-отдельный регистр для программного вызова одного прерывания.</p>
+регистрами:</p>
+<ul>
+<li><code>NVIC_ISPR[0..2] (Interrupt set-pending registers)</code> для
+установки pending</li>
+<li><code>NVIC_ICPR[0..2] (Interrupt clear-pending registers)</code> для
+сброса pending</li>
+<li><code>NVIC_STIR (Software Trigger Interrupt Register)</code> - Это
+отдельный регистр для программного вызова одного прерывания.</li>
+</ul>
 <p>Также доступны CMSIS функции:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> NVIC_SetPendingIRQ<span class="op">(</span>IRQn_t IRQn<span class="op">)</span> <span class="co">// Set IRQn pending</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> NVIC_ClearPendingIRQ<span class="op">(</span>IRQn_t IRQn<span class="op">)</span> <span class="co">// Clear IRQn pending status</span></span></code></pre></div>
@@ -196,11 +221,8 @@ href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2
 <code>NVIC_IABRx</code> - показывает какие прерывания обрабатываются
 (Active)</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">uint32_t</span> NVIC_GetActive <span class="op">(</span>IRQn_t IRQn<span class="op">)</span> <span class="co">//  Returns 1 for active, 0 for inactive</span></span></code></pre></div>
-<p>#interrupts #stm32</p>
-<hr />
-<p><em>20:55</em><br />
-Системные исключения управляются через отдельные регистры примерно так,
-как это сделано у AVR. Поэтому не вижу смысла пока в них
+<p>Системные исключения управляются через отдельные регистры примерно
+так, как это сделано у AVR. Поэтому не вижу смысла пока в них
 закапываться.</p>
 <p>В принципе на данном уровне уже доступен тот же набор
 функциональности, что и AVR разработчику. Но NVIC также позволяет
@@ -209,7 +231,11 @@ href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2
 <p>P.S. Уперся в лимиты телеги 😢 Подключить что-ли премиум 🤔</p>
 <p>P.P.S. Премиум не дает писать больше 4096 символов 😕 Придется
 подружиться с сестрой таланта.</p>
-<p>#interrupts #stm32</p>
+<hr />
+<p><a href="../../series/stm32-interrupts.html">Оглавление
+серии</a><br />
+<a href="../2026-01-11-Stm32/index.html">Два примера прерываний на STM32
+— SysTick и EXTI</a> →</p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

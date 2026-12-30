@@ -1,13 +1,13 @@
 ---
-title: "Cpp"
+title: "Правило трёх и лишние копирования"
 date: 2025-12-30
 author: Eugene
 tags: ['cpp', 'memory', 'move_semantics']
-summary: "*22:48* Часть №2 Правило трех Итак, у нас есть класс для управления памятью с помощью RAII паттерна. Однако сейчас он небезопасен для использования."
+series: cpp-memory
+summary: "Глубокое копирование массива, правило трёх и примеры copy elision в C++17."
 ---
 
-*22:48*  
-Часть №2 Правило трех
+## Часть №2 Правило трех
 
 [https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6](https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6)
 
@@ -67,12 +67,7 @@ Aborted (core dumped)
     }
 ```
 
-#cpp #memory
-
----
-
-*13:21*  
-Часть №2.5 Лишние копирования
+## Часть №2.5 Лишние копирования
 
 Теперь класс ведет себя корректно при присваивании и копировании. Однако мы получаем лишние копирования в ситуациях, когда задействованы "временные" короткоживущие объекты.
 
@@ -87,7 +82,7 @@ Aborted (core dumped)
         return result;
     }
 ```
- 
+
 Место вызова:
 ```c++
     SimpleArray<int> array_4 = array_2 + array_3;
@@ -99,10 +94,10 @@ Aborted (core dumped)
 In a return statement in a function with a class return type, when the operand is the name of a non-volatile object obj with automatic storage duration (other than a function parameter or a handler parameter), the copy-initialization of the result object can be omitted by constructing obj directly into the function call’s result object. This variant of copy elision is known as named return value optimization (NRVO).
 ```
 
-При этом отдельно выделяется URVO - оптимизация для возвращения безымянного значения. Она проще, безопаснее и, со стандарта C++17 является обязательной! 
+При этом отдельно выделяется URVO - оптимизация для возвращения безымянного значения. Она проще, безопаснее и, со стандарта C++17 является обязательной!
 
 ```
-When a class object target is copy-initialized with a temporary class object obj that has not been bound to a reference, the copy-initialization can be omitted by constructing obj directly into target. This variant of copy elision is known as unnamed return value optimization (URVO). Since C++17, URVO is mandatory and no longer considered a form of copy elision; 
+When a class object target is copy-initialized with a temporary class object obj that has not been bound to a reference, the copy-initialization can be omitted by constructing obj directly into target. This variant of copy elision is known as unnamed return value optimization (URVO). Since C++17, URVO is mandatory and no longer considered a form of copy elision;
 ```
 
 Пример:
@@ -138,16 +133,5 @@ create array_7
 constructor copy
 ```
 
-Вот наконец оно - лишнее копирование! 
+Вот наконец оно - лишнее копирование!
 Для борьбы с ним и существует семантика перемещения.
-
-#cpp #memory #move_semantics
-
----
-
-*17:10*  
-С наступающим
-
-[https://xkcd.com/835/](https://xkcd.com/835/) 
-[https://xkcd.ru/835/](https://xkcd.ru/835/)
-![Photo](images/photo_55@31-12-2025_17-10-01.jpg)
