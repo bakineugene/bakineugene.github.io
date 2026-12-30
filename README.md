@@ -80,8 +80,9 @@ before running `make clean`.
 To change the resume content, edit `resume/data.json` in the submodule and
 run `(cd resume && npm ci && node generator.js)` before `make resume-site`.
 Commit the generated HTML with the data in the resume repository, then update
-the submodule pointer and `docs/resume/` here. Site-specific navigation,
-link overrides and layout live in `scripts/publish_resume.py` and `resume-site.css`.
+the submodule pointer and `docs/resume/` here. The resume template lives in
+`resume/index.markup`, and the screen and print styles live in `resume/css/`.
+The site copies these generated HTML and CSS files unchanged.
 
 ## Blog System
 

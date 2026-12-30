@@ -58,7 +58,9 @@ docs/%.html: src/%.md series.lua src/topics/index.md $(wildcard src/series/*.md 
 # The submodule already tracks the generated resume. Keep ordinary builds offline.
 resume-site:
 	@if test -f resume/index.html; then \
-		python3 scripts/publish_resume.py; \
+		mkdir -p docs/resume/css && \
+		cp resume/index.html docs/resume/ && \
+		cp resume/css/main.css resume/css/site.css docs/resume/css/; \
 	elif test -f docs/resume/index.html && test -f docs/resume/css/main.css && test -f docs/resume/css/site.css; then \
 		echo "Using committed resume. To refresh, run git submodule update --init resume"; \
 	else \
