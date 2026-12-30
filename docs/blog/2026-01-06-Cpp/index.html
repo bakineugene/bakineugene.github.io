@@ -115,15 +115,28 @@ unique_ptr и shared_ptr</a></li>
 </details>
 </div>
 <p>В предыдущей серии сформировалась проблема - необходимо избежать
-дорогой операции копирования при работе с временными объектами.</p>
+дорогой операции копирования при работе с временными объектами. Для
+таких объектов есть специальный термин - <code>rvalue</code> (right
+value).</p>
 <h2 id="категории-значений">Категории значений</h2>
 <p><a
 href="https://en.cppreference.com/w/cpp/language/value_category.html">value_category</a></p>
-<p>В выражении <code>std::move(a)</code> аргумент <code>a</code> —
-lvalue, а результат приведения — xvalue, одна из разновидностей rvalue.
-В примере ниже <code>Type&amp;&amp;</code> обозначает rvalue-ссылку.</p>
-<p>Т.е. <code>move</code> сам ничего и никуда не перемещает, а просто
-помечает значение как временное (можно грабить корованы).</p>
+<p>Если сильно не углубляться, то: <code>lvalue</code> это именованные
+объекты, кроме случаев когда их явным образом превратили в
+<code>rvalue</code>. <code>rvalue</code> это все безымянные объекты, а
+также именованные объекты, превращенные в <code>rvalue</code></p>
+<p><code>lvalue</code> превращенное в <code>rvalue</code> называется
+<code>xvalue</code> (eXpiring) т.е. те, которым жить осталось
+недолго.</p>
+<p>В коде <code>rvalue</code> обозначается через <code>&amp;&amp;</code>
+Для преобразования из <code>lvalue</code> в <code>rvalue</code>
+используется функция <code>std::move</code> - которая, по сути, просто
+приведение. Т.е. <code>move</code> сам ничего и никуда не перемещает, а
+просто помечает значение как временное (можно грабить корованы). После
+чего компилятор тоже ничего и никуда не перемещает, а просто вызывает
+оператор или конструктор, которые принимают объект соответствующей
+категории.</p>
+<p>Т.е.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>Type a<span class="op">;</span> <span class="co">// переменная на стеке</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>Type<span class="op">*</span> b <span class="op">=</span> <span class="op">&amp;</span>a<span class="op">;</span> <span class="co">// указатель</span></span>
@@ -170,8 +183,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#c
 <span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">*</span><span class="kw">this</span><span class="op">;</span></span>
 <span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <h2 id="результат">Результат</h2>
-<p>Теперь, во-первых, пример из предыдущей главы не приводит к
-копированию:</p>
+<p>Теперь, во-первых, пример из части 2.5 не приводит к копированию:</p>
 <pre class="text"><code>create array_4
 create array_5
 create array_6
