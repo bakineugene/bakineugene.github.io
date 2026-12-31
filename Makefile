@@ -47,9 +47,9 @@ $(CSS_DST): $(CSS_SRC)
 	cp $(CSS_SRC) $(CSS_DST)
 
 # Convert markdown to HTML (depends on generated index)
-docs/index.html: src/index.md style.css md-to-html-links.lua
+docs/index.html: src/index.md style.css md-to-html-links.lua series.lua $(wildcard src/series/*.md src/projects/*.md)
 	@mkdir -p $(dir $@)
-	pandoc $< -o $@ -s --css=$(CSS) --lua-filter=md-to-html-links.lua --lua-filter=add-navigation.lua $(PANDOC_SITE_ROOT_VAR)
+	pandoc $< -o $@ -s --css=$(CSS) --lua-filter=md-to-html-links.lua --lua-filter=series.lua --lua-filter=add-navigation.lua $(PANDOC_SITE_ROOT_VAR)
 
 docs/%.html: src/%.md series.lua src/topics/index.md $(wildcard src/series/*.md src/projects/*.md) | $(CSS_DST)
 	@mkdir -p $(dir $@)

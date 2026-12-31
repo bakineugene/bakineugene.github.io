@@ -34,7 +34,10 @@ updates, and miscellaneous thoughts.</p>
 <p><strong>Серии</strong> · <a href="series/attiny13a.html">ATtiny13A на
 практике</a> · <a href="series/stm32.html">STM32 с нуля</a> · <a
 href="series/stm32-interrupts.html">Прерывания в STM32</a> · <a
-href="series/cpp-memory.html">Управление памятью в C++</a></p>
+href="series/cpp-memory.html">Управление памятью в C++</a> · <a
+href="series/filters.html">Частотные фильтры</a> · <a
+href="series/voltage-regulators.html">Линейные стабилизаторы
+напряжения</a></p>
 <!-- BLOG_POSTS_START -->
 <h1 id="blog-posts">Blog Posts</h1>
 <ul>
@@ -67,7 +70,9 @@ href="blog/2026-02-16-Avr/index.html">Avr</a> <em>(tags: attiny, avr,
 pwm, timer)</em> — <em>12:31</em> Просматривал свои телеграмные
 конспекты и пришёл к выводу, что держать их здесь неудобно. Тут и
 ограничение по объёму, и нет возможности вставить изображение посреди
-текста.</li>
+текста.<br />
+<a href="series/attiny13a.html">ATtiny13A на практике · часть 5 из
+6</a></li>
 <li><strong>13 февраля 2026</strong>: <a
 href="blog/2026-02-13-Gdb/index.html">Gdb</a> <em>(tags: cheatsheet,
 gdb)</em> — <em>12:09</em> <strong>GDB cheat sheet</strong> Будет
@@ -83,61 +88,90 @@ Miluino. Я прикупил обе.</li>
 href="blog/2026-02-07-Cpp/index.html">std::weak_ptr и время жизни
 объекта</a> <em>(tags: cpp, memory, shared_ptr, smart_pointers,
 weak_ptr)</em> — Метод lock(), сохранение адреса элемента массива и
-время жизни блока управления при использовании make_shared.</li>
+время жизни блока управления при использовании make_shared.<br />
+<a href="series/cpp-memory.html">Управление памятью в C++ · часть 5 из
+5</a></li>
 <li><strong>31 января 2026</strong>: <a
 href="blog/2026-01-31-Adc/index.html">Adc</a> <em>(tags: adc, attiny,
 pwm, ws2812b)</em> — <em>23:35</em> Не закончил с таймерами, но срочно
 захотелось прикрутить клавиатуру на делителях напряжения, поэтому решил
 прочитать про . Пока что применительно к . И тема оказалась достаточно
-интересной.</li>
+интересной.<br />
+<a href="series/attiny13a.html">ATtiny13A на практике · часть 6 из
+6</a></li>
 <li><strong>28 января 2026</strong>: <a
 href="blog/2026-01-28-Timers/index.html">Timers</a> <em>(tags:
 timers)</em> — <em>12:29</em> Начал подробнее изучать счетчики/таймеры.
 <strong>Счетчики</strong> Внезапно, основная функция счетчиков -
-считать. Счетчик Timer0 ATtiny13A - 8 битный. Умеет считать до 255.</li>
+считать. Счетчик Timer0 ATtiny13A - 8 битный. Умеет считать до
+255.<br />
+<a href="series/attiny13a.html">ATtiny13A на практике · часть 4 из
+6</a></li>
 <li><strong>24 января 2026</strong>: <a
 href="blog/2026-01-24-Cpp/index.html">Кто владеет объектом? unique_ptr и
 shared_ptr</a> <em>(tags: cpp, memory, move_semantics, shared_ptr,
 smart_pointers, unique_ptr)</em> — Интерфейс unique_ptr и shared_ptr,
-подсчёт ссылок и указатели на отдельные элементы общего массива.</li>
+подсчёт ссылок и указатели на отдельные элементы общего массива.<br />
+<a href="series/cpp-memory.html">Управление памятью в C++ · часть 4 из
+5</a></li>
 <li><strong>20 января 2026</strong>: <a
 href="blog/2026-01-20-Avr/index.html">Avr</a> <em>(tags: attiny, avr,
 avrlibc, eeprom)</em> — <em>22:53</em> <strong>AVR EEPROM
 programming</strong> В AVR-libc есть очень удобная обертка над EEPROM и
-я поленился досконально разбираться в работе с регистрами.</li>
+я поленился досконально разбираться в работе с регистрами.<br />
+<a href="projects/garland.html">Новогодняя гирлянда · запись 6 из
+6</a><br />
+<a href="series/attiny13a.html">ATtiny13A на практике · часть 3 из
+6</a></li>
 <li><strong>19 января 2026</strong>: <a
 href="blog/2026-01-19-Eeprom/index.html">Eeprom</a> <em>(tags: attiny,
 eeprom)</em> — <em>12:07</em> 🎄 Пора уже елку убирать, а я еще не
 доделал некоторых вещей для гирлянды, которыми хотел заняться на
-праздниках.</li>
+праздниках.<br />
+<a href="projects/garland.html">Новогодняя гирлянда · запись 5 из
+6</a><br />
+<a href="series/attiny13a.html">ATtiny13A на практике · часть 2 из
+6</a></li>
 <li><strong>11 января 2026</strong>: <a
 href="blog/2026-01-11-Stm32/index.html">Два примера прерываний на STM32
 — SysTick и EXTI</a> <em>(tags: stm32, interrupts, systick, exti,
 cmsis)</em> — Настройка SysTick на одну миллисекунду, выбор порта в AFIO
-и обработка прерывания EXTI на PB9.</li>
+и обработка прерывания EXTI на PB9.<br />
+<a href="series/stm32-interrupts.html">Прерывания в STM32 · часть 2 из
+2</a></li>
 <li><strong>08 января 2026</strong>: <a
 href="blog/2026-01-08-Interrupts/index.html">Исключения, прерывания и
 NVIC в STM32</a> <em>(tags: stm32, interrupts, nvic, cmsis)</em> —
 Системные исключения и внешние прерывания Cortex-M3, таблица векторов,
-состояния и регистры NVIC.</li>
+состояния и регистры NVIC.<br />
+<a href="series/stm32-interrupts.html">Прерывания в STM32 · часть 1 из
+2</a></li>
 <li><strong>06 января 2026</strong>: <a
 href="blog/2026-01-06-Cpp/index.html">Семантика перемещения на примере
 SimpleArray</a> <em>(tags: cpp, memory, move_semantics)</em> — Семантика
 перемещения, правило пяти и передача буфера между экземплярами
-SimpleArray.</li>
+SimpleArray.<br />
+<a href="series/cpp-memory.html">Управление памятью в C++ · часть 3 из
+5</a></li>
 <li><strong>02 января 2026</strong>: <a
 href="blog/2026-01-02-Attiny/index.html">Attiny</a> <em>(tags:
 attiny)</em> — <em>00:21</em> Применил на практике обработчик нажатия,
 добавив переключатель цветовых режимов для гирлянды. В PROGMEM хранятся
-две формы волны: более яркая, основной цвет менее яркая.</li>
+две формы волны: более яркая, основной цвет менее яркая.<br />
+<a href="projects/garland.html">Новогодняя гирлянда · запись 4 из
+6</a></li>
 <li><strong>30 декабря 2025</strong>: <a
 href="blog/2025-12-30-Cpp/index.html">Правило трёх и лишние
 копирования</a> <em>(tags: cpp, memory, move_semantics)</em> — Глубокое
-копирование массива, правило трёх и примеры copy elision в C++17.</li>
+копирование массива, правило трёх и примеры copy elision в C++17.<br />
+<a href="series/cpp-memory.html">Управление памятью в C++ · часть 2 из
+5</a></li>
 <li><strong>29 декабря 2025</strong>: <a
 href="blog/2025-12-29-Cpp/index.html">От new и delete к RAII</a>
 <em>(tags: cpp, memory, raii)</em> — Выделение и освобождение памяти,
-конструкторы и деструкторы. Пример RAII с исключением.</li>
+конструкторы и деструкторы. Пример RAII с исключением.<br />
+<a href="series/cpp-memory.html">Управление памятью в C++ · часть 1 из
+5</a></li>
 <li><strong>26 декабря 2025</strong>: <a
 href="blog/2025-12-26-Rant/index.html">Rant</a> <em>(tags: rant)</em> —
 <em>14:32</em> На этой неделе в основном догонял материал по C++ курсу.
@@ -148,7 +182,11 @@ href="blog/2025-12-20-Interrupts/index.html">Interrupts</a> <em>(tags:
 attiny, avr, interrupt, interrupts)</em> — <em>23:57</em> Я наконец-то
 закончил с hello world мигалками на всем подряд. Перехожу к изучению
 прерываний. Для начала прерывания на AVR, как более простой
-вариант.</li>
+вариант.<br />
+<a href="projects/garland.html">Новогодняя гирлянда · запись 3 из
+6</a><br />
+<a href="series/attiny13a.html">ATtiny13A на практике · часть 1 из
+6</a></li>
 <li><strong>19 декабря 2025</strong>: <a
 href="blog/2025-12-19-Repair/index.html">Как я менял кнопку в зубной
 щётке Oral-B</a> <em>(tags: repair)</em> — Замена тактовой кнопки и
@@ -157,25 +195,32 @@ href="blog/2025-12-19-Repair/index.html">Как я менял кнопку в з
 href="blog/2025-12-16-Avr/index.html">Avr</a> <em>(tags: attiny, avr,
 ws2812)</em> — <em>21:59</em> В воскресенье, когда смотрел на вывод
 avrdude - я сначала не понял, а потом как понял, что размер прошивки
-меньше килобайта.</li>
+меньше килобайта.<br />
+<a href="projects/garland.html">Новогодняя гирлянда · запись 2 из
+6</a></li>
 <li><strong>14 декабря 2025</strong>: <a
 href="blog/2025-12-14-WS2812/index.html">Первые огоньки на WS2812</a>
 <em>(tags: ws2812, avr, atmega)</em> — Гирлянда на WS2812, библиотека
-tinyLED и замеры мощности для ста светодиодов.</li>
+tinyLED и замеры мощности для ста светодиодов.<br />
+<a href="projects/garland.html">Новогодняя гирлянда · запись 1 из
+6</a></li>
 <li><strong>14 декабря 2025</strong>: <a
 href="blog/2025-12-14-Stm32/index.html">Перенос мигалки с STM32F1 на
 G0</a> <em>(tags: stm32, hal, cmsis, cubemx, stm32g0)</em> — Попытка
-перенести проект с F1 на G0 заменой репозиториев HAL и CMSIS.</li>
+перенести проект с F1 на G0 заменой репозиториев HAL и CMSIS.<br />
+<a href="series/stm32.html">STM32 с нуля · часть 5 из 5</a></li>
 <li><strong>12 декабря 2025</strong>: <a
 href="blog/2025-12-12-Stm32/index.html">Почему после CubeMX прошивка
 загружалась только с Reset</a> <em>(tags: stm32, cubemx, hal, ll, spl,
 cmsis)</em> — Генерация проекта в CubeMX, настройки отладки и сравнение
-размеров прошивок HAL, SPL и CMSIS с -Og.</li>
+размеров прошивок HAL, SPL и CMSIS с -Og.<br />
+<a href="series/stm32.html">STM32 с нуля · часть 4 из 5</a></li>
 <li><strong>08 декабря 2025</strong>: <a
 href="blog/2025-12-08-Stm32/index.html">Мигалка на SPL и где искать
 документацию</a> <em>(tags: stm32, spl, cmsis, gpio)</em> — Standard
 Peripheral Library для STM32F1. Модули GPIO и RCC, размер прошивки и
-частота тактирования.</li>
+частота тактирования.<br />
+<a href="series/stm32.html">STM32 с нуля · часть 3 из 5</a></li>
 <li><strong>04 декабря 2025</strong>: <a
 href="blog/2025-12-04-Ai/index.html">Ai</a> <em>(tags: ai)</em> —
 <em>01:27</em> btw Можно получить полноценного AI агента с помощью
@@ -185,7 +230,8 @@ sourcecraft () Либо завести одного из доступных в Y
 <li><strong>06 ноября 2025</strong>: <a
 href="blog/2025-11-06-Cmsis/index.html">Мигалка на STM32F1 с CMSIS</a>
 <em>(tags: stm32, cmsis, stm32f103)</em> — CMSIS для STM32F1, структуры
-регистров, битовые маски и ошибка линкера при сборке мигалки.</li>
+регистров, битовые маски и ошибка линкера при сборке мигалки.<br />
+<a href="series/stm32.html">STM32 с нуля · часть 2 из 5</a></li>
 <li><strong>04 ноября 2025</strong>: <a
 href="blog/2025-11-04-Cpp/index.html">Cpp</a> <em>(tags: cpp)</em> —
 <em>02:48</em> "Простая", но "сложная" концепция, которая ломает мозг,
@@ -195,7 +241,8 @@ href="blog/2025-11-04-Cpp/index.html">Cpp</a> <em>(tags: cpp)</em> —
 href="blog/2025-10-19-STM32-GPIO/index.html">Как зажечь светодиод на
 STM32 через регистры</a> <em>(tags: stm32, stm32f103, gpio, rcc,
 linux)</em> — Карта памяти STM32F103C6, тактирование GPIOC и настройка
-PC13 через регистры.</li>
+PC13 через регистры.<br />
+<a href="series/stm32.html">STM32 с нуля · часть 1 из 5</a></li>
 <li><strong>18 октября 2025</strong>: <a
 href="blog/2025-10-18-Cpp/index.html">Первый модуль C++ и мой тренер для
 йоги на Qt</a> <em>(tags: cpp, qt, yoga)</em> — Первый модуль курса C++,
@@ -209,7 +256,9 @@ href="blog/2025-09-10-Electronics/index.html">Electronics</a> <em>(tags:
 electronics, opamp)</em> — <em>00:04</em> После почти целого месяца
 прокрастинации возвращаюсь к изучению электроники Собрал, наконец,
 стабилизатор напряжения на операционном усилителе и вроде бы сформировал
-у себя ментальную модел…</li>
+у себя ментальную модел…<br />
+<a href="series/voltage-regulators.html">Линейные стабилизаторы
+напряжения · часть 2 из 2</a></li>
 <li><strong>24 августа 2025</strong>: <a
 href="blog/2025-08-24-Documentation/index.html">Documentation</a>
 <em>(tags: cpp, documentation)</em> — <em>14:36</em> Некоторое время
@@ -226,39 +275,53 @@ ground_loop)</em> — <em>21:22</em> TIL про земляные петли. П�
 href="blog/2025-07-26-Tetris_C/index.html">Tetris C</a> <em>(tags:
 3dprinting, avr, openscad, tetris_c)</em> — <em>14:30</em> #tetris_c
 #avr Решения было два - либо "нарисовать" границу физически на экране,
-либо программно.</li>
+либо программно.<br />
+<a href="projects/tetris-avr.html">Тетрис на AVR · запись 5 из
+5</a></li>
 <li><strong>19 июля 2025</strong>: <a
 href="blog/2025-07-19-Tetris_C/index.html">Tetris C</a> <em>(tags:
 tetris_c)</em> — <em>11:27</em> #tetris_c Немного причесал код Сделал
 "отскакивание от стен" при вращении тетромино Добавил превью следующей
 фигуры Чуть поменял звуки Теперь не очень понятно где границы в
-"железном" в…</li>
+"железном" в…<br />
+<a href="projects/tetris-avr.html">Тетрис на AVR · запись 4 из
+5</a></li>
 <li><strong>16 июля 2025</strong>: <a
 href="blog/2025-07-16-Эти_Ребята_Пали_Смертью_Храбрых_Чтобы_Я/index.html">Эти
 Ребята Пали Смертью Храбрых Чтобы Я</a> <em>(tags: electronics,
 transistor)</em> — <em>10:17</em> Эти ребята пали смертью храбрых, чтобы
-я что-нибудь понял про линейный стабилизатор Press F —</li>
+я что-нибудь понял про линейный стабилизатор Press F —<br />
+<a href="series/voltage-regulators.html">Линейные стабилизаторы
+напряжения · часть 1 из 2</a></li>
 <li><strong>02 июля 2025</strong>: <a
 href="blog/2025-07-02-AVR_Sound/index.html">AVR Sound</a> <em>(tags:
 avr, sound)</em> — Воспроизведение звука на AVR.</li>
 <li><strong>12 июня 2025</strong>: <a
 href="blog/2025-06-12-max7219/index.html">Подключение max7219</a>
-<em>(tags: avr, max7219, tetris_c)</em> — Подключение max7219</li>
+<em>(tags: avr, max7219, tetris_c)</em> — Подключение max7219<br />
+<a href="projects/tetris-avr.html">Тетрис на AVR · запись 3 из
+5</a></li>
 <li><strong>08 июня 2025</strong>: <a
 href="blog/2025-06-08-Tetris_C/index.html">AVR под Linux</a> <em>(tags:
 avr, max7219)</em> — Общая информация и коллекция ссылок по работе с AVR
-и MAX7219 под линуксом</li>
+и MAX7219 под линуксом<br />
+<a href="projects/tetris-avr.html">Тетрис на AVR · запись 2 из
+5</a></li>
 <li><strong>01 июня 2025</strong>: <a
 href="blog/2025-06-01-EasyEDA-Filters/index.html">Симуляция фильтров в
 EasyEDA</a> <em>(tags: cad, electronics, simulation)</em> — Осваиваю
-симуляцию в EasyEDA на примере частотных фильтров</li>
+симуляцию в EasyEDA на примере частотных фильтров<br />
+<a href="series/filters.html">Частотные фильтры · часть 2 из 2</a></li>
 <li><strong>30 мая 2025</strong>: <a
 href="blog/2025-05-30-Frequency-Filters/index.html">Частотные
 фильтры</a> <em>(tags: electronics, filters)</em> — Генерация
-постоянного напряжения из ШИМ сигнала с помощью частотного фильтра</li>
+постоянного напряжения из ШИМ сигнала с помощью частотного фильтра<br />
+<a href="series/filters.html">Частотные фильтры · часть 1 из 2</a></li>
 <li><strong>18 мая 2025</strong>: <a
 href="blog/2025-05-18-Tetris_C/index.html">Tetris C</a> <em>(tags:
-tetris_c)</em> — Tetris на C / sdl2</li>
+tetris_c)</em> — Tetris на C / sdl2<br />
+<a href="projects/tetris-avr.html">Тетрис на AVR · запись 1 из
+5</a></li>
 </ul>
 <!-- BLOG_POSTS_END -->
 <h2 id="other-content">Other Content</h2>

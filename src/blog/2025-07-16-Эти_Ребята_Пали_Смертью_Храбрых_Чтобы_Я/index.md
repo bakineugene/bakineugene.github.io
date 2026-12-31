@@ -3,6 +3,7 @@ title: "Эти Ребята Пали Смертью Храбрых Чтобы Я
 date: 2025-07-16
 author: Eugene
 tags: ['electronics', 'transistor']
+series: voltage-regulators
 summary: "*10:17* Эти ребята пали смертью храбрых, чтобы я что-нибудь понял про линейный стабилизатор Press F ---"
 ---
 

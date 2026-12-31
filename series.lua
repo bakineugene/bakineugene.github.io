@@ -1,29 +1,62 @@
 -- Each project or series has its own reading order, independent of post titles.
-local function navigation(doc, key, folder, prefix, unit, index_label)
-  local id = pandoc.utils.stringify(doc.meta[key])
+local function read_chapters(folder, id)
   assert(id:match("^[%w_-]+$"), "Invalid navigation id")
   local file = assert(io.open("src/" .. folder .. "/" .. id .. ".md"))
   local series = pandoc.read(file:read("*a"), "markdown")
   file:close()
 
-  local chapters, current = {}, nil
-  local dir = pandoc.path.filename(pandoc.path.directory(PANDOC_STATE.input_files[1]))
+  local chapters = {}
   series:walk({OrderedList = function(list)
     for i, item in ipairs(list.content) do
       local link = item[1].content[1]
       assert(link.t == "Link" and link.target:match("^%.%./blog/"), "Expected chapter link")
-      link.target = link.target:gsub("^%.%./blog/", "../")
       chapters[i] = link
-      if link.target == "../" .. dir .. "/index.html" then current = i end
     end
   end})
+  return pandoc.utils.stringify(series.meta.title), chapters
+end
+
+-- Use the same reading order for the chronological feed and the post menus.
+local function annotate_feed(doc)
+  local labels = {}
+  doc:walk({Link = function(link)
+    local folder, id = link.target:match("^(%a+)/([%w_-]+)%.html$")
+    if folder ~= "series" and folder ~= "projects" then return end
+    local title, chapters = read_chapters(folder, id)
+    local unit = folder == "series" and "часть" or "запись"
+    for i, chapter in ipairs(chapters) do
+      local target = chapter.target:sub(4)
+      local label = string.format("%s · %s %d из %d", title, unit, i, #chapters)
+      labels[target] = labels[target] or pandoc.Inlines({})
+      labels[target]:insert(pandoc.LineBreak())
+      labels[target]:insert(pandoc.Link(label, link.target))
+    end
+  end})
+  return doc:walk({Plain = function(item)
+    for _, inline in ipairs(item.content) do
+      if inline.t == "Link" and labels[inline.target] then
+        item.content:extend(labels[inline.target])
+        return item
+      end
+    end
+  end})
+end
+
+local function navigation(doc, key, folder, prefix, unit, index_label)
+  local id = pandoc.utils.stringify(doc.meta[key])
+  local title, chapters = read_chapters(folder, id)
+  local dir = pandoc.path.filename(pandoc.path.directory(PANDOC_STATE.input_files[1]))
+  local current
+  for i, link in ipairs(chapters) do
+    link.target = link.target:gsub("^%.%./blog/", "../")
+    if link.target == "../" .. dir .. "/index.html" then current = i end
+  end
   assert(current, "Missing chapter in " .. folder .. "/" .. id)
   local items = {}
   for i, link in ipairs(chapters) do
     local entry = i == current and pandoc.Strong(link.content) or link
     items[i] = {pandoc.Plain({entry})}
   end
-  local title = pandoc.utils.stringify(series.meta.title)
   local label = string.format("%s%s · %s %d из %d", prefix, title, unit, current, #items)
   local toc = pandoc.Div({
     pandoc.RawBlock("html", "<details><summary>" .. label:gsub("&", "&amp;"):gsub("<", "&lt;") .. "</summary>"),
@@ -80,6 +113,7 @@ local function topic_links(doc)
 end
 
 function Pandoc(doc)
+  if PANDOC_STATE.input_files[1] == "src/index.md" then return annotate_feed(doc) end
   if doc.meta.series then
     navigation(doc, "series", "series", "", "Часть", "Оглавление серии")
   end
