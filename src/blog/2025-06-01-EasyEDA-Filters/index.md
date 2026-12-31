@@ -3,7 +3,6 @@ title: "Симуляция фильтров в EasyEDA"
 date: 2025-06-01
 author: Eugene
 tags: ['cad', 'electronics', 'simulation']
-series: filters
 summary: "Осваиваю симуляцию в EasyEDA на примере частотных фильтров"
 ---
 

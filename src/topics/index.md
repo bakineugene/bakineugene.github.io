@@ -12,8 +12,6 @@ title: Рубрики блога
 - [Обратная связь в стабилизаторе на операционном усилителе](../blog/2025-09-10-Electronics/index.html)
 - [Рябь на мониторе и земляные петли](../blog/2025-08-16-Ground_Loop/index.html)
 
-Серии · [Частотные фильтры](../series/filters.html) · [Линейные стабилизаторы напряжения](../series/voltage-regulators.html)
-
 ## C++ и Qt {#cpp}
 
 - [Списки инициализации полей класса](../blog/2025-08-24-Documentation/index.html)
