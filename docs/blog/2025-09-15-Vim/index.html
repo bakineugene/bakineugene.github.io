@@ -41,14 +41,65 @@ href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 </header>
 <p><a href="../../topics/index.html#tools">Инструменты
 разработчика</a></p>
-<p>TIL: Копирование в системный буфер обмена в Vim</p>
-<p>В базовой версии Vim (который <code>sudo apt install vim</code> aka
-<code>vim.basic</code>) отсутствует поддержка системного буфера обмена
-Для работы с ним необходимо установить сборку vim-gtk3</p>
-<p>Пример команды на копирование текущего файла в системный буфер</p>
-<pre><code>&quot;+yggG</code></pre>
-<p>При этом vim.gtk3 точно так же работает в терминале и сохраняет все
-остальные функции vim.basic</p>
+<p>В Ubuntu в базовой сборке Vim (<code>vim.basic</code> из пакета
+<code>vim</code>) нет поддержки системного буфера обмена. Проверить свою
+сборку можно прямо в Vim.</p>
+<pre class="vim"><code>:echo has(&#39;clipboard&#39;)</code></pre>
+<p>Если Vim вывел <code>1</code>, поддержка есть, если <code>0</code> —
+нет. В терминале ту же информацию можно получить из вывода
+<code>vim --version</code>.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vim</span> <span class="at">--version</span> <span class="kw">|</span> <span class="fu">grep</span> clipboard</span></code></pre></div>
+<p>Ищем <code>+clipboard</code> или <code>-clipboard</code>. Если видим
+минус, в Ubuntu можно установить сборку <code>vim-gtk3</code>.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install vim-gtk3</span></code></pre></div>
+<p>При этом <code>vim.gtk3</code> точно так же работает в терминале.
+После установки перезапустите Vim и повторите проверку.</p>
+<h2 id="как-скопировать-весь-файл">Как скопировать весь файл</h2>
+<p>В Vim за системный буфер обмена отвечает регистр <code>+</code>.
+Чтобы скопировать в него всё содержимое текущего файла, включая
+несохранённые изменения, выполните эту команду в обычном режиме.</p>
+<pre class="text"><code>gg&quot;+yG</code></pre>
+<p>Сначала <code>gg</code> переносит курсор на первую строку. Затем
+<code>"+</code> выбирает регистр, а <code>yG</code> копирует текст от
+текущей строки до конца файла.</p>
+<p>Если хочется оставить курсор на месте, есть ещё один вариант.</p>
+<pre class="vim"><code>:%yank +</code></pre>
+<p>Здесь <code>%</code> задаёт диапазон от первой строки до последней, а
+<code>yank +</code> копирует эти строки в системный буфер обмена.</p>
+<h2 id="шпаргалка">Шпаргалка</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Команда</th>
+<th>Действие</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>"+yy</code></td>
+<td>Скопировать текущую строку</td>
+</tr>
+<tr class="even">
+<td><code>"+y</code></td>
+<td>Скопировать выделенный текст в визуальном режиме</td>
+</tr>
+<tr class="odd">
+<td><code>"+p</code></td>
+<td>Вставить из системного буфера обмена</td>
+</tr>
+<tr class="even">
+<td><code>:%yank +</code></td>
+<td>Скопировать весь файл, оставив курсор на месте</td>
+</tr>
+</tbody>
+</table>
+<p>Подробнее в справке Vim — <a
+href="https://vimhelp.org/gui_x11.txt.html#quoteplus">регистр
+<code>+</code></a> и <a
+href="https://vimhelp.org/change.txt.html#%3Ayank">команда
+<code>:yank</code></a>.</p>
 <div class="post-tags">
 <a href="/#tag/vim" class="tag">vim</a>
 </div>
