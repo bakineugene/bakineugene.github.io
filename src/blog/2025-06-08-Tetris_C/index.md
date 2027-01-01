@@ -72,3 +72,5 @@ avrdude -c usbasp -p m328p -U flash:w:"blink.hex":a
 
 На самом деле основным и лучшим источником информации при работе с МК AVR является официальная документация.  
 Просто не сразу понимаешь как ее читать, но после определенного момента полностью пересел на нее.  
+
+[Даташит Atmel на ATmega328P (PDF на сайте Arduino)](https://docs.arduino.cc/resources/datasheets/ATmega328P-datasheet.pdf) — документ `7810D-AVR-01/15`. Если ссылка не открывается, его можно найти по запросу `ATmega328P 7810D datasheet pdf`.
