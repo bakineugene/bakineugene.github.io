@@ -1,3 +1,14 @@
+-- Reuse the project page metadata inside each chapter's table of contents.
+local function repository_links(repo)
+  local slug = pandoc.utils.stringify(repo)
+  assert(slug:match("^[%w_.-]+/[%w_.-]+$"), "Expected GitHub owner/repository")
+  local url = "https://github.com/" .. slug
+  return pandoc.Div({pandoc.Plain({
+    pandoc.Link("Код на GitHub", url), pandoc.Space(),
+    pandoc.Link("README", url .. "#readme")
+  })}, {class="repository-links"})
+end
+
 -- Each project or series has its own reading order, independent of post titles.
 local function read_chapters(folder, id)
   assert(id:match("^[%w_-]+$"), "Invalid navigation id")
@@ -13,7 +24,7 @@ local function read_chapters(folder, id)
       chapters[i] = link
     end
   end})
-  return pandoc.utils.stringify(series.meta.title), chapters
+  return pandoc.utils.stringify(series.meta.title), chapters, series.meta.repository
 end
 
 -- Use the same reading order for the chronological feed and the post menus.
@@ -44,7 +55,7 @@ end
 
 local function navigation(doc, key, folder, prefix, unit, index_label)
   local id = pandoc.utils.stringify(doc.meta[key])
-  local title, chapters = read_chapters(folder, id)
+  local title, chapters, repo = read_chapters(folder, id)
   local dir = pandoc.path.filename(pandoc.path.directory(PANDOC_STATE.input_files[1]))
   local current
   for i, link in ipairs(chapters) do
@@ -63,6 +74,8 @@ local function navigation(doc, key, folder, prefix, unit, index_label)
     pandoc.OrderedList(items),
     pandoc.RawBlock("html", "</details>")
   })
+
+  if repo then toc.content:insert(3, repository_links(repo)) end
 
   local nav = pandoc.Inlines({})
   if doc.meta.series and doc.meta.project then
@@ -114,6 +127,9 @@ end
 
 function Pandoc(doc)
   if PANDOC_STATE.input_files[1] == "src/index.md" then return annotate_feed(doc) end
+  if doc.meta.repository then
+    doc.blocks:insert(1, repository_links(doc.meta.repository))
+  end
   if doc.meta.series then
     navigation(doc, "series", "series", "", "Часть", "Оглавление серии")
   end

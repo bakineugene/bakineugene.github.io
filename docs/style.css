@@ -280,3 +280,35 @@ a.tag:hover { background: #d7e8f7; }
   .directory li { margin-top: 0.45rem; }
   #blog-posts select { max-width: min(11rem, 54vw); }
 }
+
+/* Project pages and their chapter menus */
+.repository-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.repository-links a {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid #b5c5d7;
+  border-radius: 0.45rem;
+  text-decoration: none;
+}
+.repository-links a:first-child { background: var(--text); color: white; }
+.repository-links a:hover { border-color: var(--link); text-decoration: underline; }
+details .repository-links { padding-bottom: 1em; }
+.wiring {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  font-size: 0.9em;
+  text-align: center;
+}
+.wiring p { margin: 0; }
+.wiring p:first-child { grid-column: 1 / -1; }
+.wiring img { border: 1px solid var(--line); box-sizing: border-box; }
+.wiring a:hover img { border-color: var(--link); }
+@media (max-width: 32rem) {
+  .wiring { grid-template-columns: 1fr; }
+}

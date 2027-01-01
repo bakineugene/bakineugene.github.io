@@ -92,6 +92,25 @@ The blog system automatically:
 - Inserts the listing into the main index page between `<!-- BLOG_POSTS_START -->` and `<!-- BLOG_POSTS_END -->` markers
 - Sorts posts in reverse chronological order (newest first)
 
+### Project repositories
+
+Set `repository: owner/repo` in the front matter of `src/projects/<id>.md`.
+Pandoc adds GitHub and README links to the project page and to the project
+menu of each post marked `project: <id>`. Keep the ordered list for posts
+and use ordinary links or bullet lists for other resources.
+
+The garland diagrams and PDF are local copies from the revision linked under
+the gallery. To refresh them from a reviewed checkout, run the following
+from the site root, then update the revision link in `src/projects/garland.md`
+and run `make`.
+
+```bash
+repo=../attiny13a_new_years_lights
+git -C "$repo" rev-parse HEAD
+git -C "$repo" archive HEAD docs/schematic.svg docs/breadboard.svg docs/layout.svg docs/layout.pdf |
+  tar -x --strip-components=1 -C src/projects/garland
+```
+
 ## Deployment
 
 The site is deployed via GitHub Pages from the `docs/` directory. After building with `make`, commit and push changes to deploy.
