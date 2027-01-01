@@ -20,7 +20,9 @@ def video_frame(path):
     frame = subprocess.check_output([
         ffmpeg, "-v", "error", "-nostdin",
         "-i", str(path), "-an", "-vf",
-        "scale=768:720:force_original_aspect_ratio=decrease,thumbnail=40",
+        # WebP uses square pixels. Fit the display aspect ratio, including MP4 SAR.
+        "scale='round(min(768,720*dar))':'round(min(720,768/dar))',"
+        "setsar=1,thumbnail=40",
         "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"
     ])
     return Image.open(BytesIO(frame))
