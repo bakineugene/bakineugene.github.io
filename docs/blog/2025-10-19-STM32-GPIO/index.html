@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2025-10-19" />
-  <title>Как зажечь светодиод на STM32 через регистры</title>
+  <title>STM32F103. Как зажечь светодиод через регистры</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -35,14 +35,14 @@ href="/#series">Серии</a><a href="/#projects">Проекты</a><a
 href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 </nav>
 <header id="title-block-header">
-<h1 class="title">Как зажечь светодиод на STM32 через регистры</h1>
+<h1 class="title">STM32F103. Как зажечь светодиод через регистры</h1>
 <p class="author">Eugene</p>
 <p class="date">2025-10-19</p>
 </header>
 <div>
 <details><summary>STM32 с нуля · Часть 1 из 5</summary>
 <ol>
-<li><strong>Как зажечь светодиод на STM32 через регистры</strong></li>
+<li><strong>STM32F103. Как зажечь светодиод через регистры</strong></li>
 <li><a href="../2025-11-06-Cmsis/index.html">Мигалка на STM32F1 с
 CMSIS</a></li>
 <li><a href="../2025-12-08-Stm32/index.html">Мигалка на SPL и где искать
@@ -54,17 +54,23 @@ CMSIS</a></li>
 </ol>
 </details>
 </div>
-<p>Разбираюсь с кодом инициализации stm32 (форкнул репозиторий <a
-href="https://github.com/bakineugene/stm32-blink/">stm32-blink</a>)</p>
+<p>Разбираюсь с кодом инициализации STM32. Форкнул репозиторий <a
+href="https://github.com/bakineugene/stm32-blink/">stm32-blink</a>.
+Задача — помигать встроенным в Blue Pill светодиодом на выводе PC13 и
+понять, откуда в коде взялись все эти шестнадцатеричные числа.</p>
 <h2 id="карта-памяти">Карта памяти</h2>
 <p>Есть <a
-href="https://www.st.com/resource/en/datasheet/stm32f103c6.pdf#page=11">datasheet</a>,
-а есть <a
+href="https://www.st.com/resource/en/datasheet/stm32f103c6.pdf#page=11">datasheet
+на STM32F103x4/x6, DocID15060 Rev 7</a>, а есть <a
 href="https://www.st.com/resource/en/reference_manual/rm0008-.pdf">reference
-manual RM0008</a>.</p>
-<p>Т.е. для разработки нужен RM, а за какой-то спецификой RM посылает в
-datasheet конкретной модели.</p>
-<p>Адреса в <code>linker.ld</code> для STM32F103C6</p>
+manual RM0008 Rev 21</a>.</p>
+<p>За описанием регистров идём в RM0008. А за спецификой конкретной
+модели сам RM отправляет нас в datasheet.</p>
+<p>Здесь и дальше пример для <strong>STM32F103C6</strong>. В <a
+href="https://github.com/bakineugene/stm32-blink/blob/master/blinky-no-lib/src/linker.ld"><code>linker.ld</code>
+из репозитория</a> указаны 64 КБ Flash и 20 КБ SRAM. У C6 — 32 КБ и 10
+КБ соответственно (таблица 2, стр. 11). Поэтому для C6 блок
+<code>MEMORY</code> выглядит так.</p>
 <pre><code>MEMORY
 {
   FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 32K
@@ -78,12 +84,15 @@ decoding="async" width="570" height="301"
 alt="Начало флеш-памяти и SRAM на карте памяти" /></a>
 <figcaption>Начало флеш-памяти и SRAM на карте памяти</figcaption>
 </figure>
+<p>На <a
+href="https://www.st.com/resource/en/datasheet/stm32f103c6.pdf#page=29">карте
+памяти</a> нас интересуют начальные адреса областей
+(<code>ORIGIN</code>). Размеры (<code>LENGTH</code>) берём из таблицы
+для своего микроконтроллера.</p>
 <h2 id="инициализация-периферии">Инициализация периферии</h2>
-<p>Периферия - это все, что не память и CPU. GPIO порты, таймеры, ADC,
-i2c, spi, usart и вообще все встроенное в чип, что может предложить
-конкретная модель stm32.</p>
-<p>Вся периферия подключена через шины AHB и APB. Первая Advanced
-High-Performance Bus, вторая Advanced Peripheral Bus.</p>
+<p>Порты GPIO, таймеры, АЦП, I²C, SPI, USART — всё это периферия. На
+блок-схеме STM32F103 видно, как она подключена к шинам AHB (Advanced
+High-performance Bus) и APB (Advanced Peripheral Bus).</p>
 <figure>
 <a href="../2025-10-18-Cpp/images/photo_41@19-10-2025_22-52-00.jpg"
 class="photo" title="Увеличить"><img
@@ -92,61 +101,100 @@ decoding="async" loading="lazy" width="768" height="802"
 alt="Порт GPIOC и шина APB2 на блок-схеме STM32F103" /></a>
 <figcaption>Порт GPIOC и шина APB2 на блок-схеме STM32F103</figcaption>
 </figure>
-<p>Для работы с GPIOC нужно включить тактирование порта.</p>
-<p>Включить периферию - означает “затактировать” ее. Т.е. начать
-подавать на нее тактирующие импульсы. После чего можно настроить работу
-самой периферии.</p>
-<p>Для настройки мы обращаемся к некоторым блокам памяти, называемым
-регистрами. В STM32 регистры периферии обычно имеют размер 32 бита.</p>
-<p>Регистры объединены в логические блоки. Начало каждого блока
-регистров (его адрес) можно найти в разделе <code>3.3 Memory map</code>
-документа RM0008.</p>
-<p>Например для настройки тактирования периферии используется блок
-регистров RCC (<code>0x40021000</code> -
-<code>Reset and clock control</code>).</p>
+<p>Находим слева GPIOC. Если идти по стрелкам от него к центру схемы,
+попадём на APB2.</p>
+<p>Для начала порт нужно «затактировать», то есть подать на него
+тактовые импульсы. После этого можно настроить сами выводы.</p>
+<p>Для настройки обращаемся к регистрам периферии. У каждого регистра
+есть адрес, по которому к нему можно обратиться из программы. Регистры
+сгруппированы в блоки. Базовые адреса блоков можно найти в <a
+href="https://www.st.com/resource/en/reference_manual/rm0008-.pdf#page=50">разделе
+3.3 Memory map, таблица 3</a> документа RM0008.</p>
+<p>За сброс и тактирование отвечает RCC (Reset and Clock Control). Его
+регистры начинаются с адреса <code>0x40021000</code>.</p>
 <h2 id="тактирование-gpioc">Тактирование GPIOC</h2>
-<p>Идем дальше</p>
+<p>Идём дальше. Для периферии на APB2 нам нужен регистр
+<code>RCC_APB2ENR</code>. В RM0008 для STM32F103 это <a
+href="https://www.st.com/resource/en/reference_manual/rm0008-.pdf#page=112">раздел
+7.3.7, стр. 112–113</a>.</p>
+<figure>
+<a href="images/rcc-apb2enr.jpg" class="photo" title="Увеличить"><img
+src="images/rcc-apb2enr.preview.webp" decoding="async" loading="lazy"
+width="768" height="172"
+alt="RCC_APB2ENR, бит 4 — IOPCEN (RM0008 Rev 21, стр. 113)" /></a>
+<figcaption>RCC_APB2ENR, бит 4 — IOPCEN (RM0008 Rev 21, стр.
+113)</figcaption>
+</figure>
+<p><code>0x18</code> — это смещение регистра в байтах от начала блока
+RCC. Получаем адрес <code>0x40021000 + 0x18 = 0x40021018</code>. А вот
+<code>4</code> — уже номер бита <code>IOPCEN</code> внутри этого
+регистра. Нумерация начинается с нуля.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdint.h&gt;</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_BASE </span><span class="bn">0x40021000</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_APB2ENR </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span>RCC_BASE<span class="pp"> </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x18</span><span class="op">))</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_IOPCEN </span><span class="op">(</span><span class="dv">1</span><span class="bu">U</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> </span><span class="dv">4</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>RCC_APB2ENR <span class="op">|=</span> RCC_IOPCEN<span class="op">;</span></span></code></pre></div>
-<p>Откуда взялся RCC_BASE - уже понятно.</p>
-<p>Поскольку задача - мигать встроенным в BluePill светодиодом (GPIOC
-13), а GPIOx подключены к APB2 - нам нужен регистр управления
-тактированием для APB2 - называется RCC_APB2ENR.</p>
-<figure>
-<a href="../2025-10-18-Cpp/images/photo_42@20-10-2025_12-40-50.jpg"
-class="photo" title="Увеличить"><img
-src="../2025-10-18-Cpp/images/photo_42@20-10-2025_12-40-50.preview.webp"
-decoding="async" loading="lazy" width="752" height="323"
-alt="Регистр RCC_APB2ENR и бит включения порта C" /></a>
-<figcaption>Регистр RCC_APB2ENR и бит включения порта C</figcaption>
-</figure>
-<p>С этой схемы мы берем и 0x18 адрес регистра в блоке и смещение 4 для
-IOPC_EN</p>
-<p>Переключая IOPC_EN в 1 - включаем тактирование для GPIOC порта</p>
+<p>Операция <code>|=</code> устанавливает бит 4 в единицу, сохраняя
+остальные биты. Всё, тактирование GPIOC включено.</p>
 <h2 id="настройка-pc13">Настройка PC13</h2>
-<p>Добрались до регистров, работающих с пинами.</p>
-<p><strong>CRL, CRH</strong> (Configuration Register Low/High) Первый
-отведен под конфигурацию для пинов с 0 по 7, второй для пинов с 8 по
-15</p>
-<p>Позволяет задать MODE (режим)</p>
+<p>Добрались до регистров, работающих с пинами. На конфигурацию одного
+вывода отведено четыре бита. В один 32-битный регистр помещаются
+настройки восьми выводов.</p>
+<ul>
+<li><code>GPIOx_CRL</code> (Configuration Register Low) — выводы с 0 по
+7.</li>
+<li><code>GPIOx_CRH</code> (Configuration Register High) — выводы с 8 по
+15.</li>
+</ul>
+<p>Для PC13 нужен <code>GPIOC_CRH</code>. Два младших бита в каждой
+четвёрке задают режим (<code>MODE</code>).</p>
 <pre><code>00: Input mode (reset state)
 01: Output mode, max speed 10 MHz.
 10: Output mode, max speed 2 MHz.
 11: Output mode, max speed 50 MHz.</code></pre>
-<p>Еще два бита позволяют задать конфигурацию</p>
-<pre><code>Для выхода (Output):
-00: Push-Pull - можем подтянуть к земле/питанию
-01: Open-Drain можем подтянуть к земле/подвесить в воздухе</code></pre>
-<p><a
-href="https://github.com/bakineugene/stm32-blink/blob/master/blinky-no-lib/src/main.c">Исходный
-код мигалки</a></p>
-<p>Мы берем адрес блока регистров GPIOC из таблицы (0x40011000)
-Добавляем оффсет для GPIOx_CRH (0x04) CRH - т.к. там лежат настройки 13
-пина</p>
+<p>Два старших бита (<code>CNF</code>) задают конфигурацию. Их смысл
+зависит от того, выбрали мы вход или выход. Вот все четыре варианта для
+выхода из <a
+href="https://www.st.com/resource/en/reference_manual/rm0008-.pdf#page=172">RM0008,
+раздел 9.2.2</a>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>CNF</th>
+<th>Кто управляет выводом</th>
+<th>Тип выхода</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>00</code></td>
+<td>GPIO</td>
+<td>Push-pull</td>
+</tr>
+<tr class="even">
+<td><code>01</code></td>
+<td>GPIO</td>
+<td>Open-drain</td>
+</tr>
+<tr class="odd">
+<td><code>10</code></td>
+<td>Альтернативная функция</td>
+<td>Push-pull</td>
+</tr>
+<tr class="even">
+<td><code>11</code></td>
+<td>Альтернативная функция</td>
+<td>Open-drain</td>
+</tr>
+</tbody>
+</table>
+<p>В режиме push-pull можем притянуть вывод к земле или к питанию. В
+режиме open-drain — притянуть к земле или «подвесить в воздухе». Для
+высокого уровня в этом случае нужна подтяжка.</p>
+<p>Берём из таблицы базовый адрес GPIOC (<code>0x40011000</code>) и
+прибавляем смещение нужного регистра. Для <code>CRH</code> это
+<code>0x04</code>, для <code>ODR</code> — <code>0x0C</code>.</p>
 <figure>
 <a href="../2025-10-18-Cpp/images/photo_44@20-10-2025_23-09-02.jpg"
 class="photo" title="Увеличить"><img
@@ -155,10 +203,10 @@ decoding="async" loading="lazy" width="678" height="236"
 alt="Начало блока GPIOC по адресу 0x40011000" /></a>
 <figcaption>Начало блока GPIOC по адресу 0x40011000</figcaption>
 </figure>
-<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_BASE </span><span class="bn">0x40011000</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_CRH </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x04</span><span class="op">))</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_ODR </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x0C</span><span class="op">))</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC13 </span><span class="op">(</span><span class="dv">1</span><span class="bu">U</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> </span><span class="dv">13</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_BASE </span><span class="bn">0x40011000</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_CRH </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x04</span><span class="op">))</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_ODR </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x0C</span><span class="op">))</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC13 </span><span class="op">(</span><span class="dv">1</span><span class="bu">U</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> </span><span class="dv">13</span><span class="op">)</span></span></code></pre></div>
 <figure>
 <a href="../2025-10-18-Cpp/images/photo_43@20-10-2025_23-09-02.jpg"
 class="photo" title="Увеличить"><img
@@ -168,29 +216,81 @@ alt="В регистре CRH поля CNF13 и MODE13 занимают биты 
 <figcaption>В регистре CRH поля CNF13 и MODE13 занимают биты
 23–20</figcaption>
 </figure>
-<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">&amp;=</span> <span class="bn">0xFF0FFFFF</span><span class="op">;</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">|=</span> <span class="bn">0x00200000</span><span class="op">;</span></span></code></pre></div>
-<p><code>0x2</code> в двоичной записи — <code>0010</code>. Старшие два
-бита <code>00</code> задают push-pull, младшие <code>10</code> — выход с
-максимальной скоростью 2 МГц по <a
+<p>Почему именно биты 23–20? В <code>CRH</code> первым идёт PC8. До PC13
+нужно пропустить пять четвёрок битов. Получаем
+<code>(13 − 8) × 4 = 20</code>. Биты 21–20 — это <code>MODE13</code>, а
+23–22 — <code>CNF13</code>.</p>
+<p>Для светодиода выбираем <code>CNF13 = 00</code> и
+<code>MODE13 = 10</code>. Вместе получается <code>0010</code>, или
+<code>0x2</code>. Это обычный выход push-pull с максимальной скоростью 2
+МГц по <a
 href="https://www.st.com/resource/en/reference_manual/rm0008-.pdf#page=161">таблице
-режимов GPIO</a>.</p>
+20 в RM0008</a>.</p>
+<p>Почему 2 МГц, если светодиодом мы собираемся мигать куда медленнее?
+Частоту мигания зададим задержками в цикле. А здесь выбираем скорость
+переключения выхода. У PC13, PC14 и PC15 есть отдельное ограничение — не
+более 2 МГц при нагрузке до 30 пФ. Использовать эти выводы как источник
+тока тоже нельзя. См. <a
+href="https://www.st.com/resource/en/datasheet/stm32f103c6.pdf#page=28">DocID15060
+Rev 7, стр. 28, примечание 5</a>.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">&amp;=</span> <span class="bn">0xFF0FFFFF</span><span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">|=</span> <span class="bn">0x00200000</span><span class="op">;</span></span></code></pre></div>
+<p>После сброса в <code>GPIOC_CRH</code> лежит <code>0x44444444</code>.
+Первой строкой обнуляем четыре бита PC13 и получаем
+<code>0x44044444</code>. Второй записываем на их место двойку —
+получается <code>0x44244444</code>. Соседние выводы не трогаем.</p>
+<link rel="stylesheet" href="crh.css">
+<section id="crh" aria-label="Интерактивная модель регистра GPIOC_CRH" hidden>
+  <header><strong>GPIOC_CRH</strong><output aria-label="Значение регистра"></output></header>
+  <div class="pins"></div>
+  <div class="fields">
+    <label>CNF13 · биты 23–22<select id="cnf13"></select></label>
+    <label>MODE13 · биты 21–20<select id="mode13">
+      <option value="0">00 · Вход</option>
+      <option value="1">01 · Выход, 10 МГц</option>
+      <option value="2">10 · Выход, 2 МГц</option>
+      <option value="3">11 · Выход, 50 МГц</option>
+    </select></label>
+  </div>
+  <div class="actions">
+    <button class="clear" type="button">1. Обнулить биты</button>
+    <button class="apply" type="button">2. Задать 0010</button>
+    <button class="reset" type="button">Сброс</button>
+  </div>
+  <div aria-live="polite">
+    <div class="state"></div>
+    <div class="warning"></div>
+  </div>
+  <small>Под каждой четвёркой указаны номера битов. Можно пройти оба шага по порядку или поменять CNF и MODE вручную.</small>
+</section>
+<script src="crh.js" defer></script>
 <h2 id="регистры-idr-и-odr">Регистры IDR и ODR</h2>
-<p>IDR - для чтения (input) ODR - для записи (output)</p>
-<p>Для мигания мы используем 13 бит “выходного” регистра.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    GPIOC_ODR <span class="op">|=</span> GPIOC13<span class="op">;</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">500000</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{}</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    GPIOC_ODR <span class="op">&amp;=</span> <span class="op">~</span>GPIOC13<span class="op">;</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">500000</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{}</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Из <code>GPIOC_IDR</code> (Input Data Register) читаем логические
+уровни на выводах порта. В <code>GPIOC_ODR</code> (Output Data Register)
+записываем значения для выходов. Прочитать <code>ODR</code> тоже можно —
+именно это происходит при выполнении <code>|=</code> и
+<code>&amp;=</code>.</p>
+<p>На Blue Pill встроенный светодиод подключён через резистор между
+плюсом питания и PC13. Чтобы зажечь его, нужно притянуть вывод к земле.
+Тогда ток потечёт от плюса питания через резистор и светодиод в PC13.
+Поэтому <strong>ноль в бите 13 зажигает светодиод, а единица
+гасит</strong>.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    GPIOC_ODR <span class="op">|=</span> GPIOC13<span class="op">;</span>   <span class="co">// Гасим светодиод</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">500000</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{}</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    GPIOC_ODR <span class="op">&amp;=</span> <span class="op">~</span>GPIOC13<span class="op">;</span>  <span class="co">// Зажигаем светодиод</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">500000</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{}</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <blockquote>
-<p><strong>Примечание.</strong> При компиляции с оптимизацией
-<code>volatile</code> у счётчика <code>i</code> нужен, чтобы компилятор
-не удалил пустой цикл задержки.</p>
+<p><strong>Примечание.</strong> В <a
+href="https://github.com/bakineugene/stm32-blink/blob/master/blinky-no-lib/src/main.c">исходном
+коде мигалки</a> счётчики задержки объявлены без <code>volatile</code>.
+В примере выше <code>volatile</code> у счётчика <code>i</code> нужен,
+чтобы при компиляции с оптимизацией компилятор не удалил пустой цикл
+задержки.</p>
 </blockquote>
-<p>Итого: платка опять мигает как и в прошлый раз. Но теперь я понимаю
+<p>Итого, платка опять мигает, как и в прошлый раз. Но теперь я понимаю,
 что там происходит. Так что теперь я залил ту же прошивку, но с
 уважением =)</p>
 <h3 id="дополнение-от-19-декабря">Дополнение от 19 декабря</h3>
