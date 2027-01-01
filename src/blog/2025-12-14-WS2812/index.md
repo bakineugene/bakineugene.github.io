@@ -2,7 +2,7 @@
 title: "Первые огоньки на WS2812"
 date: 2025-12-14
 author: Eugene
-tags: ['ws2812', 'avr', 'atmega', 'attiny']
+tags: ['ws2812', 'avr', 'atmega', 'attiny13a']
 project: garland
 summary: "Гирлянда на WS2812, библиотека tinyLED, замеры мощности и выбор ATtiny13A для прошивки в 330 байт."
 ---

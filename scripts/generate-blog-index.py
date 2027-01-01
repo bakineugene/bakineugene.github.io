@@ -120,17 +120,18 @@ def generate_blog_listing(blog_dir='src/blog'):
     posts.sort(key=lambda x: (x['raw_date'], x['dirname']), reverse=True)
     
     # Generate markdown
-    lines = ["# Blog Posts\n"]
+    lines = ["## Блог {#blog-posts}\n"]
     for post in posts:
         link = f"blog/{post['dirname']}/index.html"
         entry = f"- [{post['date']}]{{.post-date}} [{post['title']}]({link}){{.post-title}}"
         if post.get('summary'):
             entry += f" {post['summary']}"
         tags = post.get('tags')
-        if isinstance(tags, list):
-            tags = ', '.join(filter(None, tags))
         if tags:
-            entry += f" [Теги · {tags}]{{.post-tags}}"
+            names = tags if isinstance(tags, list) else [tags]
+            labels = ' '.join(f'[{name}]{{.tag}}' for name in names if name)
+            if labels:
+                entry += f" [{labels}]{{.post-tags}}"
         lines.append(entry)
 
     return '\n'.join(lines)

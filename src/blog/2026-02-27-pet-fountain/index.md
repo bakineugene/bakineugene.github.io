@@ -2,7 +2,7 @@
 title: "Поилка для кота"
 date: 2026-02-27
 author: Eugene
-tags: []
+tags: ['electronics', 'transistor', 'timers']
 summary: "От идеи до имплементации таймера для котопоилки"
 ---
 

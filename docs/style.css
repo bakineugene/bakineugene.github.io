@@ -92,7 +92,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
   margin: 0;
 }
 
-.post-date, .post-tags { display: block; }
+.post-date { display: block; }
 .post-title {
   display: block;
   font-size: 1.22em;
@@ -103,7 +103,6 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
 }
 
 .post-title:hover { text-decoration: underline; }
-.post-tags { margin-top: 0.4em; }
 .post-tags + br { display: none; }
 #blog-posts + ul a:not(.post-title) { font-size: 0.9em; }
 
@@ -173,6 +172,129 @@ figcaption { margin-top: 0.5em; text-align: center; }
 
 @media print {
   body { max-width: none; padding: 0; font-size: 11pt; }
-  .nav-home, details { display: none; }
+  .nav-home, details, .site-nav, #blog-posts select, #blog-posts a { display: none; }
   pre, pre > code.sourceCode { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
+
+/* Shared navigation */
+.site-nav {
+  justify-content: space-between;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem clamp(0.8rem, 2vw, 1.4rem);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.75rem;
+  font-size: 0.92rem;
+  font-weight: 550;
+}
+
+.site-nav a {
+  text-decoration: none;
+  color: var(--text);
+  padding-block: 0.3rem;
+}
+
+.site-nav .site-name { margin-right: auto; font-weight: 750; }
+.site-nav a:last-child { color: var(--link); }
+.site-nav a:hover { color: var(--link); text-decoration: underline; }
+
+.intro {
+  background: url("/board.svg") right center / 29% auto no-repeat;
+  padding: 0.25rem 32% 1.25rem 0;
+}
+.intro h1 { margin: 0; font-size: clamp(2rem, 5vw, 2.85rem); }
+.intro p { margin: 0.65rem 0; line-height: 1.55; }
+.intro p:first-of-type { margin-top: 0.25rem; color: var(--muted); }
+
+.directory {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 2rem;
+  margin-top: 0.5rem;
+  padding: 1.3rem 1.5rem;
+  background: var(--surface);
+  border-radius: 0.75rem;
+  font-size: 1rem;
+}
+
+#series { grid-row: span 2; }
+.directory h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.45rem;
+}
+.directory p, .directory ul { margin: 0; padding: 0; list-style: none; }
+.directory li { margin: 0.2rem 0 0; }
+.directory a { text-decoration: none; }
+.directory a:hover { text-decoration: underline; }
+.directory > div, #blog-posts { scroll-margin-top: 1rem; }
+.directory > div:target h2 { color: var(--link); }
+
+#blog-posts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+#blog-posts span, #blog-posts a, #blog-posts select {
+  font: 500 0.95rem/1.5 system-ui, sans-serif;
+}
+#blog-posts span { color: var(--muted); margin-right: auto; }
+#blog-posts select {
+  background: white;
+  color: var(--text);
+  max-width: 13rem;
+  border: 1px solid #b5c5d7;
+  border-radius: 0.45rem;
+  padding: 0.45rem;
+}
+
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.65rem 0 0.35rem;
+}
+.tag {
+  color: #225783;
+  background: #edf4fa;
+  text-decoration: none;
+  border-radius: 0.35rem;
+  padding: 0.14rem 0.55rem;
+}
+a.tag:hover { background: #d7e8f7; }
+
+@media (max-width: 43rem) {
+  .site-nav {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    margin-bottom: 1.2rem;
+  }
+  .site-nav .site-name { grid-column: 1 / -1; }
+  #blog-posts:has(a:not([hidden])) select { order: 1; min-width: 100%; }
+  .intro { padding-right: 0; background-position: right 0; background-size: 18%; }
+  .intro h1 { max-width: 80%; font-size: clamp(1.75rem, 8vw, 2rem); }
+  .directory { grid-template-columns: 1fr; padding: 1.1rem; }
+  .directory li { margin-top: 0.45rem; }
+  #blog-posts select { max-width: min(11rem, 54vw); }
+}
+
+/* Project pages and their chapter menus */
+.repository-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.repository-links a {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid #b5c5d7;
+  border-radius: 0.45rem;
+  text-decoration: none;
+}
+.repository-links a:first-child { background: var(--text); color: white; }
+.repository-links a:hover { border-color: var(--link); text-decoration: underline; }
+details .repository-links { padding-bottom: 1em; }

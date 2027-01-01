@@ -28,9 +28,12 @@
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-<div class="nav-home">
-<p><a href="https://bakineugene.github.io/">На главную</a></p>
-</div>
+<nav id="top" class="site-nav" aria-label="Основная навигация">
+<a href="/" class="site-name">Евгений Бакин</a><a
+href="/#blog-posts">Блог</a><a href="/topics/index.html">Рубрики</a><a
+href="/#series">Серии</a><a href="/#projects">Проекты</a><a
+href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
+</nav>
 <header id="title-block-header">
 <h1 class="title">Создание объектов в C++ и emplace_back</h1>
 <p class="author">Eugene</p>
@@ -78,8 +81,11 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#c
 <p>Здесь мы сначала создадим временный объект А, после скопируем его в
 вектор, а временный объект уничтожим. Если хочется сразу создать
 структуру в векторе - нужен специальный метод emplace_back.</p>
+<div class="post-tags">
+<a href="/#tag/cpp" class="tag">cpp</a>
+</div>
 <div class="nav-home">
-<p><a href="https://bakineugene.github.io/">На главную</a></p>
+<p><a href="/">На главную</a></p>
 </div>
 </body>
 </html>

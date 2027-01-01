@@ -28,9 +28,12 @@
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-<div class="nav-home">
-<p><a href="https://bakineugene.github.io/">На главную</a></p>
-</div>
+<nav id="top" class="site-nav" aria-label="Основная навигация">
+<a href="/" class="site-name">Евгений Бакин</a><a
+href="/#blog-posts">Блог</a><a href="/topics/index.html">Рубрики</a><a
+href="/#series">Серии</a><a href="/#projects">Проекты</a><a
+href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
+</nav>
 <header id="title-block-header">
 <h1 class="title">Воспроизведение звука на AVR</h1>
 <p class="author">Eugene</p>
@@ -148,8 +151,12 @@ WGM13) - т.е. при достижении счетчиком необходи�
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        TIMSK0 <span class="op">&amp;=</span> <span class="op">~(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> OCIE0A<span class="op">);</span></span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="post-tags">
+<a href="/#tag/avr" class="tag">avr</a><a href="/#tag/sound"
+class="tag">sound</a>
+</div>
 <div class="nav-home">
-<p><a href="https://bakineugene.github.io/">На главную</a></p>
+<p><a href="/">На главную</a></p>
 </div>
 </body>
 </html>

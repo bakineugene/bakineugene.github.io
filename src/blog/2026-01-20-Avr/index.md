@@ -2,7 +2,7 @@
 title: "Работа с EEPROM через AVR-libc"
 date: 2026-01-20
 author: Eugene
-tags: ['attiny', 'avr', 'avrlibc', 'eeprom']
+tags: ['attiny13a', 'avr', 'avrlibc', 'eeprom']
 series: attiny13a
 project: garland
 summary: "Короткое нажатие меняет цветовой режим гирлянды, длинное сохраняет его в EEPROM."

@@ -38,8 +38,9 @@ bakineugene.github.io/
 sudo apt-get install pandoc make rsync
 
 # Clone repository with submodules
-git clone --recursive https://github.com/bakineugene/bakineugene.github.io
+git clone https://github.com/bakineugene/bakineugene.github.io
 cd bakineugene.github.io
+git submodule update --init resume projects/garland projects/tetris-avr
 
 # Build the site
 make
@@ -91,6 +92,27 @@ The blog system automatically:
 - Generates a listing with metadata (title, date, author, tags, summary)
 - Inserts the listing into the main index page between `<!-- BLOG_POSTS_START -->` and `<!-- BLOG_POSTS_END -->` markers
 - Sorts posts in reverse chronological order (newest first)
+
+### Project repositories
+
+Set `repository: owner/repo` in the front matter of `src/projects/<id>.md`.
+Pandoc adds GitHub and README links to the project page and to the project
+menu of each post marked `project: <id>`. Keep the ordered list for posts
+and use ordinary links or bullet lists for other resources.
+
+Add the project as a submodule at `projects/<id>`. Initialize only the
+top-level submodules. Nested firmware dependencies may require SSH and
+are unnecessary for the site.
+
+Write `SITE.md` in the project repository using GitHub Markdown without a
+page title. The site inserts the introduction before the post list and
+everything from the first heading into the `project-details` block.
+Only `SITE.md` is read from each project. Relative file links (including
+schematics and PDFs) open on GitHub on the project's `main` branch.
+No project assets are copied into the site.
+
+Publish the project commit first, then commit the updated submodule pointer
+and rebuilt `docs/projects/` in this repository.
 
 ## Deployment
 

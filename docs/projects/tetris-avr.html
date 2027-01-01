@@ -26,9 +26,26 @@
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
+<nav id="top" class="site-nav" aria-label="Основная навигация">
+<a href="/" class="site-name">Евгений Бакин</a><a
+href="/#blog-posts">Блог</a><a href="/topics/index.html">Рубрики</a><a
+href="/#series">Серии</a><a href="/#projects">Проекты</a><a
+href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
+</nav>
 <header id="title-block-header">
 <h1 class="title">Тетрис на AVR</h1>
 </header>
+<div class="repository-links">
+<a href="https://github.com/bakineugene/tetris_c">Код на GitHub</a> <a
+href="https://github.com/bakineugene/tetris_c#readme">README</a>
+</div>
+<p>На компьютере игра открывается в окне SDL2. В версии на ATmega328P
+экран собран из шести светодиодных матриц 8 × 8 с драйверами MAX7219. На
+обеих платформах за движение и поворот фигур, заполнение рядов и подсчёт
+очков отвечает один и тот же <a
+href="https://github.com/bakineugene/tetris_c/blob/main/tetris/tetris.c">код
+на C</a>.</p>
+<h2 id="история-проекта">История проекта</h2>
 <ol type="1">
 <li><a href="../blog/2025-05-18-Tetris_C/index.html">Прототип на C и
 SDL2. Вращение фигур</a></li>
@@ -41,6 +58,37 @@ SDL2. Вращение фигур</a></li>
 <li><a href="../blog/2025-07-26-Tetris_C/index.html">Печать крепления
 для MAX7219</a></li>
 </ol>
+<h2 id="как-уместить-игру-на-шести-матрицах">Как уместить игру на шести
+матрицах</h2>
+<p>Две матрицы в ширину и три в высоту дают экран 16 × 24 точки. Левые
+10 столбцов занимает <a
+href="https://github.com/bakineugene/tetris_c/blob/main/tetris/board.h">игровое
+поле</a> размером 10 × 24. Справа помещаются следующая фигура, счёт и
+уровень сложности.</p>
+<p>На компьютере стенки легко отличить от фигур по рисунку. На матрице
+светодиод либо горит, либо нет, а яркость MAX7219 регулирует сразу для
+всей матрицы. Как сделать тусклее только стенки?</p>
+<p><a
+href="https://github.com/bakineugene/tetris_c/blob/main/avr/renderer.c">Прошивка</a>
+готовит два кадра. В одном есть и стенки, и фигуры, во втором — только
+фигуры. Пока игра ждёт следующего хода, контроллер чередует эти кадры.
+Светодиоды на границе поля часть времени выключены, поэтому стенки
+кажутся темнее.</p>
+<p><a
+href="https://github.com/bakineugene/tetris_c/blob/main/case/max7219_small_mount.scad">Модель
+крепления для матриц в OpenSCAD</a></p>
+<h2 id="как-запустить-на-компьютере">Как запустить на компьютере</h2>
+<p>В Linux с установленной SDL2 команда <code>make run</code> собирает и
+запускает игру. Стрелки ← и → двигают фигуру, ↓ опускает её на одну
+клетку, ↑ сбрасывает до упора. Пробел поворачивает фигуру.</p>
+<p>Для проверки новой игровой механики достаточно запустить эту версию.
+Игра получает нажатия, выводит кадры и воспроизводит звуки через <a
+href="https://github.com/bakineugene/tetris_c/blob/main/renderer.h">интерфейс
+Renderer</a>. При сборке к нему подключается либо <a
+href="https://github.com/bakineugene/tetris_c/blob/main/sdl2/renderer.c">реализация
+на SDL2</a>, либо реализация для AVR. Команда
+<code>make build-avr</code> собирает прошивку
+<code>build/main.hex</code>.</p>
 <p>По теме · <a
 href="../blog/2025-07-02-AVR_Sound/index.html">Воспроизведение звука на
 AVR</a></p>

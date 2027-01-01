@@ -2,7 +2,7 @@
 title: "Частотные фильтры"
 date: 2025-05-30
 author: Eugene
-tags: ['electronics', 'filters']
+tags: ['electronics', 'filters', 'pwm']
 summary: "Генерация постоянного напряжения из ШИМ сигнала с помощью частотного фильтра"
 ---
 

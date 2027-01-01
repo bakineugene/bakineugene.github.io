@@ -2,7 +2,7 @@
 title: "EEPROM в ATtiny13A"
 date: 2026-01-19
 author: Eugene
-tags: ['attiny', 'eeprom']
+tags: ['attiny13a', 'eeprom', 'avr']
 series: attiny13a
 project: garland
 summary: "Чем EEPROM отличается от флеш-памяти и зачем при записи настроек гирлянды следить за напряжением питания."

@@ -2,7 +2,7 @@
 title: "Счётчик и таймер Timer0 в ATtiny13A"
 date: 2026-01-28
 author: Eugene
-tags: ['timers', 'avr', 'attiny']
+tags: ['timers', 'avr', 'attiny13a']
 series: attiny13a
 summary: "Тактирование, события счётчика, предделитель и реализация delay через прерывания."
 ---

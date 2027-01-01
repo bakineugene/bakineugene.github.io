@@ -1,61 +1,41 @@
--- Lua filter to add "На главную" navigation links to blog posts
--- Detects blog posts by checking for YAML frontmatter metadata (title, date, tags, summary)
--- Adds navigation divs before title (via include-before) and at end of content
--- Uses absolute paths with configurable root URL via metadata site-root-url or SITE_ROOT_URL env var
-
+-- Shared navigation for all pages built with Pandoc.
 function Pandoc(doc)
-  -- Check if this is a blog post by looking for typical blog post metadata
-  -- Blog posts have YAML frontmatter with title, date, tags, and/or summary
-  local has_title = doc.meta.title ~= nil
-  local has_date = doc.meta.date ~= nil
-  local has_tags = doc.meta.tags ~= nil
-  local has_summary = doc.meta.summary ~= nil
-  
-  -- Consider it a blog post if it has at least title and date (common pattern)
-  -- Or if it has title and tags/summary (some might not have date)
-  local is_blog_post = (has_title and has_date) or (has_title and (has_tags or has_summary))
-  
-  if not is_blog_post then
-    return doc
-  end
-  
-  -- Determine the root URL for absolute links
-  -- Priority: 1. Metadata site-root-url (passed via --metadata), 2. Environment variable SITE_ROOT_URL, 3. Default
-  local root_url = "https://bakineugene.github.io/"
-  
-  -- Check Pandoc metadata (passed via --metadata site-root-url=...)
-  -- Note: --variable does NOT populate doc.meta; use --metadata instead
+  local root = os.getenv("SITE_ROOT_URL") or "/"
   if doc.meta["site-root-url"] then
-    root_url = pandoc.utils.stringify(doc.meta["site-root-url"])
-  else
-    -- Fall back to environment variable
-    local env_url = os.getenv("SITE_ROOT_URL")
-    if env_url and env_url ~= "" then
-      root_url = env_url
+    root = pandoc.utils.stringify(doc.meta["site-root-url"])
+  end
+  if not root:match("/$") then root = root .. "/" end
+
+  local links = pandoc.Inlines({})
+  if PANDOC_STATE.input_files[1] ~= "src/index.md" then
+    links:insert(pandoc.Link("Евгений Бакин", root, "", {class="site-name"}))
+  end
+  for _, item in ipairs({
+    {"Блог", "#blog-posts"}, {"Рубрики", "topics/index.html"},
+    {"Серии", "#series"}, {"Проекты", "#projects"}, {"Статьи", "#articles"},
+    {"Резюме", "resume/index.html"}
+  }) do
+    links:insert(pandoc.Link(item[1], root .. item[2]))
+  end
+  local nav = pandoc.Blocks({
+    pandoc.RawBlock("html", '<nav id="top" class="site-nav" aria-label="Основная навигация">'),
+    pandoc.Plain(links),
+    pandoc.RawBlock("html", '</nav>')
+  })
+  if doc.meta["include-before"] then nav:extend(doc.meta["include-before"]) end
+  doc.meta["include-before"] = pandoc.MetaBlocks(nav)
+
+  if doc.meta.title and (doc.meta.date or doc.meta.tags or doc.meta.summary) then
+    local tags = pandoc.Inlines({})
+    for _, tag in ipairs(doc.meta.tags or {}) do
+      local name = pandoc.utils.stringify(tag)
+      tags:insert(pandoc.Link(name, root .. "#tag/" .. name, "", {class="tag"}))
     end
+    if #tags > 0 then
+      doc.blocks:insert(pandoc.Div({pandoc.Plain(tags)}, {class="post-tags"}))
+    end
+    local home = pandoc.Para({pandoc.Link("На главную", root)})
+    doc.blocks:insert(pandoc.Div({home}, {class="nav-home"}))
   end
-  
-  -- Ensure root_url ends with a slash for proper URL concatenation
-  if not root_url:match("/$") then
-    root_url = root_url .. "/"
-  end
-  
-  -- Create the navigation link with absolute URL
-  local link = pandoc.Link("На главную", root_url)
-  local para = pandoc.Para({link})
-  local div = pandoc.Div({para})
-  div.classes = {"nav-home"}
-  
-  -- Add navigation before title via include-before metadata
-  -- This ensures navigation appears before the title block in standalone output
-  if doc.meta["include-before"] then
-    -- already exists, append our div
-    table.insert(doc.meta["include-before"], div)
-  else
-    doc.meta["include-before"] = pandoc.MetaBlocks({div})
-  end
-  
-  -- Insert navigation div at the end of document blocks
-  table.insert(doc.blocks, div)
   return doc
 end
