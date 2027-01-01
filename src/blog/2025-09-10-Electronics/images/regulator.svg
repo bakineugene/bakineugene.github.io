@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="460" viewBox="0 0 680 460" role="img" aria-labelledby="name description">
+  <title id="name">Стабилизатор напряжения на LM358 и 2N2222</title>
+  <desc id="description">Напряжение стабилитрона D1 подано на вход плюс. Выход ОУ управляет базой Q1. Делитель R2 и R3 подключён к эмиттеру, его средняя точка соединена со входом минус.</desc>
+  <rect width="680" height="460" rx="16" fill="#f6f8fc"/>
+  <g fill="none" stroke="#22344b" stroke-width="3" stroke-linejoin="round">
+    <path d="M40 56H490V135L450 166M90 56V100M90 162V264M90 405H490V361"/>
+    <path d="M450 194L490 225H632M490 225V246M490 288V319"/>
+    <path d="M450 148V212" stroke-width="6"/>
+    <path d="M490 225L469 218L480 204Z" fill="#22344b"/>
+    <path d="M76 100H104V162H76Z M477 246H503V288H477Z M477 319H503V361H477Z" fill="white"/>
+    <path d="M71 296L90 264L109 296Z M62 273L71 264H109L118 255M90 296V405" fill="white"/>
+    <path d="M248 114L376 178L248 242Z" fill="white"/>
+    <path d="M90 178H190V149H248" stroke="#1557ab"/>
+    <path d="M376 178H450" stroke="#9e460a"/>
+    <path d="M248 207H190V304H490" stroke="#087361"/>
+    <path d="M490 225H632" stroke="#6735a4"/>
+    <path d="M290 405V421M268 421H312M276 429H304M284 437H296"/>
+  </g>
+  <g fill="#22344b">
+    <circle cx="90" cy="56" r="5"/><circle cx="90" cy="405" r="5"/>
+    <circle cx="290" cy="405" r="5"/>
+    <circle cx="90" cy="178" r="6" fill="#1557ab"/>
+    <circle cx="409" cy="178" r="6" fill="#9e460a"/>
+    <circle cx="490" cy="304" r="6" fill="#087361"/>
+    <circle cx="490" cy="225" r="6" fill="#6735a4"/>
+    <circle cx="632" cy="225" r="6" fill="#6735a4"/>
+  </g>
+  <g fill="#22344b" font-family="DejaVu Sans, sans-serif" font-size="20">
+    <text x="38" y="40" font-weight="bold">+18 В</text>
+    <text x="119" y="140">R1</text>
+    <text x="518" y="274">R2</text>
+    <text x="518" y="349">R3 · 1 кОм</text>
+    <text x="110" y="322">D1</text>
+    <text x="105" y="382">BZX84C10L</text>
+    <text x="515" y="142">Q1</text>
+    <text x="515" y="168">2N2222</text>
+    <text x="231" y="95">LM358</text>
+    <text x="256" y="158" font-size="26">+</text>
+    <text x="256" y="216" font-size="26">−</text>
+    <text x="112" y="206" fill="#1557ab" font-weight="bold">Uоп</text>
+    <text x="344" y="147" fill="#9e460a" font-weight="bold">UОУ</text>
+    <text x="546" y="211" fill="#6735a4" font-weight="bold">Uвых</text>
+    <text x="210" y="289" fill="#087361" font-weight="bold">Uос</text>
+    <text x="215" y="343" fill="#087361">Обратная связь</text>
+    <text x="308" y="445">0 В</text>
+  </g>
+</svg>

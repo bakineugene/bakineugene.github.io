@@ -5,7 +5,7 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="dcterms.date" content="2025-06-08" />
-  <title>AVR под Linux</title>
+  <title>AVR под Linux. Сборка и прошивка</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -34,21 +34,21 @@ href="/#series">Серии</a><a href="/#projects">Проекты</a><a
 href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 </nav>
 <header id="title-block-header">
-<h1 class="title">AVR под Linux</h1>
+<h1 class="title">AVR под Linux. Сборка и прошивка</h1>
 <p class="date">2025-06-08</p>
 </header>
 <div>
 <details><summary>Проект · Тетрис на AVR · Запись 2 из 5</summary>
 <ol>
-<li><a href="../2025-05-18-Tetris_C/index.html">Прототип на C и SDL2.
-Вращение фигур</a></li>
+<li><a href="../2025-05-18-Tetris_C/index.html">Тетрис на C и SDL2.
+Первый прототип</a></li>
 <li><strong>AVR под Linux. Сборка и прошивка</strong></li>
-<li><a href="../2025-06-12-max7219/index.html">Подключение светодиодной
-матрицы через MAX7219</a></li>
+<li><a href="../2025-06-12-max7219/index.html">MAX7219. Управление
+цепочкой светодиодных матриц</a></li>
 <li><a href="../2025-07-19-Tetris_C/index.html">Вращение у стен,
 предпросмотр и границы игрового поля</a></li>
-<li><a href="../2025-07-26-Tetris_C/index.html">Печать крепления для
-MAX7219</a></li>
+<li><a href="../2025-07-26-Tetris_C/index.html">Переход на PrusaSlicer и
+печать крепления для MAX7219</a></li>
 </ol>
 <div class="repository-links">
 <a href="https://github.com/bakineugene/tetris_c">Код на GitHub</a> <a
@@ -56,18 +56,24 @@ href="https://github.com/bakineugene/tetris_c#readme">README</a>
 </div>
 </details>
 </div>
-<p>Добрался наконец до работы с atmega под линукс на C</p>
+<p>Добрался наконец до программирования ATmega на C под Linux.</p>
+<h2 id="установка-инструментов">Установка инструментов</h2>
 <p><a
 href="https://www.tonymitchell.ca/posts/setup-avr-toolchain-on-linux/">Настройка
 инструментов AVR в Linux</a></p>
-<p>Здесь, в принципе, все описано<br />
-gcc-avr - компилятор<br />
-avr-libc - имплементация стандартной библиотеки для AVR <a
-href="https://avr-libc.nongnu.org/user-manual/index.html">Документация
-avr-libc</a>)<br />
-avrdude - тулза для заливки в МК</p>
+<p>Здесь, в принципе, всё описано.</p>
+<ul>
+<li><code>gcc-avr</code> — компилятор.</li>
+<li><a
+href="https://avrdudes.github.io/avr-libc/avr-libc-user-manual/"><code>avr-libc</code></a>
+— имплементация стандартной библиотеки C для AVR.</li>
+<li><code>avrdude</code> — тулза для заливки в МК.</li>
+</ul>
 <pre class="shell"><code>sudo apt install make gcc-avr avr-libc avrdude</code></pre>
-<p>Код “мигалки”</p>
+<h2 id="мигалка">Мигалка</h2>
+<p>В примере используется ATmega328P с тактовой частотой 16 МГц.
+Светодиод подключён к PB5 (D13 на Arduino Uno).</p>
+<p>Код «мигалки» (<code>blink.c</code>)</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;avr/io.h&gt;</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;util/delay.h&gt;</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -83,50 +89,68 @@ avrdude - тулза для заливки в МК</p>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>Команды для компиляции и заливки. Единственное я поменял программатор
-на usbasp</p>
+<h2 id="сборка-и-прошивка">Сборка и прошивка</h2>
+<p>Команды для компиляции и заливки. Единственное, я поменял
+программатор на USBasp.</p>
 <pre class="shell"><code>avr-gcc blink.c -o blink.elf -mmcu=atmega328p -DF_CPU=16000000UL -Os
 avr-objcopy blink.elf -O ihex blink.hex
 avrdude -c usbasp -p m328p -U flash:w:&quot;blink.hex&quot;:a</code></pre>
-<p>Здесь -DF_CPU=тактовая частота в Гц,</p>
-<p>Справочники по AVR:<br />
-<a href="https://github.com/amirbawab/AVR-cheat-sheet">AVR Cheat Sheet
-на GitHub</a><br />
-<a href="https://en.wikipedia.org/wiki/Atmel_AVR_instruction_set">Набор
-команд AVR</a><br />
-<a
+<p>Параметр <code>-DF_CPU=16000000UL</code> задаёт значение макроса
+<code>F_CPU</code> — тактовую частоту процессора в герцах. Она
+используется в том числе для расчёта задержек в
+<code>_delay_ms()</code>. Саму тактовую частоту микроконтроллера этот
+параметр не меняет.</p>
+<h2 id="справочники-по-avr">Справочники по AVR</h2>
+<ul>
+<li><a href="https://github.com/amirbawab/AVR-cheat-sheet">AVR Cheat
+Sheet на GitHub</a></li>
+<li><a
+href="https://en.wikipedia.org/wiki/Atmel_AVR_instruction_set">Набор
+команд AVR</a></li>
+<li><a
 href="http://www.gaw.ru/html.cgi/txt/doc/micros/avr/asm/start.htm">Справочник
-по ассемблеру AVR</a></p>
-<p>Программирование AVR на C<br />
-<a href="https://narodstream.ru/programmirovanie-mk-avr/">Уроки
-программирования AVR</a><br />
-<a
+по ассемблеру AVR</a></li>
+</ul>
+<h2 id="программирование-avr-на-c">Программирование AVR на C</h2>
+<ul>
+<li><a href="https://narodstream.ru/programmirovanie-mk-avr/">Уроки
+программирования AVR</a></li>
+<li><a
 href="https://ph0en1x.net/67-avr-microcontrollers-programming-in-linux-with-assembler-and-c.html">AVR
-под Linux на ассемблере и C</a></p>
-<p>Ссылки по работе с LED матрицами под управлением MAX7219:</p>
-<p>Про max7219, но не про матрицы, а про 7 сегментные индикаторы<br />
-<a
+под Linux на ассемблере и C</a></li>
+</ul>
+<h2 id="max7219-и-светодиодные-матрицы">MAX7219 и светодиодные
+матрицы</h2>
+<h3 id="семисегментные-индикаторы">Семисегментные индикаторы</h3>
+<ul>
+<li><a
 href="https://narodstream.ru/avr-urok-28-spi-drajver-led-max7219/">Урок
-28. SPI и драйвер MAX7219</a><br />
-<a href="https://gist.github.com/adnbr/2352797">Пример кода на GitHub
-Gist</a><br />
-<a href="https://dzen.ru/a/XydXNDaFGS4R-8n-">Материал о MAX7219 в
-Дзене</a><br />
-<a href="http://avr-start.ru/?p=3788">Пример на AVR-Start</a></p>
-<p>Тут уже про матрицы:<br />
-<a
+28. SPI и драйвер MAX7219</a></li>
+<li><a href="https://gist.github.com/adnbr/2352797">Пример кода на
+GitHub Gist</a></li>
+<li><a href="https://dzen.ru/a/XydXNDaFGS4R-8n-">Материал о MAX7219 в
+Дзене</a></li>
+<li><a href="http://avr-start.ru/?p=3788">Пример на AVR-Start</a></li>
+</ul>
+<h3 id="led-матрицы">LED-матрицы</h3>
+<ul>
+<li><a
 href="https://embeddedthoughts.com/2016/04/19/scrolling-text-on-the-8x8-led-matrix-with-max7219-drivers/">Бегущая
-строка на матрице 8×8 с MAX7219</a></p>
+строка на матрице 8×8 с MAX7219</a></li>
+</ul>
 <p>На самом деле основным и лучшим источником информации при работе с МК
 AVR является официальная документация.<br />
-Просто не сразу понимаешь как ее читать, но после определенного момента
-полностью пересел на нее.</p>
+Просто не сразу понимаешь, как её читать, но после определённого момента
+полностью пересел на неё.</p>
+<p>Даташит Atmel на ATmega328P — документ <code>7810D-AVR-01/15</code>.
+Найти его можно по запросу
+<code>ATmega328P 7810D datasheet pdf</code>.</p>
 <hr />
-<p>← <a href="../2025-05-18-Tetris_C/index.html">Прототип на C и SDL2.
-Вращение фигур</a><br />
+<p>← <a href="../2025-05-18-Tetris_C/index.html">Тетрис на C и SDL2.
+Первый прототип</a><br />
 <a href="../../projects/tetris-avr.html">Все записи проекта</a><br />
-<a href="../2025-06-12-max7219/index.html">Подключение светодиодной
-матрицы через MAX7219</a> →</p>
+<a href="../2025-06-12-max7219/index.html">MAX7219. Управление цепочкой
+светодиодных матриц</a> →</p>
 <div class="post-tags">
 <a href="/#tag/avr" class="tag">avr</a><a href="/#tag/max7219"
 class="tag">max7219</a><a href="/#tag/linux" class="tag">linux</a><a

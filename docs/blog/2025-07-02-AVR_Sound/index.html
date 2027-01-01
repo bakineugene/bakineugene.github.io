@@ -41,116 +41,134 @@ href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 </header>
 <p><a href="../../topics/index.html#mcu">Микроконтроллеры и
 проекты</a></p>
-<p>Нашел у себя два излучателя. Пьезоизлучатель и
-электромагнитный.<br />
-Первый звучит погромче. Но вообще от 5 вольт оба слабовато работают.
-Нужно по крайней мере 10 для хорошей громкости.</p>
-<p>Я попробовал оба излучателя уже при работе с МК и теперь мне кажется,
-что громче звучит HC12G.</p>
+<h2 id="выбор-излучателя">Выбор излучателя</h2>
+<p>Нашёл у себя два излучателя. Пьезоизлучатель и электромагнитный.
+Насколько я помню, на этом этапе подключал их к генератору сигналов.</p>
+<p>Первый звучит погромче. Но вообще от 5 В оба слабовато работают. Мне
+показалось, что для хорошей громкости нужно хотя бы 10 В.</p>
+<p>Я попробовал оба излучателя уже при работе с МК, и теперь мне
+кажется, что громче звучит HC12G.</p>
 <p>Музычка <a
-href="https://radioparty.ru/programming/avr/c/284-lesson12-music">отсюда</a><br />
-Но нужно будет чтобы звуки производились “в фоне”<br />
-Также сначала я заметил, что HC12G жрет 0.1А даже когда не звучит.
-Оказалось, что код оставляет пин в состоянии логической 1 при отсутствии
-музыки<br />
-Нужно добавить сброс пина в 0 при окончании проигрывания ноты</p>
-<p>Сейчас мне уже кажется, что громкости достаточно</p>
-<p><a href="videos/video_5@03-07-2025_11-46-59.mp4">Видео · Эксперимент
-со звуком на AVR № 1</a></p>
-<p><a href="videos/video_6@03-07-2025_11-47-00.mp4">Видео · Эксперимент
-со звуком на AVR № 2</a></p>
-<p>Первая идея - записать звуки в формате WAV и каким-то образом
+href="https://radioparty.ru/programming/avr/c/284-lesson12-music">отсюда</a>.
+Но нужно будет, чтобы звуки производились «в фоне».</p>
+<p>Также сначала я заметил, что HC12G жрёт 0,1 А, даже когда не звучит.
+Оказалось, что код оставляет пин в состоянии логической единицы при
+отсутствии музыки. Нужно сбрасывать пин в ноль по окончании проигрывания
+ноты.</p>
+<p>Сейчас мне уже кажется, что громкости достаточно.</p>
+<p><a href="videos/video_5@03-07-2025_11-46-59.mp4"
+class="video-link"><span class="video-poster"><img
+src="videos/video_5@03-07-2025_11-46-59.poster.webp" decoding="async"
+alt="" width="405" height="720" /></span>Видео · Эксперимент со звуком
+на AVR № 1</a></p>
+<p><a href="videos/video_6@03-07-2025_11-47-00.mp4"
+class="video-link"><span class="video-poster"><img
+src="videos/video_6@03-07-2025_11-47-00.poster.webp" decoding="async"
+loading="lazy" alt="" width="405" height="720" /></span>Видео ·
+Эксперимент со звуком на AVR № 2</a></p>
+<h2 id="запись-и-преобразование-звука">Запись и преобразование
+звука</h2>
+<p>Первая идея — записать звуки в формате WAV и каким-то образом
 сконвертировать их в понятный для МК формат.</p>
-<p>Записал несколько звуков - удар пальцем по столу, ложкой по кружке и
-голос</p>
-<p>Форматы хранения музыки без сжатия “разбивают” аналоговую звуковую
-волну на “семплы”.<br />
-Каждый “семпл” описывает состояние звуковой волны в определенный момент
-времени.<br />
+<p>Записал несколько звуков — удар пальцем по столу, ложкой по кружке и
+голос.</p>
+<h2 id="частота-дискретизации-и-разрядность">Частота дискретизации и
+разрядность</h2>
+<p>При оцифровке аналоговая звуковая волна «разбивается» на семплы.
+Каждый семпл описывает амплитуду сигнала в определённый момент времени.
 Есть два параметра, которые позволяют играться с качеством записанного
 звука.</p>
-<p>1 - кол-во семплов в секунду.<br />
-8000 семплов достаточно для передачи голоса с потерей тембра.<br />
-44100 семплов достаточно чтобы воспроизвести звук неотличимо для
-человеческого уха (* 2 от максимальной частоты которую человек может
-услышать)</p>
-<p>Например удар ложечкой по чашке после пересемплирования потерял
-тоненькое “дзинь” и превратился почти в удар клюшкой по шайбе.</p>
-<p>2 - размер семпла.<br />
-Определяет точность каждого семпла. Дефолт при записи - 32 бита.</p>
+<p><strong>Частота дискретизации</strong> — количество семплов в
+секунду.</p>
+<p>8000 семплов в секунду достаточно для передачи голоса, но с
+искажением тембра.</p>
+<p>44 100 семплов в секунду позволяют передать весь слышимый человеком
+диапазон частот. Согласно теореме Котельникова, частота дискретизации
+должна быть больше удвоенной максимальной частоты сигнала.</p>
+<p>Например, удар ложечкой по чашке после пересемплирования потерял
+тоненькое «дзинь» и превратился почти в удар клюшкой по шайбе.</p>
+<p><strong>Разрядность</strong> — количество бит на семпл. От неё
+зависит, насколько точно можно записать амплитуду сигнала. В Audacity
+для обработки звука по умолчанию используется 32-битный формат с
+плавающей точкой.</p>
 <p><a
 href="https://github.com/bakineugene/sounds_experiments_avr/tree/main/sounds">Здесь</a>
-звуки 8 бит, 8000 семплов в секунду<br />
-Записаны на телефон, преобразованы в <a
-href="https://www.audacityteam.org/">Audacity</a></p>
-<p>Не без помощи ИИ написал конвертер из WAV в “сишный” массив
-uint8.<br />
-Но сходу генерация звука на МК у меня не заладилась - поэтому я решил
-проверить, то ли я вообще нагенерировал.<br />
-В sdl2 есть инструменты для проигрывания в том числе такого формата
-звуков (<a
+звуки по 8 бит на семпл, 8000 семплов в секунду. Записаны на телефон,
+преобразованы в <a
+href="https://www.audacityteam.org/">Audacity</a>.</p>
+<p>Не без помощи ИИ написал конвертер из WAV в «сишный» массив
+<code>uint8_t</code>.</p>
+<h2 id="проверка-результата-в-sdl2">Проверка результата в SDL2</h2>
+<p>Но сходу генерация звука на МК у меня не заладилась — поэтому я решил
+проверить, то ли я вообще нагенерировал.</p>
+<p>В SDL2 есть инструменты для проигрывания звуков в том числе и в таком
+формате (<a
 href="https://blog.fredrb.com/2023/08/08/audio-programming-note-sdl/">тык1</a>,
 <a
-href="https://gigi.nullneuron.net/gigilabs/playing-a-wav-file-using-sdl2/">тык2</a>)</p>
+href="https://gigi.nullneuron.net/gigilabs/playing-a-wav-file-using-sdl2/">тык2</a>).</p>
 <p>В итоге получилось преобразовать чиселки <a
 href="https://github.com/bakineugene/sounds_experiments_avr/commit/b072e9f29b453c37d3b3941ac5fd15e485bd098a">обратно
-в звук</a></p>
-<hr />
+в звук</a>.</p>
+<h2 id="воспроизведение-на-avr">Воспроизведение на AVR</h2>
 <p>На пьезодинамике, конечно, голос совсем не слышно. Но звяк от кружки
-слышно неплохо<br />
-<a href="videos/video_7@08-07-2025_11-49-43.mp4">Видео · Воспроизведение
-записи на AVR № 1</a></p>
-<p><a href="videos/video_8@08-07-2025_11-49-43.mp4">Видео ·
+слышно неплохо.</p>
+<p><a href="videos/video_7@08-07-2025_11-49-43.mp4"
+class="video-link"><span class="video-poster"><img
+src="videos/video_7@08-07-2025_11-49-43.poster.webp" decoding="async"
+loading="lazy" alt="" width="768" height="432" /></span>Видео ·
+Воспроизведение записи на AVR № 1</a></p>
+<p><a href="videos/video_8@08-07-2025_11-49-43.mp4"
+class="video-link"><span class="video-poster"><img
+src="videos/video_8@08-07-2025_11-49-43.poster.webp" decoding="async"
+loading="lazy" alt="" width="768" height="432" /></span>Видео ·
 Воспроизведение записи на AVR № 2</a></p>
-<p>Как это работает:</p>
 <p><a
-href="https://github.com/bakineugene/sounds_experiments_avr/blob/1d22a4c5126b14fa07055e3f41fd8013c0f2669d/avr_main.c">avr_main.c</a></p>
-<p>Задейстовано два таймера (из 3 доступных)</p>
+href="https://github.com/bakineugene/sounds_experiments_avr/blob/1d22a4c5126b14fa07055e3f41fd8013c0f2669d/avr_main.c">Исходная
+версия avr_main.c</a></p>
+<p>Задействовано два таймера из трёх доступных на ATmega328P.</p>
 <pre><code>* Peripheral features:
 * Two 8-bit Timer/Counters with separate prescaler and compare mode
 * One 16-bit Timer/Counter with separate prescaler, compare mode, and capture mode</code></pre>
+<h3 id="timer1-генерация-шим">Timer1 — генерация ШИМ</h3>
+<p><code>Timer1</code> генерирует ШИМ-сигнал с частотой 62,5 кГц.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> setupTimer1_PWM<span class="op">()</span> <span class="op">{</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    DDRB <span class="op">|=</span> <span class="op">(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> PB1<span class="op">);</span>       <span class="co">// PB1 (OC1A) как выход</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    TCCR1A <span class="op">=</span> <span class="op">(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> COM1A1<span class="op">)</span> <span class="op">|</span> <span class="op">(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> WGM11<span class="op">);</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    TCCR1B <span class="op">=</span> <span class="op">(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> WGM13<span class="op">)</span> <span class="op">|</span> <span class="op">(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> WGM12<span class="op">)</span> <span class="op">|</span> <span class="op">(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> CS10<span class="op">);</span>  <span class="co">// Fast PWM, режим 14</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    ICR1 <span class="op">=</span> PWM_TOP<span class="op">;</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p><code>Таймер_1</code> - высокоточный, 16 битный.<br />
-Он используется в данном случае для генерации ШИМ сигнала определенной
-частоты.<br />
-Преобразование ШИМ сигнала в звук происходит, судя по всему за счет
-того, что излучатель и сам своего рода ФНЧ.</p>
-<p>Таймер работает в режиме fast pwm (задается битами WGM11, WGM12,
-WGM13) - т.е. при достижении счетчиком необходимого значения на выводе
-ОС1A выставляется 1. А при переполнении счетчика высталяется 0. Таким
-образом мы можем регулировать коэффициент заполнения.</p>
-<p>ICR1 определяет верхнее значение счетчика и задает частоту. Здесь
-главное, чтобы частоты не перешли в слышимую область.</p>
+<p>Подробнее про <a href="../../attiny13a/pwm.html">режимы ШИМ на
+примере ATtiny13A</a>.</p>
+<h3 id="timer0-переключение-семплов">Timer0 — переключение семплов</h3>
+<p><code>Timer0</code> генерирует прерывания с частотой 8 кГц. В
+обработчике прерывания берём следующий семпл и меняем коэффициент
+заполнения ШИМ-сигнала, записывая значение семпла в
+<code>OCR1A</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> setupTimer0_Interrupt<span class="op">()</span> <span class="op">{</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    TCCR0A <span class="op">=</span> <span class="op">(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> WGM01<span class="op">);</span>   <span class="co">// CTC режим</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    TCCR0B <span class="op">=</span> <span class="op">(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> CS01<span class="op">);</span>    <span class="co">// Предделитель /8</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    OCR0A <span class="op">=</span> <span class="op">(</span>F_CPU <span class="op">/</span> <span class="dv">8</span> <span class="op">/</span> SAMPLE_RATE<span class="op">)</span> <span class="op">-</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    TIMSK0 <span class="op">=</span> <span class="op">(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> OCIE0A<span class="op">);</span>  <span class="co">// Разрешить прерывание</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>Второй таймер (<code>timer_0</code>) работает в другом режиме - после
-достижения значения OCR0A счетчик сбрасывается в 0 и активируется
-прерывание. Значение OCR0A выставляется равным длине семпла. Таким
-образом в каждом обработчике прерывания мы переключаем семпл - т.е.
-меняем коэффициент заполнения для первого таймера.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>ISR<span class="op">(</span>TIMER0_COMPA_vect<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>queue_head <span class="op">!=</span> queue_end<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        Sound current_sound <span class="op">=</span> queue<span class="op">[</span>queue_head<span class="op">];</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>currentSample <span class="op">&lt;</span> current_sound<span class="op">.</span>length<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>            <span class="dt">uint8_t</span> sample <span class="op">=</span> pgm_read_byte<span class="op">(&amp;</span>current_sound<span class="op">.</span>start<span class="op">[</span>currentSample<span class="op">++]);</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>            OCR1A <span class="op">=</span> sample<span class="op">;</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>queue_head<span class="op">;</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>            currentSample <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        TIMSK0 <span class="op">&amp;=</span> <span class="op">~(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> OCIE0A<span class="op">);</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>В исходной версии в очередь из 18 элементов записывались 24 звука. В
+исправленном варианте очередь хранит указатели на звуки. Количество
+элементов вычисляется при компиляции по размеру массива.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> <span class="dt">size_t</span> queue_end <span class="op">=</span> <span class="kw">sizeof</span> queue <span class="op">/</span> <span class="kw">sizeof</span> queue<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>ISR<span class="op">(</span>TIMER0_COMPA_vect<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>queue_head <span class="op">&lt;</span> queue_end<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> Sound <span class="op">*</span>current_sound <span class="op">=</span> queue<span class="op">[</span>queue_head<span class="op">];</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>currentSample <span class="op">&lt;</span> current_sound<span class="op">-&gt;</span>length<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>            <span class="dt">uint8_t</span> sample <span class="op">=</span> pgm_read_byte<span class="op">(&amp;</span>current_sound<span class="op">-&gt;</span>start<span class="op">[</span>currentSample<span class="op">++]);</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>            OCR1A <span class="op">=</span> sample<span class="op">;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>queue_head<span class="op">;</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>            currentSample <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>        TIMSK0 <span class="op">&amp;=</span> <span class="op">~(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> OCIE0A<span class="op">);</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <div class="post-tags">
 <a href="/#tag/avr" class="tag">avr</a><a href="/#tag/sound"
 class="tag">sound</a>

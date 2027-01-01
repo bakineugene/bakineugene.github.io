@@ -16,12 +16,14 @@ MONTHS = (
 )
 
 
-def extract_date_title(dirname):
-    """Extract date and title from directory name"""
+def extract_date_title(dirname, published=None):
+    """Keep the original URL when a post's publication date changes."""
     pattern = r'^(\d{4})-(\d{2})-(\d{2})-(.+)$'
     match = re.match(pattern, dirname)
     if match:
         year, month, day, title = match.groups()
+        if isinstance(published, str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', published):
+            year, month, day = published.split('-')
         # Convert to readable date
         try:
             date_obj = datetime(int(year), int(month), int(day))
@@ -95,22 +97,13 @@ def generate_blog_listing(blog_dir='src/blog'):
     for item in os.listdir(blog_dir):
         item_path = os.path.join(blog_dir, item)
         if os.path.isdir(item_path):
-            post_info = extract_date_title(item)
+            index_md = os.path.join(item_path, 'index.md')
+            frontmatter = extract_frontmatter_simple(index_md)
+            post_info = extract_date_title(item, frontmatter.get('date'))
             if post_info:
-                # Check for index.md and extract frontmatter
-                index_md = os.path.join(item_path, 'index.md')
-                if os.path.exists(index_md):
-                    frontmatter = extract_frontmatter_simple(index_md)
-                    if frontmatter and 'title' in frontmatter:
-                        # Override title from frontmatter if available
-                        post_info['title'] = frontmatter['title']
-                    if frontmatter and 'tags' in frontmatter:
-                        post_info['tags'] = frontmatter['tags']
-                    if frontmatter and 'author' in frontmatter:
-                        post_info['author'] = frontmatter['author']
-                    if frontmatter and 'summary' in frontmatter:
-                        post_info['summary'] = frontmatter['summary']
-                
+                for key in ('title', 'tags', 'author', 'summary'):
+                    if key in frontmatter:
+                        post_info[key] = frontmatter[key]
                 posts.append(post_info)
     
     if not posts:

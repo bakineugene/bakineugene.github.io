@@ -42,8 +42,8 @@ href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 <div>
 <details><summary>STM32 с нуля · Часть 5 из 5</summary>
 <ol>
-<li><a href="../2025-10-19-STM32-GPIO/index.html">Как зажечь светодиод
-на STM32 через регистры</a></li>
+<li><a href="../2025-10-19-STM32-GPIO/index.html">STM32F103. Как зажечь
+светодиод через регистры</a></li>
 <li><a href="../2025-11-06-Cmsis/index.html">Мигалка на STM32F1 с
 CMSIS</a></li>
 <li><a href="../2025-12-08-Stm32/index.html">Мигалка на SPL и где искать
@@ -54,16 +54,126 @@ CMSIS</a></li>
 </ol>
 </details>
 </div>
-<p>Сегодня в качестве эксперимента попробовал получить из HAL проекта
-одного семейства (F1) stm32 проект для другого семейства (G0) stm32
-простой заменой репозиториев hal и cmsis на соответствующие версии</p>
-<p>Фокус не особо удался. Все таки надо читать документацию 😅</p>
-<p>Во-первых, для G0 почему-то не положили скрипт линкера в cmsis
-Во-вторых, файлы с настройками все же существенно отличаются.</p>
+<p>Сегодня в качестве эксперимента попробовал перенести <a
+href="../2025-12-12-Stm32/index.html">мигалку на HAL с STM32F1</a> на
+STM32G0 простой заменой репозиториев HAL и CMSIS на соответствующие
+версии для G0.</p>
+<p>Фокус не особо удался. Всё-таки надо читать документацию 😅</p>
+<p>Во-первых, для G0 почему-то не положили в <a
+href="https://github.com/STMicroelectronics/cmsis-device-g0/tree/f484fe852535f913a02ee79787eafa74dd7f9488/Source/Templates/gcc">CMSIS</a>
+скрипт линкера для GCC.</p>
+<p>Во-вторых, файлы с настройками всё же существенно отличаются. Если в
+<code>main.c</code> для F1 заменить только
+<code>#include "stm32f1xx_hal.h"</code> на
+<code>#include "stm32g0xx_hal.h"</code> и проверить файл с заголовками и
+настройками компилятора для G0, то в <code>SystemClock_Config()</code>
+GCC 13.2.1 выдаёт две ошибки (приведены сокращённо).</p>
+<pre class="text"><code>error: &#39;RCC_CLOCKTYPE_PCLK2&#39; undeclared
+error: &#39;RCC_ClkInitTypeDef&#39; has no member named &#39;APB2CLKDivider&#39;</code></pre>
+<p>Например, в обоих проектах тактирование идёт от внутреннего
+генератора HSI. Но в <code>SystemClock_Config()</code> для G0 появился
+делитель <code>HSIDiv</code>, а отдельная настройка
+<code>APB2CLKDivider</code>, которая была в F1, исчезла.</p>
 <p>Сгенерировал проект в CubeMX и почистил по аналогии с предыдущим (<a
-href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/">stm32-g0-cubemx-hal-blink</a>)</p>
-<p><a href="videos/video_11@14-12-2025_00-31-25.mp4">Видео с
-результатом</a></p>
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink#readme">stm32-g0-cubemx-hal-blink</a>).</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Настройка</th>
+<th style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/tree/537b6fd0405a7031f7e7fcd25a6bc3e76b50cfea">STM32F1</a></th>
+<th style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/tree/7bb133498b9ccee70bf90c4f8f2713791341b7d0">STM32G0</a></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Конфигурация HAL</strong></td>
+<td style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/537b6fd0405a7031f7e7fcd25a6bc3e76b50cfea/include/stm32f1xx_hal_conf.h"><code>stm32f1xx_hal_conf.h</code></a></td>
+<td style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/blob/7bb133498b9ccee70bf90c4f8f2713791341b7d0/include/stm32g0xx_hal_conf.h"><code>stm32g0xx_hal_conf.h</code></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>HSI_VALUE</code></td>
+<td style="text-align: left;">8 МГц</td>
+<td style="text-align: left;">16 МГц</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>LSI_VALUE</code></td>
+<td style="text-align: left;">40 кГц</td>
+<td style="text-align: left;">32 кГц</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>TICK_INT_PRIORITY</code></td>
+<td style="text-align: left;"><code>15U</code></td>
+<td style="text-align: left;"><code>3U</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>INSTRUCTION_CACHE_ENABLE</code></td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;"><code>1U</code></td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><strong><code>SystemClock_Config()</code></strong></td>
+<td style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/537b6fd0405a7031f7e7fcd25a6bc3e76b50cfea/src/main.c#L28-L51"><code>main.c</code></a></td>
+<td style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/blob/7bb133498b9ccee70bf90c4f8f2713791341b7d0/src/main.c#L28-L53"><code>main.c</code></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>HSIDiv</code></td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;"><code>RCC_HSI_DIV1</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>APB2CLKDivider</code></td>
+<td style="text-align: left;"><code>RCC_HCLK_DIV1</code></td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>RCC_CLOCKTYPE_PCLK2</code></td>
+<td style="text-align: left;">Входит в маску <code>ClockType</code></td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><code>HAL_PWREx_ControlVoltageScaling()</code></td>
+<td style="text-align: left;">—</td>
+<td
+style="text-align: left;"><code>PWR_REGULATOR_VOLTAGE_SCALE1</code></td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><strong><code>HAL_MspInit()</code></strong></td>
+<td style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/537b6fd0405a7031f7e7fcd25a6bc3e76b50cfea/src/stm32f1xx_hal_msp.c"><code>stm32f1xx_hal_msp.c</code></a></td>
+<td style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/blob/7bb133498b9ccee70bf90c4f8f2713791341b7d0/src/stm32g0xx_hal_msp.c"><code>stm32g0xx_hal_msp.c</code></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Тактирование системной периферии</td>
+<td style="text-align: left;">AFIO</td>
+<td style="text-align: left;">SYSCFG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Настройка SWJ через AFIO</td>
+<td
+style="text-align: left;"><code>__HAL_AFIO_REMAP_SWJ_NONJTRST()</code></td>
+<td style="text-align: left;">—</td>
+</tr>
+</tbody>
+</table>
+<p><a href="videos/video_11@14-12-2025_00-31-25.mp4"
+class="video-link"><span class="video-poster"><img
+src="videos/video_11@14-12-2025_00-31-25.poster.webp" decoding="async"
+alt="" width="405" height="720" /></span>Видео с результатом</a></p>
 <hr />
 <p>← <a href="../2025-12-12-Stm32/index.html">Почему после CubeMX
 прошивка загружалась только с Reset</a><br />

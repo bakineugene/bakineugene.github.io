@@ -40,16 +40,16 @@ href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 <p class="date">2025-09-15</p>
 </header>
 <p><a href="../../topics/index.html#cpp">C++ и Qt</a></p>
-<p>TIL:</p>
-<p>В плюсах происходит неявное преобразование к необходимому классу,
-если есть подходящий конструктор.</p>
+<h2 id="из-int-в-a">Из <code>int</code> в <code>A</code></h2>
+<p>В плюсах для неявного преобразования <code>int</code> в объект класса
+<code>A</code> может хватить одного конструктора.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> A <span class="op">{</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    A<span class="op">()</span> <span class="op">:</span> a<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{};</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    A<span class="op">(</span><span class="dt">int</span> input<span class="op">)</span> <span class="op">:</span> a<span class="op">{</span>input<span class="op">}</span> <span class="op">{};</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    A<span class="op">()</span> <span class="op">:</span> a<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    A<span class="op">(</span><span class="dt">int</span> input<span class="op">)</span> <span class="op">:</span> a<span class="op">{</span>input<span class="op">}</span> <span class="op">{}</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> a<span class="op">{};</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
@@ -64,54 +64,127 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/tmp/cpp_1$</span> g++ ./main.cpp <span class="kw">&amp;&amp;</span> <span class="ex">./a.out</span> </span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">0</span> 1 2</span></code></pre></div>
-<p>P.S. А чтобы запретить ипользовать конструктор для таких неявных
-преобразований нужно объявить его как <code>explicit</code></p>
-<pre><code>explicit A(int input) : a{input} {};</code></pre>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> g++ ./main.cpp <span class="kw">&amp;&amp;</span> <span class="ex">./a.out</span> </span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./main.cpp:</span> In function ‘int main<span class="er">(</span><span class="kw">)</span><span class="ex">’:</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./main.cpp:17:13:</span> error: conversion from ‘int’ to non-scalar type ‘A’ requested</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>   <span class="ex">17</span> <span class="kw">|</span>     <span class="ex">A</span> a_1 = 2<span class="kw">;</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>      <span class="kw">|</span>             <span class="ex">^</span></span></code></pre></div>
-<hr />
+<pre class="console"><code>$ g++ -std=c++17 ./main.cpp &amp;&amp; ./a.out
+0 1 2</code></pre>
+<p>Интересна здесь последняя строчка с объявлением переменной. В
+<code>A a_3 = 2;</code> справа от знака равенства стоит обычный
+<code>int</code>. Компилятор находит подходящий конструктор
+<code>A(int)</code> и использует его для неявного преобразования.</p>
+<p>А чтобы запретить использовать конструктор для таких преобразований,
+нужно объявить его как <code>explicit</code>.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">explicit</span> A<span class="op">(</span><span class="dt">int</span> input<span class="op">)</span> <span class="op">:</span> a<span class="op">{</span>input<span class="op">}</span> <span class="op">{}</span></span></code></pre></div>
+<p>При этом <code>A a_2{1};</code> по-прежнему работает, а вот на
+<code>A a_3 = 2;</code> компилятор ругается.</p>
+<pre class="console"><code>$ g++ -std=c++17 ./main.cpp &amp;&amp; ./a.out
+./main.cpp: In function ‘int main()’:
+./main.cpp:15:13: error: conversion from ‘int’ to non-scalar type ‘A’ requested
+   15 |     A a_3 = 2;
+      |             ^</code></pre>
+<p>То же самое происходит при передаче аргумента в функцию. Допустим, у
+нас есть функция <code>void process(A value);</code>. С конструктором
+<code>explicit A(int)</code> вызвать её просто как
+<code>process(42)</code> уже не получится. Придётся явно создать
+объект.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>process<span class="op">(</span>A<span class="op">{</span><span class="dv">42</span><span class="op">});</span></span></code></pre></div>
+<h2 id="из-a-в-int">Из <code>A</code> в <code>int</code></h2>
 <p>И в обратную сторону тоже работает. Для этого нужно определить
-специальный оператор:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>operator Type<span class="op">()</span> <span class="dt">const</span><span class="op">;</span></span></code></pre></div>
-<p>например</p>
+специальный оператор преобразования.</p>
 <div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> A <span class="op">{</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    A<span class="op">()</span> <span class="op">:</span> a<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{};</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    A<span class="op">(</span><span class="dt">int</span> input<span class="op">)</span> <span class="op">:</span> a<span class="op">{</span>input<span class="op">}</span> <span class="op">{};</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">operator</span> <span class="dt">int</span><span class="op">()</span> <span class="op">{</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> a<span class="op">;</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> a<span class="op">{};</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    A a_1 <span class="op">=</span> <span class="dv">2</span><span class="op">;</span></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> a_int <span class="op">=</span> a_1<span class="op">;</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> a_int<span class="op">;</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">operator</span> Type<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span></code></pre></div>
+<p>Вместо <code>Type</code> указываем тип, в который хотим преобразовать
+объект. Вернём конструктор без <code>explicit</code> и попробуем оба
+преобразования подряд.</p>
 <div class="sourceCode" id="cb7"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/tmp/cpp_1$</span> g++ ./main.cpp <span class="kw">&amp;&amp;</span> <span class="ex">./a.out</span> </span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">2</span></span></code></pre></div>
-<p>P.S.</p>
-<p>На операторе также работает ключевое слово explicit, запрещающее
-неявное преобразование. Но явное через <code>(int) a</code>, например,
-все еще будет работать</p>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> A <span class="op">{</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    A<span class="op">()</span> <span class="op">:</span> a<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    A<span class="op">(</span><span class="dt">int</span> input<span class="op">)</span> <span class="op">:</span> a<span class="op">{</span>input<span class="op">}</span> <span class="op">{}</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">operator</span> <span class="dt">int</span><span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> a<span class="op">;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> a<span class="op">{};</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    A a_1 <span class="op">=</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> a_int <span class="op">=</span> a_1<span class="op">;</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> a_int<span class="op">;</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre class="console"><code>$ g++ -std=c++17 ./main.cpp &amp;&amp; ./a.out
+2</code></pre>
+<p>В первой строке <code>main</code> сработал конструктор
+<code>A(int)</code>, а во второй — <code>operator int()</code>.
+Благодаря <code>const</code> этот оператор можно вызвать и для
+константного объекта.</p>
+<p>На операторе преобразования тоже работает ключевое слово
+<code>explicit</code>.</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">explicit</span> <span class="kw">operator</span> <span class="dt">int</span><span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Теперь <code>int a_int = a_1;</code> не скомпилируется. А явное
+преобразование через <code>(int) a_1</code> или
+<code>static_cast&lt;int&gt;(a_1)</code> всё ещё работает.</p>
+<h2 id="что-скомпилируется">Что скомпилируется?</h2>
+<p>В последнем столбце <code>explicit</code> стоит и у конструктора
+<code>A(int)</code>, и у оператора <code>operator int()</code>. Каждую
+строку проверяем отдельно. Для преобразования в <code>int</code> возьмём
+объект <code>A a{2};</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Код</th>
+<th>Без <code>explicit</code></th>
+<th>С <code>explicit</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>A a = 2;</code></td>
+<td>Да</td>
+<td>Нет</td>
+</tr>
+<tr class="even">
+<td><code>A a{2};</code></td>
+<td>Да</td>
+<td>Да</td>
+</tr>
+<tr class="odd">
+<td><code>int b = a;</code></td>
+<td>Да</td>
+<td>Нет</td>
+</tr>
+<tr class="even">
+<td><code>int b{a};</code></td>
+<td>Да</td>
+<td>Да</td>
+</tr>
+<tr class="odd">
+<td><code>static_cast&lt;int&gt;(a)</code></td>
+<td>Да</td>
+<td>Да</td>
+</tr>
+</tbody>
+</table>
+<p>Любопытно, что в <code>int b{a};</code> мы нигде не пишем
+<code>static_cast</code>. Здесь используется прямая инициализация, при
+которой компилятор рассматривает и
+<code>explicit operator int()</code>.</p>
+<p>В рабочем проекте стандарта C++ эти два направления разобраны
+отдельно — <a
+href="https://eel.is/c++draft/class.conv.ctor">конструкторы
+преобразования</a> и <a
+href="https://eel.is/c++draft/class.conv.fct">функции
+преобразования</a>.</p>
 <div class="post-tags">
 <a href="/#tag/cpp" class="tag">cpp</a>
 </div>

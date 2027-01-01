@@ -1,0 +1,57 @@
+#crh {
+  padding: clamp(.6rem, 3vw, 1.3rem);
+  background: #f3f6fa;
+  border: 1px solid #d6e0ed;
+  border-radius: .9rem;
+  font-size: 1rem;
+}
+#crh header, #crh .actions {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#crh header { justify-content: space-between; }
+#crh output { font: bold 1.25rem monospace; color: #1557ab; }
+#crh .pins, #crh .fields {
+  display: grid;
+  gap: .4rem;
+  margin: 1rem 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#crh .pin {
+  text-align: center;
+  background: white;
+  border: 1px solid #d6e0ed;
+  border-radius: .45rem;
+  padding: .35rem 0;
+  font: .82rem system-ui, sans-serif;
+  color: #526379;
+}
+#crh .pin b {
+  display: block;
+  font: bold clamp(.98rem, 3.9vw, 1.2rem) monospace;
+  letter-spacing: .12em;
+  padding-left: .12em;
+  margin: .25rem 0;
+  color: #202b38;
+}
+#crh .pin.active { background: #1557ab; border-color: #1557ab; color: white; }
+#crh .active b { color: white; }
+#crh .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; }
+#crh label { font-weight: 600; }
+#crh select, #crh button {
+  font: inherit;
+  color: #18395c;
+  background: white;
+  padding: .55rem;
+  border: 1px solid #91a7bf;
+  border-radius: .45rem;
+  cursor: pointer;
+}
+#crh select { display: block; width: 100%; margin-top: .25rem; font-weight: 400; }
+#crh button:enabled:hover { background: #e2edfb; }
+#crh button:disabled { color: #647284; border-color: #d6e0ed; background: transparent; cursor: default; }
+#crh .state { margin: .75rem 0; color: #174974; }
+#crh .warning { color: #8d3b0d; }
+#crh .actions { font-size: .92rem; }

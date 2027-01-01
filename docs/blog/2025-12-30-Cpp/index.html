@@ -54,16 +54,16 @@ unique_ptr и shared_ptr</a></li>
 </ol>
 </details>
 </div>
-<h2 id="часть-2-правило-трех">Часть №2 Правило трех</h2>
+<h2 id="правило-трёх">Правило трёх</h2>
 <p><a
-href="https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6">Пример
-на GitHub Gist</a></p>
-<p>Итак, у нас есть класс для управления памятью с помощью RAII
-паттерна.</p>
+href="https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/fe89feb342672363af412a5b3b430baa77eb6677#file-rule_of_three-cpp">Пример
+на GitHub Gist — <code>rule_of_three.cpp</code></a></p>
+<p>Итак, у нас есть класс для управления памятью с помощью паттерна
+RAII.</p>
 <p>Однако сейчас он небезопасен для использования. При присваивании или
-использовании конструктора копирования произойдет поверхностное
-копирование: во второй объект просто будет скопирован тот же указатель
-на память. И при разрушении обоих объектов произойдет двойное
+использовании конструктора копирования произойдёт поверхностное
+копирование. Во второй объект просто будет скопирован тот же указатель
+на память. И при разрушении обоих объектов произойдёт двойное
 освобождение памяти.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array<span class="op">(</span><span class="dv">100</span><span class="op">);</span></span>
@@ -73,21 +73,19 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array<span class="op">(</span><span class="dv">100</span><span class="op">);</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_2<span class="op">;</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>array_2 <span class="op">=</span> array<span class="op">;</span></span></code></pre></div>
-<p>Приведет к:</p>
+<p>В обоих случаях можно получить такую ошибку.</p>
 <pre class="shell"><code>free(): double free detected in tcache 2
 Aborted (core dumped)</code></pre>
-<p>По этой причине сформулировано “правило трех” (на самом деле -
-правило пяти, но об этом позже). <a
-href="https://en.cppreference.com/w/cpp/language/rule_of_three.html">Правило
-трёх на cppreference</a></p>
-<p>Если определен деструктор - скорее всего, также нужно определить
-конструктор копирования (<a
-href="https://en.cppreference.com/w/cpp/language/copy_constructor.html">Конструктор
-копирования</a>) и оператор копирования (<a
-href="https://en.cppreference.com/w/cpp/language/as_operator.html">Оператор
-копирующего присваивания</a>). Итого 3! Копирование в таких классах
-должно быть “глубоким”, с выделением нового блока памяти и копированием
-всех данных.</p>
+<p>По этой причине сформулировано <a
+href="https://en.cppreference.com/w/cpp/language/rule_of_three.html">«правило
+трёх»</a> (на самом деле — правило пяти, но об этом позже).</p>
+<p>Если определён деструктор, скорее всего, также нужно определить <a
+href="https://en.cppreference.com/w/cpp/language/copy_constructor.html">конструктор
+копирования</a> и <a
+href="https://en.cppreference.com/w/cpp/language/as_operator.html">оператор
+копирующего присваивания</a>. Итого 3!</p>
+<p>Копирование в нашем случае должно быть «глубоким», с выделением
+нового блока памяти и копированием всех данных.</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">(</span><span class="at">const</span> SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> other<span class="op">):</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>        <span class="va">memory_</span><span class="op">{</span><span class="kw">new</span> T<span class="op">[</span>other<span class="op">.</span><span class="va">size_</span><span class="op">]},</span></span>
@@ -114,46 +112,64 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#c
 <span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">*</span><span class="kw">this</span><span class="op">;</span></span>
 <span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
-<h2 id="часть-2.5-лишние-копирования">Часть №2.5 Лишние копирования</h2>
-<p>Теперь класс ведет себя корректно при присваивании и копировании.
+<p><strong>Примечание.</strong> Если при копировании элементов внутри
+<code>std::copy</code> оператор присваивания типа <code>T</code>
+выбросит исключение, то и в конструкторе копирования, и в операторе
+присваивания выделенный под копию массив утечёт. С <code>int</code>
+такой проблемы нет.</p>
+<h2 id="лишние-копирования">Лишние копирования</h2>
+<p><a
+href="https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/fe89feb342672363af412a5b3b430baa77eb6677#file-copy_elision-cpp">Пример
+на GitHub Gist — <code>copy_elision.cpp</code></a></p>
+<p>Теперь класс ведёт себя корректно при присваивании и копировании.
 Однако мы получаем лишние копирования в ситуациях, когда задействованы
-“временные” короткоживущие объекты.</p>
-<p>Это должно было быть начало части 3, но я подзастрял с демонстрацией
-лишних копирований. Оказалось, что добиться их не так просто из-за
-оптимизаций, избегающих копирования - copy elision (<a
-href="https://en.cppreference.com/w/cpp/language/copy_elision.html">Copy
-elision на cppreference</a>)</p>
-<p>Я хотел продемострировать лишнее копирование, добавив оператор
+«временные» короткоживущие объекты.</p>
+<p>Это должно было быть начало следующей части, но я подзастрял с
+демонстрацией лишних копирований. Оказалось, что добиться их не так
+просто из-за <a
+href="https://en.cppreference.com/w/cpp/language/copy_elision.html">copy
+elision</a> — оптимизации, позволяющей избежать копирования.</p>
+<p>Я хотел продемонстрировать лишнее копирование, добавив оператор
 <code>+</code>, объединяющий два массива, а также добавив логирование в
-конструктор копирования и оператор копирующего присваивания:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;</span> operator<span class="op">+(</span><span class="dt">const</span> SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> other<span class="op">)</span> <span class="dt">const</span> <span class="op">{</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>        SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;</span> result<span class="op">(</span>size_ <span class="op">+</span> other<span class="op">.</span>size_<span class="op">);</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>        std<span class="op">::</span>copy<span class="op">(</span>memory_<span class="op">,</span> memory_ <span class="op">+</span> size_<span class="op">,</span> result<span class="op">.</span>memory_<span class="op">);</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        std<span class="op">::</span>copy<span class="op">(</span>other<span class="op">.</span>memory_<span class="op">,</span> other<span class="op">.</span>memory_ <span class="op">+</span> other<span class="op">.</span>size_<span class="op">,</span> result<span class="op">.</span>memory_ <span class="op">+</span> size_<span class="op">);</span></span>
+конструктор копирования и оператор копирующего присваивания.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="kw">operator</span><span class="op">+(</span><span class="at">const</span> SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> other<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>        SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;</span> result<span class="op">(</span><span class="va">size_</span> <span class="op">+</span> other<span class="op">.</span><span class="va">size_</span><span class="op">);</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>copy<span class="op">(</span><span class="va">memory_</span><span class="op">,</span> <span class="va">memory_</span> <span class="op">+</span> <span class="va">size_</span><span class="op">,</span> result<span class="op">.</span><span class="va">memory_</span><span class="op">);</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>copy<span class="op">(</span>other<span class="op">.</span><span class="va">memory_</span><span class="op">,</span> other<span class="op">.</span><span class="va">memory_</span> <span class="op">+</span> other<span class="op">.</span><span class="va">size_</span><span class="op">,</span> result<span class="op">.</span><span class="va">memory_</span> <span class="op">+</span> <span class="va">size_</span><span class="op">);</span></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> result<span class="op">;</span></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
-<p>Место вызова:</p>
+<p>А вот и место вызова.</p>
 <div class="sourceCode" id="cb6"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_4 <span class="op">=</span> array_2 <span class="op">+</span> array_3<span class="op">;</span></span></code></pre></div>
-<p>Однако в этом случае они не вызываются из-за NRVO (Named Return Value
-Optimization). Вместо создания временного объекта компилятор
-конструирует объект сразу в памяти, зарезервированной для возвращаемого
-значения.</p>
+<p>Однако в этом случае ни того, ни другого в логе нет.</p>
+<p>Несмотря на знак <code>=</code>, здесь происходит инициализация
+<code>array_4</code>, так что оператор присваивания и не должен
+вызываться.</p>
+<p>А куда делся вызов конструктора копирования? Здесь сработала NRVO
+(Named Return Value Optimization). Компилятор сконструировал локальный
+объект <code>result</code> из <code>operator+</code> сразу на месте
+<code>array_4</code>. При этом элементы двух исходных массивов
+по-прежнему копируются в <code>result</code> двумя вызовами
+<code>std::copy</code>.</p>
 <pre><code>In a return statement in a function with a class return type, when the operand is the name of a non-volatile object obj with automatic storage duration (other than a function parameter or a handler parameter), the copy-initialization of the result object can be omitted by constructing obj directly into the function call’s result object. This variant of copy elision is known as named return value optimization (NRVO).</code></pre>
-<p>При этом отдельно выделяется URVO - оптимизация для возвращения
-безымянного значения. Она проще, безопаснее и, со стандарта C++17
-является обязательной!</p>
+<p>При этом отдельно выделяется URVO — оптимизация для возвращения
+безымянного значения. Начиная с C++17 в таком случае отсутствие
+копирования гарантировано!</p>
 <pre><code>When a class object target is copy-initialized with a temporary class object obj that has not been bound to a reference, the copy-initialization can be omitted by constructing obj directly into target. This variant of copy elision is known as unnamed return value optimization (URVO). Since C++17, URVO is mandatory and no longer considered a form of copy elision;</code></pre>
-<p>Пример:</p>
+<p>Например, при возврате безымянного объекта того же типа.</p>
 <div class="sourceCode" id="cb9"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_6 <span class="op">=</span> <span class="op">[](){</span> <span class="cf">return</span> SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span><span class="dv">100</span><span class="op">);</span> <span class="op">}();</span></span></code></pre></div>
-<p>К гарантированным оптимизациям также относятся любые цепочки из
-“временных” безымянных объектов:</p>
+<p>В C++17 это уже часть семантики <code>prvalue</code>. Выражение
+<code>SimpleArray&lt;int&gt;(100)</code> сразу инициализирует
+<code>array_6</code>. Отдельного временного объекта, который нужно было
+бы скопировать, здесь вообще не возникает. То же самое происходит и в
+такой цепочке выражений одного типа.</p>
 <div class="sourceCode" id="cb10"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> array_5<span class="op">(</span>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span><span class="dv">100</span><span class="op">)));</span></span></code></pre></div>
-<p>Наконец, удалось добиться копирования в том случае, когда компилятор
-заранее не способен определить, какой объект будет возвращен из
-функции:</p>
+<p>Наконец, удалось добиться копирования. В этой лямбде одновременно
+живут два локальных объекта, и в зависимости от условия возвращается то
+один, то другой.</p>
 <div class="sourceCode" id="cb11"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> maybe_fun <span class="op">=</span> <span class="op">[](</span><span class="dt">bool</span> what<span class="op">){</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> temp1 <span class="op">=</span> SimpleArray<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span><span class="dv">100</span><span class="op">);</span></span>
@@ -169,8 +185,71 @@ create array_5
 create array_6
 create array_7
 constructor copy</code></pre>
-<p>Вот наконец оно - лишнее копирование! Для борьбы с ним и существует
+<p>Вот наконец оно — лишнее копирование! Для борьбы с ним и существует
 семантика перемещения.</p>
+<h2 id="upd.-как-отключить-nrvo">UPD. Как отключить NRVO</h2>
+<p>Оказывается, у GCC есть флаг <a
+href="https://gcc.gnu.org/onlinedocs/gcc/C_002b_002b-Dialect-Options.html#index-fno-elide-constructors"><code>-fno-elide-constructors</code></a>.
+Одного <code>-O0</code> для отключения NRVO в этом примере
+недостаточно.</p>
+<p>Чтобы повторить эксперимент, скачайте <a
+href="https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/fe89feb342672363af412a5b3b430baa77eb6677#file-copy_elision-cpp"><code>copy_elision.cpp</code></a>
+и соберите его тремя способами.</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++14 <span class="at">-O0</span> <span class="at">-fno-elide-constructors</span> copy_elision.cpp <span class="at">-o</span> cpp14-no-elide <span class="kw">&amp;&amp;</span> <span class="ex">./cpp14-no-elide</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++17 <span class="at">-O0</span> <span class="at">-fno-elide-constructors</span> copy_elision.cpp <span class="at">-o</span> cpp17-no-elide <span class="kw">&amp;&amp;</span> <span class="ex">./cpp17-no-elide</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++17 <span class="at">-O0</span> copy_elision.cpp <span class="at">-o</span> cpp17 <span class="kw">&amp;&amp;</span> <span class="ex">./cpp17</span></span></code></pre></div>
+<p>Сколько раз в логе появляется <code>constructor copy</code> при
+создании каждого массива (GCC 13.3, везде <code>-O0</code>).</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Массив</th>
+<th style="text-align: right;">C++14 с
+<code>-fno-elide-constructors</code></th>
+<th style="text-align: right;">C++17 с
+<code>-fno-elide-constructors</code></th>
+<th style="text-align: right;">C++17 без флага</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>array_4</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>array_5</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>array_6</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>array_7</code></td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>На <code>array_4</code> видна разница. В C++14 с этим флагом сначала
+копируется <code>result</code> в возвращаемый объект, а потом
+возвращаемый объект в <code>array_4</code>. В C++17 второе копирование
+исчезает даже с флагом. А если разрешить NRVO, то в этой сборке исчезает
+и первое.</p>
 <hr />
 <p>← <a href="../2025-12-29-Cpp/index.html">От new и delete к
 RAII</a><br />

@@ -42,8 +42,8 @@ href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 <div>
 <details><summary>STM32 с нуля · Часть 2 из 5</summary>
 <ol>
-<li><a href="../2025-10-19-STM32-GPIO/index.html">Как зажечь светодиод
-на STM32 через регистры</a></li>
+<li><a href="../2025-10-19-STM32-GPIO/index.html">STM32F103. Как зажечь
+светодиод через регистры</a></li>
 <li><strong>Мигалка на STM32F1 с CMSIS</strong></li>
 <li><a href="../2025-12-08-Stm32/index.html">Мигалка на SPL и где искать
 документацию</a></li>
@@ -54,45 +54,76 @@ href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 </ol>
 </details>
 </div>
-<p>Хотя прошлые посты я пометил как <code>#cmsis</code> - оказалось, что
-это не совсем корректно.</p>
-<p>CMSIS это набор стандартов для разработки кода под Cortex-M
-микроконтроллеры (<a
-href="https://www.arm.com/technologies/cmsis">CMSIS</a>).</p>
-<p>Т.е. включает в себя в том числе и набор инструментов для бутстрапа
-(<a
-href="https://github.com/Open-CMSIS-Pack/cmsis-toolbox/blob/main/README.md">CMSIS
-Toolbox</a>)</p>
-<p>Со стороны ST есть как адаптация армового репозитория под нужды stm32
-(<a
-href="https://github.com/STMicroelectronics/cmsis-core">cmsis-core</a>)
-Так и наборы “расширений” для конкретных семейств микроконтроллеров</p>
-<p>Эти репозитории могут как использоваться самостоятельно, так и в
-рамках более масштабного инструмента под названием Stm32Cube (<a
-href="https://github.com/STMicroelectronics/STM32CubeF1">STM32CubeF1</a>)</p>
-<p>Конкретно cmsis репозитории (<a
-href="https://github.com/STMicroelectronics/cmsis-device-f1">cmsis-device-f1</a>)
-содержат:</p>
-<ol type="1">
-<li>Скрипт для линкера</li>
-<li>Ассемблерный код для инициализации микроконтроллера</li>
-<li>C код инициализации</li>
-<li>Макросы и определения с адресами блоков регистров, регистров и
-бит</li>
-</ol>
+<p>В <a href="../2025-10-19-STM32-GPIO/index.html">прошлый раз</a> я сам
+выписывал из документации адреса регистров и считал битовые маски. На
+этот раз собрал мигалку для STM32F103C6 с помощью CMSIS.</p>
+<h2 id="что-откуда-брать">Что откуда брать</h2>
+<p><a href="https://www.arm.com/technologies/cmsis">CMSIS</a> — набор
+стандартов и программных компонентов Arm. Для нашей мигалки нужны две
+части. Обе можно взять у ST.</p>
+<ul>
+<li><a
+href="https://github.com/STMicroelectronics/cmsis-core">STMicroelectronics/cmsis-core</a>
+— заголовочные файлы для работы с ядром процессора. У STM32F103 ядро
+Cortex-M3, поэтому нас интересует <a
+href="https://github.com/STMicroelectronics/cmsis-core/blob/1f0cb46299afcb71934d25ce1763915d407c2a5b/CMSIS/Core/Include/core_cm3.h"><code>core_cm3.h</code></a>.</li>
+<li><a
+href="https://github.com/STMicroelectronics/cmsis-device-f1">STMicroelectronics/cmsis-device-f1</a>
+— файлы для конкретного семейства микроконтроллеров. Вот здесь уже
+появляются знакомые нам GPIO и RCC.</li>
+</ul>
+<p>Эти компоненты можно использовать по отдельности или взять из <a
+href="https://github.com/STMicroelectronics/STM32CubeF1/tree/master/Drivers/CMSIS">STM32CubeF1</a>.
+Версии в составе STM32CubeF1 и в отдельных репозиториях могут
+отличаться.</p>
+<p>А ещё есть <a
+href="https://github.com/Open-CMSIS-Pack/cmsis-toolbox">CMSIS-Toolbox</a>
+— инструменты для управления проектами и их сборки. Для этой мигалки они
+не понадобились, здесь обычный Makefile.</p>
 <figure>
-<img src="../2025-10-18-Cpp/images/photo_46@22-10-2025_11-43-57.jpg"
-alt="Репозитории CMSIS" />
-<figcaption aria-hidden="true">Репозитории CMSIS</figcaption>
+<a href="../2025-10-18-Cpp/images/photo_46@22-10-2025_11-43-57.jpg"
+class="photo" title="Увеличить"><img
+src="../2025-10-18-Cpp/images/photo_46@22-10-2025_11-43-57.preview.webp"
+decoding="async" width="768" height="384" alt="Репозитории CMSIS" /></a>
+<figcaption>Репозитории CMSIS</figcaption>
 </figure>
 <h2 id="мигалка-на-cmsis">Мигалка на CMSIS</h2>
 <p><a
-href="https://github.com/bakineugene/stm32-f1-cmsis-blink">stm32-f1-cmsis-blink</a></p>
-<p>На этот раз собрал пример моргалки используя cmsis репозитории В
-итоге понадобились</p>
-<p><a
-href="https://github.com/STMicroelectronics/cmsis-device-f1">cmsis-device-f1</a>
-И <a href="https://github.com/ARM-software/CMSIS_5">CMSIS_5</a></p>
+href="https://github.com/bakineugene/stm32-f1-cmsis-blink/tree/5f1c58441fbcb1d2905829940592f38f47fdfa1a">Исходники
+stm32-f1-cmsis-blink на 6 ноября 2025 года</a>. В основной ветке код с
+тех пор поменялся.</p>
+<p>В ноябрьской версии я использовал <code>cmsis-device-f1</code> от ST
+и <a
+href="https://github.com/ARM-software/CMSIS_5/tree/55b19837f5703e418ca37894d5745b1dc05e4c91/CMSIS/Core/Include">CMSIS_5
+от Arm</a>. 18 декабря 2025 года Arm архивировала этот репозиторий. Его
+преемник — <a
+href="https://github.com/ARM-software/CMSIS_6">ARM-software/CMSIS_6</a>.
+ST публикует свою копию части этого репозитория в
+<code>cmsis-core</code>. Пример ниже проверен и с ней.</p>
+<p>В <a
+href="https://github.com/bakineugene/stm32-f1-cmsis-blink/blob/5f1c58441fbcb1d2905829940592f38f47fdfa1a/config.mk"><code>config.mk</code></a>
+указан ключ компилятора <code>-DSTM32F103x6</code>. По нему общий
+заголовок <a
+href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Include/stm32f1xx.h#L128"><code>stm32f1xx.h</code></a>
+выбирает <a
+href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Include/stm32f103x6.h"><code>stm32f103x6.h</code></a>.
+А тот уже подключает <code>core_cm3.h</code>.</p>
+<p>Кроме заголовочных файлов, из <code>cmsis-device-f1</code>
+понадобились ещё три файла. Если ссылки не открываются, их можно найти
+по имени в репозитории ST.</p>
+<ul>
+<li><a
+href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/gcc/linker/STM32F103X6_FLASH.ld"><code>STM32F103X6_FLASH.ld</code></a>
+— скрипт линкера. В нём уже указаны 32 КБ Flash и 10 КБ SRAM.</li>
+<li><a
+href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/gcc/startup_stm32f103x6.s"><code>startup_stm32f103x6.s</code></a>
+— таблица векторов и стартовый код на ассемблере.</li>
+<li><a
+href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/system_stm32f1xx.c"><code>system_stm32f1xx.c</code></a>
+— код на C, в том числе функция <code>SystemInit()</code>, которую
+вызывает стартовый код.</li>
+</ul>
+<p>А вот и сама мигалка.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;stm32f1xx.h&quot;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Need that for some reason</span></span>
@@ -115,30 +146,141 @@ href="https://github.com/STMicroelectronics/cmsis-device-f1">cmsis-device-f1</a>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <blockquote>
-<p><strong>Примечание.</strong> При компиляции с оптимизацией
+<p><strong>Примечание.</strong> В ноябрьском коммите счётчики объявлены
+без <code>volatile</code>. При компиляции с оптимизацией
 <code>volatile</code> у счётчика <code>i</code> нужен, чтобы компилятор
 не удалил пустой цикл задержки.</p>
 </blockquote>
-<p>В cmsis каждый блок регистров задается через структуру. Поля
-структуры задают смещения для конкретных регистров блока. Также есть
-define’ы для битовых масок определенных значений.</p>
-<p>Например</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_APB2ENR_IOPCEN                   </span>RCC_APB2ENR_IOPCEN_Msk<span class="pp">            </span><span class="co">/*!&lt; I/O port C clock enable */</span></span></code></pre></div>
-<p>Кажется без чтения документации все равно не обойтись, но кое-что
-можно найти просто поиском по header файлу</p>
+<h2 id="куда-делись-адреса-и-битовые-маски">Куда делись адреса и битовые
+маски</h2>
+<p>В CMSIS каждый блок регистров описан структурой. Например, вот как
+выглядит <a
+href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Include/stm32f103x6.h#L351-L361"><code>GPIO_TypeDef</code>
+в <code>stm32f103x6.h</code></a>.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  __IO <span class="dt">uint32_t</span> CRL<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  __IO <span class="dt">uint32_t</span> CRH<span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  __IO <span class="dt">uint32_t</span> IDR<span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  __IO <span class="dt">uint32_t</span> ODR<span class="op">;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  __IO <span class="dt">uint32_t</span> BSRR<span class="op">;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  __IO <span class="dt">uint32_t</span> BRR<span class="op">;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  __IO <span class="dt">uint32_t</span> LCKR<span class="op">;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> GPIO_TypeDef<span class="op">;</span></span></code></pre></div>
+<p><code>GPIOC</code> — указатель на такую структуру по адресу
+<code>0x40011000</code>. Первым идёт поле <code>CRL</code>, оно занимает
+четыре байта. Следом идёт <code>CRH</code>. Вот и получается знакомое
+смещение <code>0x04</code>. А у <code>ODR</code> перед ним три поля по
+четыре байта, т. е. смещение <code>0x0C</code>.</p>
+<p>Для битовых масок тоже есть свои дефайны. Например, <a
+href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Include/stm32f103x6.h#L1257-L1259">для
+включения тактирования GPIOC</a>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_APB2ENR_IOPCEN_Pos               </span><span class="op">(</span><span class="dv">4</span><span class="bu">U</span><span class="op">)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_APB2ENR_IOPCEN_Msk               </span><span class="op">(</span><span class="bn">0x1</span><span class="bu">UL</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> </span>RCC_APB2ENR_IOPCEN_Pos<span class="op">)</span><span class="pp">  </span><span class="co">/*!&lt; 0x00000010 */</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_APB2ENR_IOPCEN                   </span>RCC_APB2ENR_IOPCEN_Msk<span class="pp">            </span><span class="co">/*!&lt; I/O port C clock enable */</span></span></code></pre></div>
+<p>Если поставить рядом код из прошлой статьи и сегодняшний, получится
+вот что.</p>
+<table>
+<thead>
+<tr class="header">
+<th>В прошлый раз</th>
+<th>С CMSIS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>RCC_APB2ENR</code></td>
+<td><code>RCC-&gt;APB2ENR</code></td>
+</tr>
+<tr class="even">
+<td><code>1U &lt;&lt; 4</code></td>
+<td><code>RCC_APB2ENR_IOPCEN</code></td>
+</tr>
+<tr class="odd">
+<td><code>GPIOC_CRH</code></td>
+<td><code>GPIOC-&gt;CRH</code></td>
+</tr>
+<tr class="even">
+<td><code>0xFF0FFFFF</code></td>
+<td><code>~(GPIO_CRH_CNF13 | GPIO_CRH_MODE13)</code></td>
+</tr>
+<tr class="odd">
+<td><code>0x00200000</code></td>
+<td><code>GPIO_CRH_MODE13_1</code></td>
+</tr>
+<tr class="even">
+<td><code>GPIOC_ODR</code></td>
+<td><code>GPIOC-&gt;ODR</code></td>
+</tr>
+<tr class="odd">
+<td><code>1U &lt;&lt; 13</code></td>
+<td><code>GPIO_ODR_ODR13</code></td>
+</tr>
+</tbody>
+</table>
+<p>Кажется, без чтения документации всё равно не обойтись, но кое-что
+можно найти просто поиском по заголовочному файлу. Например, по
+<code>MODE13</code> видно, какие биты отвечают за режим PC13. А вот
+почему для этого вывода выбраны именно 2 МГц, разобрались <a
+href="../2025-10-19-STM32-GPIO/index.html#настройка-pc13">в прошлой
+статье</a>.</p>
 <h2 id="ошибка-линкера">Ошибка линкера</h2>
-<p>Единственное с чем я не разобрался - это ошибка линкера</p>
-<pre><code> undefined reference to `_init&#39;</code></pre>
+<p>Единственное, с чем я не разобрался, — это ошибка линкера.</p>
+<pre class="text"><code>undefined reference to `_init&#39;</code></pre>
 <p>В стартовом файле есть вызов <code>__libc_init_array</code>.</p>
-<pre><code>/* Call static constructors */
-    bl __libc_init_array
-</code></pre>
-<p>и, вроде бы, отвечает за инициализацию c++ объектов. Т.е. скорее
-всего не важен для c кода. Заткнул заглушкой, как нужно делать
-идиоматично - пока без понятия.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode asm"><code class="sourceCode fasm"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>/* <span class="cf">Call</span> static constructors <span class="op">*/</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    bl __libc_init_array</span></code></pre></div>
+<p>Он вроде бы отвечает за инициализацию объектов C++. Т. е. скорее
+всего, для кода на C не важен.</p>
+<p>Заткнул заглушкой. Как нужно делать идиоматично — пока без
+понятия.</p>
+<h3 id="upd.-кто-вызывает-_init">UPD. Кто вызывает
+<code>_init</code></h3>
+<p>Воспроизвести ошибку удалось и на чистом C. Для проверки
+использовались <code>arm-none-eabi-gcc</code> 13.2.1 и newlib 4.4.
+Достаточно убрать из примера строчку
+<code>void _init(void) {}</code>.</p>
+<p>В <a
+href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/gcc/startup_stm32f103x6.s#L61-L101"><code>Reset_Handler</code></a>
+видно, что происходит до входа в <code>main</code>.</p>
+<ol type="1">
+<li>Вызывается <code>SystemInit()</code>.</li>
+<li>Начальные значения для секции <code>.data</code> копируются из Flash
+в SRAM, а секция <code>.bss</code> обнуляется.</li>
+<li>Вызывается <code>__libc_init_array()</code>.</li>
+<li>Управление передаётся в <code>main()</code>.</li>
+</ol>
+<p>Откуда же взялась <code>_init</code>? В файле
+<code>output.map</code>, который создаёт линкер, видно, что
+<code>__libc_init_array</code> подтянулась из <code>libc.a</code>
+(newlib). А в дизассемблированной прошивке видно, что именно она
+вызывает <code>_init</code>. Даже если никаких конструкторов C++ в
+программе нет.</p>
+<p>В <code>config.mk</code> у меня стоят <a
+href="https://gcc.gnu.org/onlinedocs/gcc/Link-Options.html">флаги
+GCC</a> <code>-nostartfiles</code> и <code>-nostdlib</code>. Уже одного
+<code>-nostdlib</code> достаточно, чтобы GCC автоматически не подключал
+стандартные стартовые файлы и библиотеки. А в <a
+href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/gcc/linker/STM32F103X6_FLASH.ld#L158-L164">скрипте
+линкера</a> явно упоминается <code>libc.a</code> в секции
+<code>/DISCARD/</code>. В этой сборке код из неё попал в прошивку, а
+стартовые файлы с реализацией <code>_init</code> — нет.</p>
+<p>В этом наборе инструментов начало функции <code>_init</code>
+находится в <code>crti.o</code>, а завершение — в <code>crtn.o</code>.
+Найти подходящие для Cortex-M3 файлы можно с помощью самого
+компилятора.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">arm-none-eabi-gcc</span> <span class="at">-mcpu</span><span class="op">=</span>cortex-m3 <span class="at">-mthumb</span> <span class="at">-print-file-name</span><span class="op">=</span>crti.o</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">arm-none-eabi-gcc</span> <span class="at">-mcpu</span><span class="op">=</span>cortex-m3 <span class="at">-mthumb</span> <span class="at">-print-file-name</span><span class="op">=</span>crtn.o</span></code></pre></div>
+<p>Если при линковке поставить <code>crti.o</code> перед объектными
+файлами проекта, а <code>crtn.o</code> после них, эта мигалка собирается
+и без заглушки. Проверялась именно сборка, на плате этот вариант не
+запускался.</p>
+<script src="/photos.js" defer></script>
 <hr />
-<p>← <a href="../2025-10-19-STM32-GPIO/index.html">Как зажечь светодиод
-на STM32 через регистры</a><br />
+<p>← <a href="../2025-10-19-STM32-GPIO/index.html">STM32F103. Как зажечь
+светодиод через регистры</a><br />
 <a href="../../series/stm32.html">Оглавление серии</a><br />
 <a href="../2025-12-08-Stm32/index.html">Мигалка на SPL и где искать
 документацию</a> →</p>

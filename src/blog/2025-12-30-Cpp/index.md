@@ -7,13 +7,13 @@ series: cpp-memory
 summary: "Глубокое копирование массива, правило трёх и примеры copy elision в C++17."
 ---
 
-## Часть №2 Правило трех
+## Правило трёх
 
-[Пример на GitHub Gist](https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6)
+[Пример на GitHub Gist — `rule_of_three.cpp`](https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/fe89feb342672363af412a5b3b430baa77eb6677#file-rule_of_three-cpp)
 
-Итак, у нас есть класс для управления памятью с помощью RAII паттерна.
+Итак, у нас есть класс для управления памятью с помощью паттерна RAII.
 
-Однако сейчас он небезопасен для использования. При присваивании или использовании конструктора копирования произойдет поверхностное копирование: во второй объект просто будет скопирован тот же указатель на память. И при разрушении обоих объектов произойдет двойное освобождение памяти.
+Однако сейчас он небезопасен для использования. При присваивании или использовании конструктора копирования произойдёт поверхностное копирование. Во второй объект просто будет скопирован тот же указатель на память. И при разрушении обоих объектов произойдёт двойное освобождение памяти.
 
 ```c++
 SimpleArray<int> array(100);
@@ -26,18 +26,18 @@ SimpleArray<int> array_2;
 array_2 = array;
 ```
 
-Приведет к:
+В обоих случаях можно получить такую ошибку.
 
 ```shell
 free(): double free detected in tcache 2
 Aborted (core dumped)
 ```
 
-По этой причине сформулировано "правило трех" (на самом деле - правило пяти, но об этом позже).
-[Правило трёх на cppreference](https://en.cppreference.com/w/cpp/language/rule_of_three.html)
+По этой причине сформулировано [«правило трёх»](https://en.cppreference.com/w/cpp/language/rule_of_three.html) (на самом деле — правило пяти, но об этом позже).
 
-Если определен деструктор - скорее всего, также нужно определить конструктор копирования ([Конструктор копирования](https://en.cppreference.com/w/cpp/language/copy_constructor.html)) и оператор копирования ([Оператор копирующего присваивания](https://en.cppreference.com/w/cpp/language/as_operator.html)). Итого 3!
-Копирование в таких классах должно быть "глубоким", с выделением нового блока памяти и копированием всех данных.
+Если определён деструктор, скорее всего, также нужно определить [конструктор копирования](https://en.cppreference.com/w/cpp/language/copy_constructor.html) и [оператор копирующего присваивания](https://en.cppreference.com/w/cpp/language/as_operator.html). Итого 3!
+
+Копирование в нашем случае должно быть «глубоким», с выделением нового блока памяти и копированием всех данных.
 
 ```c++
     SimpleArray(const SimpleArray<T>& other):
@@ -67,14 +67,19 @@ Aborted (core dumped)
     }
 ```
 
-## Часть №2.5 Лишние копирования
+**Примечание.** Если при копировании элементов внутри `std::copy` оператор присваивания типа `T` выбросит исключение, то и в конструкторе копирования, и в операторе присваивания выделенный под копию массив утечёт. С `int` такой проблемы нет.
 
-Теперь класс ведет себя корректно при присваивании и копировании. Однако мы получаем лишние копирования в ситуациях, когда задействованы "временные" короткоживущие объекты.
+## Лишние копирования
 
-Это должно было быть начало части 3, но я подзастрял с демонстрацией лишних копирований. Оказалось, что добиться их не так просто из-за оптимизаций, избегающих копирования - copy elision ([Copy elision на cppreference](https://en.cppreference.com/w/cpp/language/copy_elision.html))
+[Пример на GitHub Gist — `copy_elision.cpp`](https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/fe89feb342672363af412a5b3b430baa77eb6677#file-copy_elision-cpp)
 
-Я хотел продемострировать лишнее копирование, добавив оператор `+`, объединяющий два массива, а также добавив логирование в конструктор копирования и оператор копирующего присваивания:
-```c
+Теперь класс ведёт себя корректно при присваивании и копировании. Однако мы получаем лишние копирования в ситуациях, когда задействованы «временные» короткоживущие объекты.
+
+Это должно было быть начало следующей части, но я подзастрял с демонстрацией лишних копирований. Оказалось, что добиться их не так просто из-за [copy elision](https://en.cppreference.com/w/cpp/language/copy_elision.html) — оптимизации, позволяющей избежать копирования.
+
+Я хотел продемонстрировать лишнее копирование, добавив оператор `+`, объединяющий два массива, а также добавив логирование в конструктор копирования и оператор копирующего присваивания.
+
+```cpp
     SimpleArray<T> operator+(const SimpleArray<T>& other) const {
         SimpleArray<T> result(size_ + other.size_);
         std::copy(memory_, memory_ + size_, result.memory_);
@@ -83,35 +88,41 @@ Aborted (core dumped)
     }
 ```
 
-Место вызова:
+А вот и место вызова.
+
 ```c++
     SimpleArray<int> array_4 = array_2 + array_3;
 ```
 
-Однако в этом случае они не вызываются из-за NRVO (Named Return Value Optimization). Вместо создания временного объекта компилятор конструирует объект сразу в памяти, зарезервированной для возвращаемого значения.
+Однако в этом случае ни того, ни другого в логе нет.
+
+Несмотря на знак `=`, здесь происходит инициализация `array_4`, так что оператор присваивания и не должен вызываться.
+
+А куда делся вызов конструктора копирования? Здесь сработала NRVO (Named Return Value Optimization). Компилятор сконструировал локальный объект `result` из `operator+` сразу на месте `array_4`. При этом элементы двух исходных массивов по-прежнему копируются в `result` двумя вызовами `std::copy`.
 
 ```
 In a return statement in a function with a class return type, when the operand is the name of a non-volatile object obj with automatic storage duration (other than a function parameter or a handler parameter), the copy-initialization of the result object can be omitted by constructing obj directly into the function call’s result object. This variant of copy elision is known as named return value optimization (NRVO).
 ```
 
-При этом отдельно выделяется URVO - оптимизация для возвращения безымянного значения. Она проще, безопаснее и, со стандарта C++17 является обязательной!
+При этом отдельно выделяется URVO — оптимизация для возвращения безымянного значения. Начиная с C++17 в таком случае отсутствие копирования гарантировано!
 
 ```
 When a class object target is copy-initialized with a temporary class object obj that has not been bound to a reference, the copy-initialization can be omitted by constructing obj directly into target. This variant of copy elision is known as unnamed return value optimization (URVO). Since C++17, URVO is mandatory and no longer considered a form of copy elision;
 ```
 
-Пример:
+Например, при возврате безымянного объекта того же типа.
+
 ```c++
     SimpleArray<int> array_6 = [](){ return SimpleArray<int>(100); }();
 ```
 
-К гарантированным оптимизациям также относятся любые цепочки из "временных" безымянных объектов:
+В C++17 это уже часть семантики `prvalue`. Выражение `SimpleArray<int>(100)` сразу инициализирует `array_6`. Отдельного временного объекта, который нужно было бы скопировать, здесь вообще не возникает. То же самое происходит и в такой цепочке выражений одного типа.
 
 ```c++
     SimpleArray<int> array_5(SimpleArray<int>(SimpleArray<int>(100)));
 ```
 
-Наконец, удалось добиться копирования в том случае, когда компилятор заранее не способен определить, какой объект будет возвращен из функции:
+Наконец, удалось добиться копирования. В этой лямбде одновременно живут два локальных объекта, и в зависимости от условия возвращается то один, то другой.
 
 ```c++
     auto maybe_fun = [](bool what){
@@ -133,5 +144,28 @@ create array_7
 constructor copy
 ```
 
-Вот наконец оно - лишнее копирование!
+Вот наконец оно — лишнее копирование!
 Для борьбы с ним и существует семантика перемещения.
+
+## UPD. Как отключить NRVO
+
+Оказывается, у GCC есть флаг [`-fno-elide-constructors`](https://gcc.gnu.org/onlinedocs/gcc/C_002b_002b-Dialect-Options.html#index-fno-elide-constructors). Одного `-O0` для отключения NRVO в этом примере недостаточно.
+
+Чтобы повторить эксперимент, скачайте [`copy_elision.cpp`](https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/fe89feb342672363af412a5b3b430baa77eb6677#file-copy_elision-cpp) и соберите его тремя способами.
+
+```bash
+g++ -std=c++14 -O0 -fno-elide-constructors copy_elision.cpp -o cpp14-no-elide && ./cpp14-no-elide
+g++ -std=c++17 -O0 -fno-elide-constructors copy_elision.cpp -o cpp17-no-elide && ./cpp17-no-elide
+g++ -std=c++17 -O0 copy_elision.cpp -o cpp17 && ./cpp17
+```
+
+Сколько раз в логе появляется `constructor copy` при создании каждого массива (GCC 13.3, везде `-O0`).
+
+| Массив | C++14 с `-fno-elide-constructors` | C++17 с `-fno-elide-constructors` | C++17 без флага |
+|:---|---:|---:|---:|
+| `array_4` | 2 | 1 | 0 |
+| `array_5` | 2 | 0 | 0 |
+| `array_6` | 2 | 0 | 0 |
+| `array_7` | 4 | 1 | 1 |
+
+На `array_4` видна разница. В C++14 с этим флагом сначала копируется `result` в возвращаемый объект, а потом возвращаемый объект в `array_4`. В C++17 второе копирование исчезает даже с флагом. А если разрешить NRVO, то в этой сборке исчезает и первое.

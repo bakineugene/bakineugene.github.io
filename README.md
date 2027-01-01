@@ -35,12 +35,12 @@ bakineugene.github.io/
 
 ```bash
 # Install dependencies (Ubuntu/Debian)
-sudo apt-get install pandoc make rsync
+sudo apt-get install pandoc make rsync python3-pil ffmpeg
 
 # Clone repository with submodules
 git clone https://github.com/bakineugene/bakineugene.github.io
 cd bakineugene.github.io
-git submodule update --init resume projects/garland projects/tetris-avr
+git submodule update --init resume projects/garland projects/tetris-avr projects/yogapp
 
 # Build the site
 make
@@ -92,6 +92,39 @@ The blog system automatically:
 - Generates a listing with metadata (title, date, author, tags, summary)
 - Inserts the listing into the main index page between `<!-- BLOG_POSTS_START -->` and `<!-- BLOG_POSTS_END -->` markers
 - Sorts posts in reverse chronological order (newest first)
+
+### Blog photos and videos
+
+Use normal Markdown images with descriptive alt text. During `make`,
+`blog-media.lua` links local JPEGs to the originals and uses Pillow to
+generate WebP previews up to 768 × 900 pixels in `docs/blog/`. Commit
+these alongside the HTML. Set `MEDIA_PYTHON` to a Python interpreter
+with Pillow and WebP support if needed. The first preview loads immediately,
+and subsequent photos use native lazy loading. The viewer in `src/photos.js`
+supports arrow keys and Escape. Without JavaScript each link opens the JPEG.
+
+To add a video, put the MP4 in the post's `videos/` folder and add a local
+Markdown link such as `[Видео · Работа таймера](videos/timer.mp4)`.
+Run `make` and commit the original and the generated files. FFmpeg selects
+a representative frame from the first 40 frames. The poster lives beside
+the published MP4 as `timer.poster.webp`. CSS draws the play button.
+The browser requests the video only when the reader follows the link.
+
+A normal `make` reuses existing previews regardless of checkout timestamps.
+It creates a preview the first time a post references a new JPEG or MP4.
+A clean build regenerates missing previews. If you replace a file under
+the same name, refresh its preview explicitly and rebuild the HTML to
+update the dimensions.
+
+```sh
+/usr/bin/python3 scripts/blog-preview.py --refresh src/blog/2025-07-19-Tetris_C/videos/tetris_hard_19072025.mp4
+make -B
+```
+
+Run `make video-previews` to regenerate every poster, or
+`/usr/bin/python3 scripts/blog-preview.py --videos` for missing posters only.
+If FFmpeg is not on PATH, set `FFMPEG` to its executable path or place it in
+`.tools/ffmpeg` (ignored by Git).
 
 ### Project repositories
 

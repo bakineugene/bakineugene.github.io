@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2025-10-18" />
-  <title>Первый модуль C++ и мой тренер для йоги на Qt</title>
+  <title>Первый модуль курса C++ и тренер для йоги на Qt</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -35,88 +35,151 @@ href="/#series">Серии</a><a href="/#projects">Проекты</a><a
 href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 </nav>
 <header id="title-block-header">
-<h1 class="title">Первый модуль C++ и мой тренер для йоги на Qt</h1>
+<h1 class="title">Первый модуль курса C++ и тренер для йоги на Qt</h1>
 <p class="author">Eugene</p>
 <p class="date">2025-10-18</p>
 </header>
 <p><a href="../../topics/index.html#cpp">C++ и Qt</a></p>
-<p>Закончился первый модуль курса по C++ от Яндекс.Практикум</p>
-<p><a href="https://practicum.yandex.ru/cpp/">Курс C++ в Яндекс
-Практикуме</a></p>
+<div class="repository-links">
+<a href="../../projects/yogapp.html">Проект · Yogapp — тренер для йоги
+на Qt</a> <a href="https://github.com/bakineugene/yogapp">Код на
+GitHub</a> <a
+href="https://github.com/bakineugene/yogapp#readme">README</a>
+</div>
+<h2 id="первый-модуль-курса">Первый модуль курса</h2>
+<p>Закончился первый модуль <a
+href="https://practicum.yandex.ru/cpp/">курса по C++ в Яндекс
+Практикуме</a>.</p>
 <p>Сначала думал, что будет слишком легко и надо было сразу брать
 продвинутый, но нагрузка оказалась приличной. Вместе с работой едва
-успевал (даже сюда писать перестал), но за дедлайн не вышел</p>
-<p>Первый модуль занимает 2.5 месяца + неделя каникул Темы: Весь базовый
-синтаксис + перегрузка функций и операторов, constexpr, шаблоны, лямбды,
-базовые STL контейнеры и алгоритмы, исключения + совсем немного по
-паттернам и тестам</p>
-<p>Кроме того, один спринт отводится на изучение Qt (<a
-href="https://doc.qt.io/">Документация Qt</a>)</p>
-<p>От Qt у людей пригорает, потому что мало того что тебе дают изучать
-язык, так еще и сверху Qt, у которого все свое (своя имплементация
-строк, контейнеров, итераторов, etc). Меня лично бесила необходимость
-рисовать интерфейсы</p>
-<p>Но как первый фреймворк для изучения — он очень хорош. Batteries
-included, куча модулей на любой вкус и цвет</p>
-<p>Работа с UI в Qt немного не в тренде. Вместо декларативного подхода
-все еще используется императивный, или, как вариант, можно накликать
-интерфейс в конструкторе</p>
-<p>Собирается все без проблем и под Linux, и под Windows. Вроде как даже
-под Android можно собрать приложеньку, хотя с ходу я не понял как</p>
-<p>Для установки под Windows придется пройти квест или купить VPN,
-потому что Qt не хочет обслуживать людей из РФ. А под Ubuntu просто sudo
-apt-get install qt6-base-dev qtcreator</p>
-<h2 id="тренер-для-йоги">Тренер для йоги</h2>
-<p>Как результат первого модуля написал на Qt простенькое
-приложение-тренер для занятий йогой (ну и чем угодно на самом деле).
-Таких немало в google play store, но там реклама. Поэтому почему бы не
-написать свое в качестве упражнения</p>
-<figure>
-<img src="images/photo_39@18-10-2025_23-36-43.jpg"
-alt="Приложение для занятий йогой" />
-<figcaption aria-hidden="true">Приложение для занятий йогой</figcaption>
-</figure>
-<p><a href="https://github.com/bakineugene/yogapp">Исходный код
-yogapp</a></p>
-<p>Набор упражнений задается через класс YogaSequence (<a
-href="https://github.com/bakineugene/yogapp/blob/main/yogasequence.h">yogasequence.h</a>).
-Само упражнение задается через пару
-<code>using YogaPose = std::pair&lt;std::string, int&gt;</code>,
-определяющую название (для путей к ассетам) и время на упражнение</p>
-<p>На классе определены методы переключения вперед и назад по
-упражнениям. Упражнение переключится автоматически если выполнено два
-условия — закончило звучать звуковое сопровождение И истекло время на
-упражнение</p>
-<p>Текущий элемент определен через итератор. Мне почему-то очень
-понравились итераторы — в C++ это основной инструмент работы с
-коллекциями. С помощью итератора можно перемещаться по коллекции, а
-также получить текущий объект разыменованием <code>*iterator</code> (да,
-как с указателями). Но у них есть минус — итератор может «протухнуть», и
-пользователь об этом узнает только попытавшись разыменовать. Так что
-разбрасываться итераторами нельзя — ими может безопасно пользоваться
-только тот, кто владеет коллекцией (AFAIK)</p>
-<p>Класс окошка (<a
-href="https://github.com/bakineugene/yogapp/blob/main/mainwindow.cpp">mainwindow.cpp</a>)
-реализует работу таймера, плеера и отрисовки изображений</p>
-<p>player:</p>
+успевал (даже сюда писать перестал), но за дедлайн не вышел.</p>
+<p>Первый модуль занял 2,5 месяца плюс неделя каникул. За это время
+прошли весь базовый синтаксис, перегрузку функций и операторов,
+<code>constexpr</code>, шаблоны, лямбды, базовые контейнеры и алгоритмы
+STL, исключения. И совсем немного про паттерны и тесты.</p>
+<h2 id="знакомство-с-qt">Знакомство с Qt</h2>
+<p>Кроме того, один спринт отвели на изучение <a
+href="https://doc.qt.io/">Qt</a>.</p>
+<p>От Qt у людей пригорает, потому что мало того, что тебе дают изучать
+язык, так ещё и сверху Qt, у которого всё своё (своя имплементация
+строк, контейнеров, итераторов и т. д.). Меня лично бесила необходимость
+рисовать интерфейсы.</p>
+<p>Но как первый фреймворк для изучения он очень хорош. Batteries
+included, куча модулей на любой вкус и цвет.</p>
+<p>Работа с UI в Qt Widgets, на мой взгляд, немного не в тренде. Если
+писать интерфейс на C++, то подход императивный. Или, как вариант, можно
+накликать интерфейс в Qt Designer. Для декларативного описания
+интерфейсов в Qt есть <a
+href="https://doc.qt.io/qt-6/qtquick-index.html">Qt Quick и QML</a>.</p>
+<p>Собирается всё без проблем и под Linux, и под Windows. Вроде как даже
+под Android можно собрать приложеньку, хотя с ходу я не понял как.</p>
+<p>С установкой Qt под Windows из России на момент прохождения курса был
+целый квест. Или покупай VPN.</p>
+<p>А под Ubuntu всё проще. Для моего приложения понадобится ещё и Qt
+Multimedia, поэтому сразу добавлю его в команду установки.</p>
 <div class="sourceCode" id="cb1"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>   <span class="va">player_</span><span class="op">.</span>setAudioOutput<span class="op">(&amp;</span><span class="va">audio_output_</span><span class="op">);</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>   <span class="fu">connect</span><span class="op">(&amp;</span><span class="va">player_</span><span class="op">,</span> <span class="op">&amp;</span><span class="ex">QMediaPlayer::mediaStatusChanged</span><span class="op">,</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>            <span class="kw">this</span><span class="op">,</span> <span class="op">&amp;</span>MainWindow<span class="op">::</span>OnPlayerFinish<span class="op">);</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>   <span class="va">player_</span><span class="op">.</span>setSource<span class="op">(</span><span class="ex">QUrl</span><span class="op">{</span>path<span class="op">});</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>   <span class="va">player_</span><span class="op">.</span>play<span class="op">();</span></span></code></pre></div>
-<p>timer:</p>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install build-essential qt6-base-dev qt6-multimedia-dev qtcreator</span></code></pre></div>
+<h2 id="тренер-для-йоги">Тренер для йоги</h2>
+<p>По итогам первого модуля написал на Qt простенькое приложение-тренер
+для занятий йогой (ну и чем угодно на самом деле). Таких немало в Google
+Play, но там реклама. Поэтому почему бы не написать своё в качестве
+упражнения?</p>
+<figure>
+<a href="images/photo_39@18-10-2025_23-36-43.jpg" class="photo"
+title="Увеличить"><img
+src="images/photo_39@18-10-2025_23-36-43.preview.webp" decoding="async"
+width="768" height="593" alt="Приложение для занятий йогой" /></a>
+<figcaption>Приложение для занятий йогой</figcaption>
+</figure>
+<p>Картинки нарисовала Алиса, а текст озвучил Яндекс SpeechKit.</p>
+<p>За последовательность упражнений отвечает класс <a
+href="https://github.com/bakineugene/yogapp/blob/main/yogasequence.h"><code>YogaSequence</code></a>.
+Само упражнение — пара из названия и времени в миллисекундах.</p>
 <div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>    <span class="fu">connect</span><span class="op">(&amp;</span><span class="va">timer_</span><span class="op">,</span> <span class="op">&amp;</span><span class="ex">QTimer::timeout</span><span class="op">,</span> <span class="kw">this</span><span class="op">,</span> <span class="op">&amp;</span>MainWindow<span class="op">::</span>OnTimer<span class="op">);</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">timer_</span><span class="op">.</span>setInterval<span class="op">(</span>pose<span class="op">.</span>second<span class="op">);</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">timer_</span><span class="op">.</span>start<span class="op">();</span></span></code></pre></div>
-<p>Функция <code>connect</code> подписывает коллбек/хендлер (например
-OnTimer) на событие (например timeout). Так бы сказали фронтендеры. Но в
-Qt придумали свои названия — OnTimer это «слот», а timeout это «сигнал».
-Не то чтобы очень важно, но интересно, что тут совсем другая
-терминология</p>
-<p>Картинки нарисовала Алиса, а текст озвучил яндексовый спичкит.</p>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> YogaPose <span class="op">=</span> <span class="bu">std::</span>pair<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;;</span></span></code></pre></div>
+<p>Например, <code>{"mountain", 3000}</code> — три секунды на позу горы.
+По названию <code>mountain</code> приложение находит картинку
+<code>mountain.jpeg</code> и озвучку <code>mountain.mp3</code>.</p>
+<p>Упражнения хранятся в <code>std::vector&lt;YogaPose&gt;</code>. На
+текущее упражнение указывает итератор <code>current_</code>. Методы
+<code>Next()</code> и <code>Previous()</code> перемещают его вперёд и
+назад.</p>
+<p>Мне почему-то очень понравились итераторы. В C++ это один из основных
+инструментов работы с коллекциями. С помощью итератора можно
+перемещаться по коллекции, а текущий объект получить разыменованием
+<code>*iterator</code> (да, как с указателями).</p>
+<p>Но у них есть минус — итератор может «протухнуть». Например, если при
+добавлении упражнения вектору придётся перевыделить память, все
+итераторы на его элементы станут недействительными. Разыменование такого
+итератора — неопределённое поведение. Можно даже не заметить, что что-то
+пошло не так.</p>
+<p>Так что разбрасываться итераторами нельзя. Важно знать, сколько живёт
+коллекция и какие операции делают итераторы недействительными. В моём
+случае список упражнений во время занятия не меняется.</p>
+<h2 id="таймер-плеер-и-сигналы">Таймер, плеер и сигналы</h2>
+<p>Класс окошка <a
+href="https://github.com/bakineugene/yogapp/blob/main/mainwindow.cpp"><code>MainWindow</code></a>
+отвечает за таймер, плеер и отрисовку изображений.</p>
+<p>В конструкторе подключаю аудиовыход и подписываюсь на события таймера
+и плеера.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">player_</span><span class="op">.</span>setAudioOutput<span class="op">(&amp;</span><span class="va">audio_output_</span><span class="op">);</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">connect</span><span class="op">(&amp;</span><span class="va">timer_</span><span class="op">,</span> <span class="op">&amp;</span><span class="ex">QTimer::timeout</span><span class="op">,</span> <span class="kw">this</span><span class="op">,</span> <span class="op">&amp;</span>MainWindow<span class="op">::</span>OnTimer<span class="op">);</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">connect</span><span class="op">(&amp;</span><span class="va">player_</span><span class="op">,</span> <span class="op">&amp;</span><span class="ex">QMediaPlayer::mediaStatusChanged</span><span class="op">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="kw">this</span><span class="op">,</span> <span class="op">&amp;</span>MainWindow<span class="op">::</span>OnPlayerFinish<span class="op">);</span></span></code></pre></div>
+<p>Функция <code>connect</code> подписывает обработчик (например,
+<code>OnTimer</code>) на событие (например, <code>timeout</code>). Так
+бы сказали фронтендеры. Но в Qt придумали свои названия —
+<code>OnTimer</code> тут «слот», а <code>timeout</code> — «сигнал». Не
+то чтобы очень важно, но интересно, что тут совсем другая
+терминология.</p>
+<p>А вот что происходит при смене упражнения.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> MainWindow<span class="op">::</span>RunPose<span class="op">(</span><span class="at">const</span> YogaPose<span class="op">&amp;</span> pose<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> path <span class="op">=</span> <span class="ex">QString</span><span class="op">{</span><span class="st">&quot;qrc:/sounds/sounds/%1.mp3&quot;</span><span class="op">}.</span>arg<span class="op">(</span>pose<span class="op">.</span>first<span class="op">.</span>c_str<span class="op">());</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">player_</span><span class="op">.</span>setSource<span class="op">(</span><span class="ex">QUrl</span><span class="op">{</span>path<span class="op">});</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    UpdateImage<span class="op">();</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    UpdateEnabled<span class="op">();</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">timer_</span><span class="op">.</span>setInterval<span class="op">(</span>pose<span class="op">.</span>second<span class="op">);</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">timer_</span><span class="op">.</span>start<span class="op">();</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="va">player_</span><span class="op">.</span>play<span class="op">();</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Когда переключаться на следующее упражнение? Допустим, три секунды
+уже прошли, а голос всё ещё объясняет, что делать. Или наоборот, голос
+уже замолчал, а стоять ещё полминуты.</p>
+<p>Упражнение переключится автоматически, когда выполнятся
+<strong>оба</strong> условия — закончится озвучка и истечёт время на
+упражнение.</p>
+<p>С таймером всё просто. А вот сигнал <code>mediaStatusChanged</code>
+приходит при разных изменениях состояния плеера. Из них интересует
+только <code>EndOfMedia</code>.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> MainWindow<span class="op">::</span>OnTimer<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">yoga_sequence_</span><span class="op">.</span>OnTimer<span class="op">();</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> MainWindow<span class="op">::</span>OnPlayerFinish<span class="op">(</span><span class="ex">QMediaPlayer::MediaStatus</span> status<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>status <span class="op">==</span> <span class="ex">QMediaPlayer::EndOfMedia</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">yoga_sequence_</span><span class="op">.</span>OnAudioFinished<span class="op">();</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>В самом <code>YogaSequence</code> для этого достаточно двух
+флагов.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> OnTimer<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">timer_next_ok_</span> <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><span class="va">audio_next_ok_</span><span class="op">)</span> Next<span class="op">();</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> OnAudioFinished<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="va">audio_next_ok_</span> <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><span class="va">timer_next_ok_</span><span class="op">)</span> Next<span class="op">();</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Каждый обработчик выставляет свой флаг и проверяет соседний. Кто
+пришёл вторым, тот и вызовет <code>Next()</code>. При смене упражнения
+<code>ChangePose()</code> сбросит оба флага.</p>
+<script src="/photos.js" defer></script>
 <div class="post-tags">
 <a href="/#tag/cpp" class="tag">cpp</a><a href="/#tag/qt"
 class="tag">qt</a><a href="/#tag/yoga" class="tag">yoga</a>

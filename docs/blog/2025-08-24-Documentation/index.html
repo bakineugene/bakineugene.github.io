@@ -41,23 +41,293 @@ href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 </header>
 <p><a href="../../topics/index.html#tools">Инструменты
 разработчика</a></p>
-<p>Некоторое время назад осознал полезность всяческих диаграмм и для
+<p>Некоторое время назад осознал полезность всяческих диаграмм и для их
 рисования использовал софт типа <a
 href="https://www.drawio.com/">draw.io</a> и <a
 href="https://www.libreoffice.org/discover/draw/">LibreOffice
-Draw</a></p>
+Draw</a>.</p>
 <p>Однако со временем понял, что мне важнее не графическая часть, а
-структурная. И наткнулся на решения, генерирующие диаграммы из кода:</p>
+структурная. И наткнулся на решения, генерирующие диаграммы из кода.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Инструмент</th>
+<th>Язык реализации</th>
+<th>Онлайн-редактор</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://plantuml.com/ru/">PlantUML</a></td>
+<td>Java</td>
+<td><a
+href="https://editor.plantuml.com/uml/SoWkIImgAStDuNBAJrBGjLDmpCbCJbMmKiX8pSd9vt98pKi1IW80">PlantUML
+Editor</a></td>
+</tr>
+<tr class="even">
+<td><a href="https://d2lang.com/">D2</a></td>
+<td>Go</td>
+<td><a href="https://play.d2lang.com/">D2 Playground</a></td>
+</tr>
+<tr class="odd">
+<td><a href="https://mermaid.js.org/">Mermaid</a></td>
+<td>JavaScript</td>
+<td><a href="https://mermaid.live/">Mermaid Live Editor</a></td>
+</tr>
+</tbody>
+</table>
+<p>Для генерации диаграмм Mermaid из командной строки есть <a
+href="https://github.com/mermaid-js/mermaid-cli">Mermaid CLI</a>.</p>
+<p>Посмотрим, как во всех трёх вариантах изобразить <a
+href="#classes">связи между классами</a> и <a
+href="#request">прохождение запроса через сервисы</a>. Для примера
+возьмём оформление заказа в интернет-магазине.</p>
+<h2 id="classes">Диаграмма классов</h2>
+<p>Разобьём классы на две группы. В <code>Orders</code> попадут сам
+заказ (<code>Order</code>), позиция заказа (<code>OrderLine</code>) и
+сервис оформления заказов (<code>OrderService</code>). В
+<code>Inventory</code> пока будет один класс —
+<code>StockService</code>. Он отвечает за резервирование товара на
+складе.</p>
+<p>Пунктирные стрелки показывают зависимости. <code>OrderService</code>
+вызывает <code>StockService</code> и создаёт <code>Order</code>.</p>
+<p>А вот связь заказа с его позициями интереснее. Допустим, в корзине
+два одинаковых резистора и один конденсатор. Сколько в заказе позиций?
+Две. У первой <code>quantity</code> равно 2, у второй — 1.</p>
+<p>Число позиций в заказе обозначим как <code>1..*</code> — хотя бы
+одна. Каждая позиция принадлежит ровно одному заказу и отдельно от него
+не существует. Такая связь называется <strong>композицией</strong>.
+Закрашенный ромб ставится со стороны целого, в нашем случае —
+заказа.</p>
+<h3 id="classes-plantuml">PlantUML</h3>
+<p>Группы задаются через <code>package</code>. В записи
+<code>Order "1" *-- "1..*" OrderLine</code> звёздочка перед линией
+задаёт ромб, а звёздочка в кавычках означает, что верхнего ограничения
+на число позиций нет.</p>
+<p><a href="images/classes-plantuml.png" class="photo"
+title="Увеличить"><img src="images/classes-plantuml.png" loading="lazy"
+alt="PlantUML. Классы Orders и Inventory. Заказ содержит одну или несколько позиций." /></a></p>
+<details>
+<summary>
+Исходник на PlantUML
+</summary>
+<pre class="plantuml"><code>@startuml
+package Orders {
+  class OrderService {
+    +create(items) : Order
+  }
+  class Order {
+    +total() : int
+  }
+  class OrderLine {
+    +String sku
+    +int quantity
+  }
+  OrderService ..&gt; Order : создаёт
+  Order &quot;1&quot; *-- &quot;1..*&quot; OrderLine
+}
+
+package Inventory {
+  class StockService {
+    +reserve(items) : bool
+  }
+}
+OrderService .right.&gt; StockService : вызывает
+@enduml</code></pre>
+</details>
+<h3 id="classes-d2">D2</h3>
+<p>Здесь классы вложены в контейнеры. Для связи между группами нужно
+указать полный путь к каждому классу. Форму концов линии можно настроить
+отдельно. У <code>Order</code> рисуем закрашенный ромб, у
+<code>OrderLine</code> оставляем только подпись.</p>
+<p><a href="images/classes-d2.png" class="photo" title="Увеличить"><img
+src="images/classes-d2.png" loading="lazy"
+alt="D2. Классы Orders и Inventory. Заказ содержит одну или несколько позиций." /></a></p>
+<details>
+<summary>
+Исходник на D2
+</summary>
+<pre class="d2"><code>Orders: {
+  OrderService: {
+    shape: class
+    +create(items): Order
+  }
+  Order: {
+    shape: class
+    +total(): int
+  }
+  OrderLine: {
+    shape: class
+    +sku: String
+    +quantity: int
+  }
+  OrderService -&gt; Order: создаёт {style.stroke-dash: 4; style.font-size: 19}
+  Order &lt;-&gt; OrderLine: {
+    source-arrowhead: 1 {
+      shape: diamond
+      style.filled: true
+    }
+    target-arrowhead: 1..* {shape: none}
+  }
+}
+Inventory: {
+  StockService: {
+    shape: class
+    +reserve(items): bool
+  }
+}
+Orders.OrderService -&gt; Inventory.StockService: вызывает {
+  style.stroke-dash: 4; style.font-size: 19
+}</code></pre>
+</details>
+<h3 id="classes-mermaid">Mermaid</h3>
+<p>В Mermaid классы группируются с помощью <code>namespace</code>. А
+строку с композицией можно целиком скопировать из примера на
+PlantUML.</p>
+<p><a href="images/classes-mermaid.png" class="photo"
+title="Увеличить"><img src="images/classes-mermaid.png" loading="lazy"
+alt="Mermaid. Классы Orders и Inventory. Заказ содержит одну или несколько позиций." /></a></p>
+<details>
+<summary>
+Исходник на Mermaid
+</summary>
+<pre class="mermaid"><code>classDiagram
+namespace Orders {
+  class OrderService {
+    +create(items) Order
+  }
+  class Order {
+    +total() int
+  }
+  class OrderLine {
+    +String sku
+    +int quantity
+  }
+}
+namespace Inventory {
+  class StockService {
+    +reserve(items) bool
+  }
+}
+OrderService ..&gt; Order : создаёт
+Order &quot;1&quot; *-- &quot;1..*&quot; OrderLine
+OrderService ..&gt; StockService : вызывает</code></pre>
+</details>
+<h2 id="request">Диаграмма последовательности</h2>
+<p>Что произойдёт, если два покупателя одновременно захотят купить
+последний конденсатор?</p>
+<p>Клиент отправляет <code>POST /orders</code>. Прежде чем создавать
+заказ, <code>OrderService</code> просит <code>StockService</code>
+зарезервировать все позиции. Допустим, склад резервирует либо весь
+список сразу, либо ничего.</p>
 <ul>
-<li><p>PlantUML (java) Main - <a
-href="https://plantuml.com/ru/">PlantUML</a> Web Editor - <a
-href="https://editor.plantuml.com/uml/SoWkIImgAStDuNBAJrBGjLDmpCbCJbMmKiX8pSd9vt98pKi1IW80">Редактор
-PlantUML</a></p></li>
-<li><p>D2 (Go) <a href="https://d2lang.com/">D2</a></p></li>
-<li><p>Mermaid (JS) <a
-href="https://github.com/mermaid-js/mermaid-cli">Mermaid CLI</a> Web
-Editor - <a href="https://mermaid.live">Mermaid Live Editor</a></p></li>
+<li>Первому покупателю конденсатора хватило. Склад вернул
+<code>true</code>, сервис создал заказ и ответил
+<code>201 Created</code>.</li>
+<li>Второму конденсатора уже не хватило. Склад вернул
+<code>false</code>, заказ не создали. В нашем примере клиент получит
+<code>409 Conflict</code>.</li>
 </ul>
+<p>На каждой диаграмме показан <strong>один запрос</strong>. Читать её
+нужно сверху вниз, выбрав одну из двух веток.</p>
+<h3 id="request-plantuml">PlantUML</h3>
+<p>Ветки задаются через <code>alt</code> и <code>else</code>. Стрелка от
+<code>OrderService</code> к самому себе показывает, где создаётся
+заказ.</p>
+<p><a href="images/request-plantuml.png" class="photo"
+title="Увеличить"><img src="images/request-plantuml.png" loading="lazy"
+alt="PlantUML. Запрос от клиента к OrderService и StockService с ответом 201 или 409." /></a></p>
+<details>
+<summary>
+Исходник на PlantUML
+</summary>
+<pre class="plantuml"><code>@startuml
+participant Клиент
+participant OrderService
+participant StockService
+
+Клиент -&gt; OrderService : POST /orders
+OrderService -&gt; StockService : reserve(items)
+alt Товара хватает
+  StockService --&gt; OrderService : true
+  OrderService -&gt; OrderService : Создать заказ
+  OrderService --&gt; Клиент : 201 Created
+else Товара не хватает
+  StockService --&gt; OrderService : false
+  OrderService --&gt; Клиент : 409 Conflict
+end
+@enduml</code></pre>
+</details>
+<h3 id="request-d2">D2</h3>
+<p>В <a
+href="https://d2lang.com/tour/sequence-diagrams/#branches">D2</a> обе
+ветки помещаются в группу с параметром <code>branched: true</code>. Если
+добавить <code>numbered: true</code>, шаги внутри веток получат номера
+<code>3a</code>, <code>4a</code>, <code>5a</code> в первой ветке и
+<code>3b</code>, <code>4b</code> во второй.</p>
+<p><a href="images/request-d2.png" class="photo" title="Увеличить"><img
+src="images/request-d2.png" loading="lazy"
+alt="D2. Запрос от клиента к OrderService и StockService с ответом 201 или 409." /></a></p>
+<details>
+<summary>
+Исходник на D2
+</summary>
+<pre class="d2"><code>layout: sequence
+Клиент
+OrderService
+StockService
+
+Клиент -&gt; OrderService: POST /orders
+OrderService -&gt; StockService: reserve(items)
+result: Резервирование {
+  shape: edge-group {branched: true; numbered: true}
+  ok: Товара хватает {
+    StockService -&gt; OrderService: true {style.stroke-dash: 3}
+    OrderService -&gt; OrderService: Создать заказ
+    OrderService -&gt; Клиент: 201 Created {style.stroke-dash: 3}
+  }
+  fail: Товара не хватает {
+    StockService -&gt; OrderService: false {style.stroke-dash: 3}
+    OrderService -&gt; Клиент: 409 Conflict {style.stroke-dash: 3}
+  }
+}</code></pre>
+</details>
+<h3 id="request-mermaid">Mermaid</h3>
+<p>Как и в PlantUML, здесь есть <code>alt</code>, <code>else</code> и
+<code>end</code>. А вот стрелка с наконечником записывается как
+<code>-&gt;&gt;</code>, для ответа пунктиром —
+<code>--&gt;&gt;</code>.</p>
+<p><a href="images/request-mermaid.png" class="photo"
+title="Увеличить"><img src="images/request-mermaid.png" loading="lazy"
+alt="Mermaid. Запрос от клиента к OrderService и StockService с ответом 201 или 409." /></a></p>
+<details>
+<summary>
+Исходник на Mermaid
+</summary>
+<pre class="mermaid"><code>sequenceDiagram
+participant Клиент
+participant OrderService
+participant StockService
+
+Клиент-&gt;&gt;OrderService: POST /orders
+OrderService-&gt;&gt;StockService: reserve(items)
+alt Товара хватает
+  StockService--&gt;&gt;OrderService: true
+  OrderService-&gt;&gt;OrderService: Создать заказ
+  OrderService--&gt;&gt;Клиент: 201 Created
+else Товара не хватает
+  StockService--&gt;&gt;OrderService: false
+  OrderService--&gt;&gt;Клиент: 409 Conflict
+end</code></pre>
+</details>
+<p>Диаграммы сгенерированы в PlantUML 1.2025.10, D2 0.12.2 и Mermaid
+11.17.2.</p>
+<script src="/photos.js" defer></script>
 <div class="post-tags">
 <a href="/#tag/documentation" class="tag">documentation</a>
 </div>

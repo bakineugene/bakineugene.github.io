@@ -53,6 +53,8 @@ STM32 до поилки для кота.</p>
 <ul>
 <li><a href="projects/tetris-avr.html">Тетрис на AVR</a></li>
 <li><a href="projects/garland.html">Новогодняя гирлянда</a></li>
+<li><a href="projects/yogapp.html">Yogapp — тренер для йоги на
+Qt</a></li>
 </ul>
 </div>
 <div id="articles">
@@ -237,11 +239,6 @@ class="tag">interrupts</span></span><br />
 6</a><br />
 <a href="projects/garland.html">Новогодняя гирлянда · запись 2 из
 5</a></li>
-<li><span class="post-date">19 декабря 2025</span> <a
-href="blog/2025-12-19-Repair/index.html" class="post-title">Как я менял
-кнопку в зубной щётке Oral-B</a> Замена тактовой кнопки и восстановление
-дорожки в зубной щётке Oral-B. <span class="post-tags"><span
-class="tag">repair</span></span></li>
 <li><span class="post-date">14 декабря 2025</span> <a
 href="blog/2025-12-14-WS2812/index.html" class="post-title">Первые
 огоньки на WS2812</a> Гирлянда на WS2812, библиотека tinyLED, замеры
@@ -276,11 +273,6 @@ STM32F1. Модули GPIO и RCC, размер прошивки и частот
 class="tag">spl</span> <span class="tag">cmsis</span> <span
 class="tag">gpio</span></span><br />
 <a href="series/stm32.html">STM32 с нуля · часть 3 из 5</a></li>
-<li><span class="post-date">04 декабря 2025</span> <a
-href="blog/2025-12-04-Ai/index.html" class="post-title">SourceCraft и
-подключение моделей в VS Code</a> Как подключить к расширению Code
-Assistant модель из SourceCraft или Yandex Cloud. <span
-class="post-tags"><span class="tag">ai</span></span></li>
 <li><span class="post-date">06 ноября 2025</span> <a
 href="blog/2025-11-06-Cmsis/index.html" class="post-title">Мигалка на
 STM32F1 с CMSIS</a> CMSIS для STM32F1, структуры регистров, битовые
@@ -289,24 +281,27 @@ class="tag">stm32</span> <span class="tag">cmsis</span> <span
 class="tag">stm32f103</span></span><br />
 <a href="series/stm32.html">STM32 с нуля · часть 2 из 5</a></li>
 <li><span class="post-date">04 ноября 2025</span> <a
-href="blog/2025-11-04-Cpp/index.html" class="post-title">Создание
-объектов в C++ и emplace_back</a> Что происходит при объявлении
-переменной на стеке и как создать объект прямо в векторе. <span
-class="post-tags"><span class="tag">cpp</span></span></li>
+href="blog/2025-11-04-Cpp/index.html" class="post-title">Создание и
+копирование объектов в C++. От объявления переменной до emplace_back</a>
+Что происходит при объявлении локальной переменной, когда копируется
+вектор и как emplace_back позволяет обойтись без временного объекта.
+<span class="post-tags"><span class="tag">cpp</span></span></li>
 <li><span class="post-date">19 октября 2025</span> <a
-href="blog/2025-10-19-STM32-GPIO/index.html" class="post-title">Как
-зажечь светодиод на STM32 через регистры</a> Карта памяти STM32F103C6,
-тактирование GPIOC и настройка PC13 через регистры. <span
-class="post-tags"><span class="tag">stm32</span> <span
+href="blog/2025-10-19-STM32-GPIO/index.html"
+class="post-title">STM32F103. Как зажечь светодиод через регистры</a>
+Карта памяти STM32F103C6, тактирование GPIOC и настройка PC13 через
+регистры. <span class="post-tags"><span class="tag">stm32</span> <span
 class="tag">stm32f103</span> <span class="tag">gpio</span> <span
 class="tag">rcc</span> <span class="tag">linux</span></span><br />
 <a href="series/stm32.html">STM32 с нуля · часть 1 из 5</a></li>
 <li><span class="post-date">18 октября 2025</span> <a
 href="blog/2025-10-18-Cpp/index.html" class="post-title">Первый модуль
-C++ и мой тренер для йоги на Qt</a> Первый модуль курса C++, работа с
+курса C++ и тренер для йоги на Qt</a> Первый модуль курса C++, работа с
 Qt, таймером и аудиоплеером в приложении для йоги. <span
 class="post-tags"><span class="tag">cpp</span> <span
-class="tag">qt</span> <span class="tag">yoga</span></span></li>
+class="tag">qt</span> <span class="tag">yoga</span></span><br />
+<a href="projects/yogapp.html">Проект · Yogapp — тренер для йоги на
+Qt</a></li>
 <li><span class="post-date">15 сентября 2025</span> <a
 href="blog/2025-09-15-Vim/index.html" class="post-title">Системный буфер
 обмена в Vim</a> Поддержка буфера обмена в vim-gtk3 и копирование текста
@@ -318,23 +313,17 @@ href="blog/2025-09-15-Cpp/index.html" class="post-title">Неявные
 на примере конструктора и оператора преобразования в int. <span
 class="post-tags"><span class="tag">cpp</span></span></li>
 <li><span class="post-date">10 сентября 2025</span> <a
-href="blog/2025-09-10-Electronics/index.html"
-class="post-title">Обратная связь в стабилизаторе напряжения</a> Как
-операционный усилитель сравнивает напряжения на входах и управляет
-транзистором. <span class="post-tags"><span
+href="blog/2025-09-10-Electronics/index.html" class="post-title">Как
+работает обратная связь в стабилизаторе напряжения на ОУ</a> Как выбрать
+вход для обратной связи, что ограничивает выход LM358 и зачем в схеме
+нужен транзистор. <span class="post-tags"><span
 class="tag">electronics</span> <span
 class="tag">opamp</span></span></li>
 <li><span class="post-date">24 августа 2025</span> <a
-href="blog/2025-08-24-Initializer-List/index.html"
-class="post-title">Списки инициализации полей класса в C++</a> Чем
-инициализация поля отличается от присваивания в теле конструктора и что
-меняет const. <span class="post-tags"><span
-class="tag">cpp</span></span></li>
-<li><span class="post-date">24 августа 2025</span> <a
 href="blog/2025-08-24-Documentation/index.html"
 class="post-title">Диаграммы из текста — PlantUML, D2 и Mermaid</a>
-Инструменты для генерации диаграмм из кода и ссылки на онлайн-редакторы.
-<span class="post-tags"><span
+Связи классов и два сценария оформления заказа в PlantUML, D2 и Mermaid.
+Исходники и готовые диаграммы. <span class="post-tags"><span
 class="tag">documentation</span></span></li>
 <li><span class="post-date">16 августа 2025</span> <a
 href="blog/2025-08-16-Ground_Loop/index.html"
@@ -342,11 +331,12 @@ class="post-title">Земляные петли и рябь на мониторе
 ряби на старом мониторе, подключённом к ноутбуку через переходник
 HDMI–VGA. <span class="post-tags"><span class="tag">ground_loop</span>
 <span class="tag">electronics</span></span></li>
-<li><span class="post-date">26 июля 2025</span> <a
-href="blog/2025-07-26-Tetris_C/index.html" class="post-title">Печать
-крепления для MAX7219</a> Переход с Slic3r на PrusaSlicer и примерка
-крепления для платы MAX7219. <span class="post-tags"><span
-class="tag">3dprinting</span> <span class="tag">openscad</span> <span
+<li><span class="post-date">27 июля 2025</span> <a
+href="blog/2025-07-26-Tetris_C/index.html" class="post-title">Переход на
+PrusaSlicer и печать крепления для MAX7219</a> Переход с Slic3r на
+PrusaSlicer и примерка крепления для платы MAX7219. <span
+class="post-tags"><span class="tag">3dprinting</span> <span
+class="tag">openscad</span> <span
 class="tag">tetris_c</span></span><br />
 <a href="projects/tetris-avr.html">Тетрис на AVR · запись 5 из
 5</a></li>
@@ -360,52 +350,60 @@ class="tag">avr</span></span><br />
 5</a></li>
 <li><span class="post-date">16 июля 2025</span> <a
 href="blog/2025-07-16-Эти_Ребята_Пали_Смертью_Храбрых_Чтобы_Я/index.html"
-class="post-title">Линейный стабилизатор на PNP-транзисторе</a>
-Стабилизатор на 2N5401 и стабилитроне на 5,5 В. Сравнение показаний
-осциллографа с результатами моделирования в EasyEDA. <span
+class="post-title">Линейный стабилизатор на PNP-транзисторе</a> Линейный
+стабилизатор напряжения на транзисторе 2N5401 и стабилитроне. Принцип
+работы, расчёт выходного напряжения и сравнение результатов
+моделирования в EasyEDA с показаниями осциллографа. <span
 class="post-tags"><span class="tag">electronics</span> <span
 class="tag">transistor</span></span></li>
 <li><span class="post-date">02 июля 2025</span> <a
 href="blog/2025-07-02-AVR_Sound/index.html"
 class="post-title">Воспроизведение звука на AVR</a> Что осталось от
-звона ложки о чашку после пересчёта частоты дискретизации и как
+звона ложки о чашку после снижения частоты дискретизации и как
 воспроизвести запись с помощью двух таймеров. <span
 class="post-tags"><span class="tag">avr</span> <span
 class="tag">sound</span></span></li>
 <li><span class="post-date">12 июня 2025</span> <a
-href="blog/2025-06-12-max7219/index.html" class="post-title">Подключение
-max7219</a> Как передавать команды по цепочке MAX7219 и обновлять сразу
-несколько светодиодных матриц. <span class="post-tags"><span
-class="tag">avr</span> <span class="tag">max7219</span> <span
+href="blog/2025-06-12-max7219/index.html" class="post-title">MAX7219.
+Управление цепочкой светодиодных матриц</a> Как передавать команды по
+цепочке MAX7219 и обновлять сразу несколько светодиодных матриц. <span
+class="post-tags"><span class="tag">avr</span> <span
+class="tag">max7219</span> <span
 class="tag">tetris_c</span></span><br />
 <a href="projects/tetris-avr.html">Тетрис на AVR · запись 3 из
 5</a></li>
 <li><span class="post-date">08 июня 2025</span> <a
 href="blog/2025-06-08-Tetris_C/index.html" class="post-title">AVR под
-Linux</a> Общая информация и коллекция ссылок по работе с AVR и MAX7219
-под линуксом <span class="post-tags"><span class="tag">avr</span> <span
-class="tag">max7219</span> <span class="tag">linux</span> <span
-class="tag">atmega</span> <span class="tag">tetris_c</span></span><br />
+Linux. Сборка и прошивка</a> Установка инструментов для разработки под
+AVR, сборка «мигалки» на C и прошивка ATmega328P через USBasp. Подборка
+материалов по AVR и MAX7219. <span class="post-tags"><span
+class="tag">avr</span> <span class="tag">max7219</span> <span
+class="tag">linux</span> <span class="tag">atmega</span> <span
+class="tag">tetris_c</span></span><br />
 <a href="projects/tetris-avr.html">Тетрис на AVR · запись 2 из
 5</a></li>
 <li><span class="post-date">01 июня 2025</span> <a
 href="blog/2025-06-01-EasyEDA-Filters/index.html"
-class="post-title">Симуляция фильтров в EasyEDA</a> Осваиваю симуляцию в
-EasyEDA на примере частотных фильтров <span class="post-tags"><span
+class="post-title">Моделирование фильтров в EasyEDA</a> Сравнение RC-,
+LC-, Т- и П-образных фильтров в EasyEDA. Влияние нагрузки и внутреннего
+сопротивления источника на работу фильтра. <span class="post-tags"><span
 class="tag">cad</span> <span class="tag">electronics</span> <span
 class="tag">simulation</span> <span
 class="tag">filters</span></span></li>
 <li><span class="post-date">30 мая 2025</span> <a
 href="blog/2025-05-30-Frequency-Filters/index.html"
-class="post-title">Частотные фильтры</a> Генерация постоянного
-напряжения из ШИМ сигнала с помощью частотного фильтра <span
-class="post-tags"><span class="tag">electronics</span> <span
-class="tag">filters</span> <span class="tag">pwm</span></span></li>
+class="post-title">Сглаживание ШИМ-сигнала с помощью RC-фильтра</a>
+Эксперимент с подбором сопротивления RC-фильтра. Как уменьшить пульсации
+выходного напряжения и сохранить скорость реакции на изменение
+коэффициента заполнения ШИМ. <span class="post-tags"><span
+class="tag">electronics</span> <span class="tag">filters</span> <span
+class="tag">pwm</span></span></li>
 <li><span class="post-date">18 мая 2025</span> <a
 href="blog/2025-05-18-Tetris_C/index.html" class="post-title">Тетрис на
-C и SDL2</a> Прототип для отладки на компьютере, правила вращения фигур
-и планы на экран из шести светодиодных матриц. <span
-class="post-tags"><span class="tag">tetris_c</span></span><br />
+C и SDL2. Первый прототип</a> Первый прототип Тетриса на компьютере и
+планы по переносу игры на микроконтроллер с экраном из шести
+светодиодных матриц. <span class="post-tags"><span
+class="tag">tetris_c</span></span><br />
 <a href="projects/tetris-avr.html">Тетрис на AVR · запись 1 из
 5</a></li>
 </ul>

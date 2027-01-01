@@ -167,7 +167,95 @@ img, video, svg {
   margin-inline: auto;
 }
 
-img + img { margin-top: 1rem; }
+.photo {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  cursor: zoom-in;
+}
+.photo + .photo { margin-top: 1rem; }
+.photo:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+
+html:has(.viewer[open]) { overflow: hidden; }
+.viewer {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: white;
+  max-width: 96vw;
+  max-height: 96dvh;
+}
+.viewer::backdrop { background: rgb(9 15 24 / 94%); }
+.viewer img {
+  cursor: zoom-out;
+  max-height: 76dvh;
+  max-width: 96vw;
+}
+.viewer-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.viewer-tools a { margin-left: auto; color: white; }
+.viewer-tools button {
+  background: #273448;
+  color: white;
+  border: 0;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.viewer-tools button:hover { background: var(--link); }
+.viewer-caption {
+  text-align: center;
+  padding: 0.5rem;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.video-link {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.25rem auto;
+  text-align: center;
+  font-size: 0.94em;
+}
+.video-poster {
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.45rem;
+  --play-size: clamp(3.5rem, 12vw, 5rem);
+}
+.video-poster img, .video-poster::before, .video-poster::after { grid-area: 1 / 1; }
+.video-poster img { border-radius: 0.5rem; }
+.video-poster::before, .video-poster::after {
+  content: "";
+  z-index: 1;
+  pointer-events: none;
+}
+.video-poster::before {
+  width: var(--play-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 78%);
+  box-shadow: 0 2px 14px rgb(0 0 0 / 30%);
+}
+.video-poster::after {
+  width: calc(var(--play-size) * 0.36);
+  aspect-ratio: 0.85;
+  background: #172436;
+  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+  transform: translateX(6%);
+}
+.video-link:is(:hover, :focus-visible) .video-poster::before { background: white; }
+
 figcaption { margin-top: 0.5em; text-align: center; }
 
 @media print {

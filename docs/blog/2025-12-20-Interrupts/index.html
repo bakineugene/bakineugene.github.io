@@ -76,48 +76,66 @@ href="https://github.com/bakineugene/attiny13a_new_years_lights#readme">README</
 </div>
 </details>
 </div>
-<p>Я наконец-то закончил с hello world мигалками на всем подряд.
+<p>Я наконец-то закончил с hello world мигалками на всём подряд.
 Перехожу к изучению прерываний.</p>
-<p>Для начала прерывания на AVR, как более простой вариант. Тем более
+<p>Для начала — прерывания на AVR как более простой вариант. Тем более
 мне же нужно кнопку к тиньке подключить для управления режимами, а
-вставлять обработку в основной цикл - как-то уже слишком по-детски.</p>
-<p>В целом прерывание это способ повесить обработчик на событие.
-Механизм отличается, но суть остается.</p>
-<p>Конкретно для AVR в качестве сигнала для процессора, что пора
-обрабатывать событие, служат определенные биты в регистрах. Их
-выставляет периферия или сам процессор в определенных случаях. Затем, на
-границе инструкций, процессор осуществляет проверку выставленных флагов
-событий. Если какой-то из флагов выставлен И обработка прерываний
-включена (за это отвечает Bit 7 – I: Global Interrupt Enable в SREG –
-Status Register) - то процессор выбирает один из них (с наименьшим
-адресом “вектора прерывания”) и исполняет.</p>
-<p>Вообще, как только начинаешь читать про прерывания - тебе сразу
-начинают вещать про эти вектора прерываний. По сути вектор прерываний
-“ведет” к обработчику прерывания. Поэтому, видимо, “вектор”. Для stm32,
-вроде бы, это буквально адрес по которому лежит обработчик, для AVR это
-JMP/RJMP инструкция с переходом на этот адрес.</p>
+вставлять обработку в основной цикл — как-то уже слишком по-детски.</p>
+<p>В целом прерывание — это способ повесить обработчик на событие.
+Механизм отличается, но суть остаётся.</p>
+<h2 id="векторы-прерываний">Векторы прерываний</h2>
+<p>Конкретно для AVR сигналом для процессора, что пора обрабатывать
+событие, часто служат определённые биты в регистрах. Их выставляет
+периферия или сам процессор. Но есть и прерывания, для которых важно
+само условие. Например, <code>INT0</code> можно настроить на низкий
+уровень сигнала. Пока на входе низкий уровень, запрос на прерывание
+остаётся активным.</p>
+<p>На границе инструкций процессор проверяет, есть ли запросы на
+прерывание. Если разрешено сразу несколько ожидающих прерываний, то
+первым будет обработано то, у которого меньше адрес вектора.</p>
+<p>Вообще, как только начинаешь читать про прерывания, тебе сразу
+начинают вещать про эти векторы прерываний. По сути, вектор прерывания
+«ведёт» к обработчику прерывания. Поэтому, видимо, «вектор». Для STM32
+это адрес обработчика, для AVR — инструкция <code>JMP</code> или
+<code>RJMP</code> с переходом на этот адрес.</p>
+<p>Вот что написано в <a
+href="https://ww1.microchip.com/downloads/en/devicedoc/attiny13a-data-sheet-ds40002307a.pdf">даташите
+ATtiny13A</a>. Если сайт Microchip не открывается, искать можно по
+номеру <code>ATtiny13A DS40002307A</code>.</p>
 <pre><code>The vector is normally a jump to the interrupt routine, and this jump takes three clock cycles.</code></pre>
+<p>В цитате говорится о трёх тактах на переход. А в дизассемблированном
+коде примера ниже на ATtiny13A в таблице векторов стоит
+<code>RJMP</code>. По таблице инструкций в том же даташите сам переход
+занимает два такта. Ещё как минимум четыре такта уходят на вход в
+прерывание до выполнения <code>RJMP</code>.</p>
+<p>Для прерывания по изменению уровня на ноге получается примерно
+так.</p>
 <ol type="1">
-<li>Происходит некое событие</li>
-<li>Информация об этом событии пишется во флаг прерывания</li>
-<li>Процессор узнает об этом</li>
-<li>Смотрит нужно ли обрабатывать это событие (глобально SREG +
-специфичные биты для каждого конкретного прерывания)</li>
-<li>Находит в векторе прерывания информацию о том как обработать данное
-событие</li>
-<li>Переходит в обработчик</li>
-<li>После обработки возвращается к выполнению кода</li>
+<li>Происходит некое событие.</li>
+<li>Информация об этом событии записывается во флаг прерывания.</li>
+<li>Процессор узнаёт об этом.</li>
+<li>Смотрит, нужно ли обрабатывать это событие. За глобальное разрешение
+отвечает бит 7 (<code>I</code>, Global Interrupt Enable) регистра
+<code>SREG</code> (Status Register). У конкретного источника прерывания
+есть ещё и свой бит разрешения.</li>
+<li>Находит в векторе прерывания информацию о том, как обработать данное
+событие.</li>
+<li>Переходит в обработчик.</li>
+<li>После обработки возвращается к выполнению кода.</li>
 </ol>
-<p>Разрешить и запретить обработку прерываний можно используя макросы
-sei() и cli(). Кроме того, можно ручками сбрасывать любые флаги событий.
-По умолчанию, после того как началась обработка прерывания, процессор
-сам вызывает cli() и прерывание внутри прерывания вызвано не будет. НО,
-во-первых, можно самостоятельно разрешить данное поведение, вызвав
-sei(). Во вторых, биты отвечающие за данное событие все равно будут
-проставлены и (после завершения обработки текущего прерывания и
-выполнения одной инструкции из main) процессор снова запустит обработку
-следующего.</p>
-<p>Вот список доступных векторов прерываний для attiny13a:</p>
+<p>Разрешить и запретить обработку прерываний можно с помощью макросов
+<code>sei()</code> и <code>cli()</code>. Кроме того, некоторые флаги
+событий можно сбрасывать ручками.</p>
+<p>При входе в обработчик процессор сам сбрасывает бит <code>I</code> в
+<code>SREG</code>, так что по умолчанию прерывание внутри прерывания
+вызвано не будет. При выходе из обработчика инструкция <code>RETI</code>
+снова устанавливает этот бит.</p>
+<p>НО, во-первых, можно самостоятельно разрешить вложенные прерывания,
+вызвав <code>sei()</code>. Во-вторых, пока выполняется обработчик, флаги
+других событий всё равно могут выставляться. После возврата процессор
+выполнит ещё одну инструкцию прерванной программы и только потом
+перейдёт к следующему ожидающему разрешённому прерыванию.</p>
+<p>Вот список доступных векторов прерываний для ATtiny13A.</p>
 <pre><code>Address Labels Code Comments
 0x0000 rjmp RESET ; Reset Handler
 0x0001 rjmp EXT_INT0 ; INT0 Handler
@@ -129,82 +147,173 @@ sei(). Во вторых, биты отвечающие за данное соб
 0x0007 rjmp TIM0_COMPB ; Timer0 CompareB Handler
 0x0008 rjmp WATCHDOG ; Watchdog Interrupt Handler
 0x0009 rjmp ADC ; ADC Conversion Handler</code></pre>
-<p>Из интересного сейчас: INT0 - доступен только на PB1 (6 ноге).
-Позволяет “подписываться” на передний и задний фронт сигнала. PCINT0 -
-доступен для всех GPIO ног. Для каких конкретно будет срабатывать -
-можно выбрать по маске (PCMSK). Фронт выбрать нельзя и узнать точно на
-какой именно ноге сработало - тоже нельзя (но можно хранить предыдущие
-значения и сравнивать). WATCHDOG - это такой низкоточный таймер,
-работающий от отдельного встроенного осциллятора. Собираюсь его
-использовать для debounce.</p>
-<hr />
-<p>Обработка нажатия на кнопку с debounce</p>
-<p><a href="videos/video_13@21-12-2025_12-29-33.mp4">Видео · Обработка
-нажатия кнопки</a></p>
-<hr />
+<p>Из интересного сейчас.</p>
+<ul>
+<li><code>INT0</code> — доступен только на PB1 (6-я нога в корпусе
+DIP-8). Позволяет «подписываться» на передний или задний фронт сигнала,
+на любое изменение уровня или на низкий уровень.</li>
+<li><code>PCINT0_vect</code> — общий вектор для всех GPIO-ног. Для каких
+конкретно будет срабатывать, можно выбрать по маске
+(<code>PCMSK</code>). Фронт выбрать нельзя. Отдельного флага для каждой
+ноги тоже нет, но можно хранить предыдущие значения и сравнивать.</li>
+<li>Watchdog — это такой низкоточный таймер, работающий от отдельного
+встроенного осциллятора. Собираюсь его использовать для debounce.</li>
+</ul>
+<h2 id="обработка-нажатия-на-кнопку-с-debounce">Обработка нажатия на
+кнопку с debounce</h2>
+<p><a href="videos/video_13@21-12-2025_12-29-33.mp4"
+class="video-link"><span class="video-poster"><img
+src="videos/video_13@21-12-2025_12-29-33.poster.webp" decoding="async"
+alt="" width="407" height="720" /></span>Видео · Обработка нажатия
+кнопки</a></p>
 <p><a
 href="https://gist.github.com/bakineugene/0dcd7902e42e70ef15472c827eeb9288">Код
 обработчика кнопки</a></p>
-<ol type="1">
-<li>PCINT0</li>
-</ol>
-<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define PCINT0_CLEANUP</span><span class="op">()</span><span class="pp"> GIFR </span><span class="op">|=</span><span class="pp"> </span><span class="op">(</span><span class="dv">1</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> PCIF</span><span class="op">)</span></span>
+<h3 id="pcint0">PCINT0</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define PCINT0_CLEANUP</span><span class="op">()</span><span class="pp"> GIFR </span><span class="op">=</span><span class="pp"> </span><span class="op">(</span><span class="dv">1</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> PCIF</span><span class="op">)</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define PCINT0_ENABLE</span><span class="op">()</span><span class="pp"> GIMSK </span><span class="op">|=</span><span class="pp"> </span><span class="op">(</span><span class="dv">1</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> PCIE</span><span class="op">)</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define PCINT0_DISABLE</span><span class="op">()</span><span class="pp"> GIMSK </span><span class="op">&amp;=</span><span class="pp"> </span><span class="op">~(</span><span class="dv">1</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> PCIE</span><span class="op">)</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define PCINT0_ENABLE_PIN</span><span class="op">(</span><span class="pp">pin</span><span class="op">)</span><span class="pp"> PCMSK </span><span class="op">|=</span><span class="pp"> </span><span class="op">(</span><span class="dv">1</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> pin</span><span class="op">)</span></span></code></pre></div>
-<p>Для включения используется регистр GIMSK (General Interrupt Mask
-Register) Bit 5 – PCIE: Pin Change Interrupt Enable Для выбора пинов,
-активирующих прерывание, используется регистр PCMSK (Pin Change Mask
-Register). Номер бита соответствует номеру пина. Событие, ожидающее
-обработки, сохраняется в регистр GIFR (General Interrupt Flag Register)
-Bit 5 – PCIF: Pin Change Interrupt Flag</p>
-<ol start="2" type="1">
-<li>WATCHDOG</li>
-</ol>
-<p>Судя по описанию - это специальный таймер, который следит за тем, что
-МК не завис и обрабатывает прерывания. Т.е. если WATCHDOG активирован в
-определенном режиме - то при отсутствии реакции на прерывание со стороны
-МК - будет принудительно вызван RESET. Однако это поведение можно не
-активировать и использовать WATCHDOG как обычный таймер.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define WDT_PREPARE_CHANGE</span><span class="op">()</span><span class="pp"> WDTCR </span><span class="op">=</span><span class="pp"> </span><span class="op">(</span><span class="dv">1</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> WDCE</span><span class="op">)</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define WDT_DISABLE</span><span class="op">()</span><span class="pp"> WDTCR </span><span class="op">=</span><span class="pp"> </span><span class="bn">0x0</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define WDT_ENABLE_INTERRUPT_250</span><span class="op">()</span><span class="pp"> WDTCR </span><span class="op">=</span><span class="pp"> </span><span class="op">(</span><span class="dv">1</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> WDTIE</span><span class="op">)</span><span class="pp"> </span><span class="op">|</span><span class="pp"> </span><span class="op">(</span><span class="dv">1</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> WDP2</span><span class="op">)</span></span></code></pre></div>
-<p>WATCHDOG управляется через регистр WDTCR – Watchdog Timer Control
-Register. Чтобы полностью отключить watchdog - достаточно обнулить
-регистр Чтобы изменить настройки watchdog - нужно сделать пару
-приседаний:</p>
+<p>Для включения используется бит 5 — <code>PCIE</code> (Pin Change
+Interrupt Enable) регистра <code>GIMSK</code> (General Interrupt Mask
+Register).</p>
+<p>Для выбора пинов, активирующих прерывание, используется регистр
+<code>PCMSK</code> (Pin Change Mask Register). Номер бита соответствует
+номеру пина порта B.</p>
+<p>Событие, ожидающее обработки, отмечается в регистре <code>GIFR</code>
+(General Interrupt Flag Register). За него отвечает бит 5 —
+<code>PCIF</code> (Pin Change Interrupt Flag).</p>
+<p>Чтобы сбросить <code>PCIF</code>, в него нужно записать единицу.
+Поэтому в <code>PCINT0_CLEANUP()</code> стоит <code>=</code>. Если
+написать <code>GIFR |= (1 &lt;&lt; PCIF)</code>, то прочитаем весь
+регистр и запишем обратно единицы ещё и в те биты, которые уже были
+выставлены. Так можно заодно сбросить <code>INTF0</code> (раздел 9.3.3
+даташита).</p>
+<h3 id="watchdog">Watchdog</h3>
+<p>Судя по описанию, это специальный таймер, который следит за тем, что
+МК не завис. Если программа работает как положено, она периодически
+сбрасывает счётчик таймера инструкцией <code>WDR</code>. А если зависла
+и перестала это делать, то по истечении таймаута watchdog может
+перезагрузить МК. Однако можно использовать watchdog и как обычный
+таймер.</p>
+<p>Watchdog управляется через регистр <code>WDTCR</code> (Watchdog Timer
+Control Register). За режим работы отвечают два бита.</p>
+<ul>
+<li>Бит 6 — <code>WDTIE</code> (Watchdog Timer Interrupt Enable).</li>
+<li>Бит 3 — <code>WDE</code> (Watchdog System Reset Enable).</li>
+</ul>
+<p>Вот что получается при незапрограммированном фьюзе <code>WDTON</code>
+(таблица 8-1 в разделе 8.5.2).</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">WDE</th>
+<th style="text-align: center;">WDTIE</th>
+<th style="text-align: left;">Что произойдёт по таймауту</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: left;">Таймер выключен</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">Прерывание</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: left;">Сброс МК</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">Сначала прерывание, затем переход в режим
+сброса</td>
+</tr>
+</tbody>
+</table>
+<p>В комбинированном режиме при переходе на вектор прерывания аппаратно
+сбрасывается <code>WDTIE</code>. Даже если обработчик успешно отработал,
+при следующем таймауте произойдёт сброс МК, если не принять
+дополнительных мер.</p>
+<p>Если каждый раз заново устанавливать <code>WDTIE</code> прямо в
+обработчике, то основной цикл может зависнуть, а прерывания продолжат
+исправно обслуживаться. Поэтому в даташите не рекомендуют так
+делать.</p>
+<p>Для кнопки нужен только режим прерываний (<code>WDE = 0</code>,
+<code>WDTIE = 1</code>).</p>
+<p>Чтобы изменить настройки watchdog, нужно сделать пару приседаний.</p>
 <pre><code>Bit 4 – WDCE: Watchdog Change Enable
 This bit is used in timed sequences for changing WDE and prescaler bits. To clear the WDE bit,
 and/or change the prescaler bits, WDCE must be set.
 Once written to one, hardware will clear WDCE after four clock cycles.</code></pre>
-<p>Сначала устанавливаем специальный бит WDCE, а потом сразу же (в
-течении четырех тактов) производим необходимые настройки. Настройка
-частоты срабатывания устанаваливается с помощью четырех бит WDP[0-3]
-позволяющих выставить “делитель” для счетчика таймера. Максимальное
-значение таймера ~ 8 секунд. Поделив на 32 получим примерно 250 мс.</p>
-<p>Поведение управляется двумя битами: Bit 6 – WDTIE: Watchdog Timer
-Interrupt Enable Bit 3 – WDE: Watchdog System Reset Enable</p>
-<p>WDE включает RESET если МК не смог обработать прерывание WDTIE просто
-позволяет реагировать на прерывание</p>
+<p>В разделе 8.4 есть важное уточнение. Чтобы поменять делитель или
+сбросить <code>WDE</code>, сначала нужно одной записью установить
+<strong>оба бита</strong> — <code>WDCE</code> и <code>WDE</code>. Даже
+если сброс МК нам не нужен. Затем в течение четырёх тактов записать
+новые настройки с обнулённым <code>WDCE</code>.</p>
+<p>Делитель выбирается четырьмя битами <code>WDP[3:0]</code>. По таблице
+8-2 максимальный таймаут — примерно 8 секунд. Для наших 250 мс из
+четырёх битов нужно установить только <code>WDP2</code>.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Called with interrupts disabled. Keep the two writes together even at -O0.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> wdt_start_250ms<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    wdt_reset<span class="op">();</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    __asm__ __volatile__<span class="op">(</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;out %[reg], %[unlock]</span><span class="sc">\n\t</span><span class="st">&quot;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;out %[reg], %[config]&quot;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">:</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">:</span> <span class="op">[</span>reg<span class="op">]</span> <span class="st">&quot;I&quot;</span> <span class="op">(</span>_SFR_IO_ADDR<span class="op">(</span>WDTCR<span class="op">)),</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>          <span class="op">[</span>unlock<span class="op">]</span> <span class="st">&quot;r&quot;</span> <span class="op">((</span><span class="dt">uint8_t</span><span class="op">)((</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> WDCE<span class="op">)</span> <span class="op">|</span> <span class="op">(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> WDE<span class="op">))),</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>          <span class="op">[</span>config<span class="op">]</span> <span class="st">&quot;r&quot;</span> <span class="op">((</span><span class="dt">uint8_t</span><span class="op">)((</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> WDTIE<span class="op">)</span> <span class="op">|</span> <span class="op">(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> WDP2<span class="op">)))</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">:</span> <span class="st">&quot;memory&quot;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">);</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Зачем здесь ассемблер? При проверке с <code>avr-gcc 7.3.0</code> и
+<code>-Os</code> две обычные записи в <code>WDTCR</code> на C
+укладывались в отведённые четыре такта. А с <code>-O0</code> между
+записями оказалось уже четыре инструкции. Поэтому здесь две инструкции
+<code>out</code> идут подряд. Функция вызывается из обработчика с
+запрещёнными прерываниями.</p>
+<p>Для отключения watchdog используется <code>wdt_disable()</code> из
+<code>&lt;avr/wdt.h&gt;</code>. Если <code>WDE</code> установлен, просто
+записать ноль в <code>WDTCR</code> недостаточно. После сброса по
+watchdog нужно ещё предварительно сбросить флаг <code>WDRF</code> в
+<code>MCUSR</code>.</p>
+<h3 id="обработчики-прерываний">Обработчики прерываний</h3>
 <div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>ISR<span class="op">(</span>PCINT0_vect<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    PCINT0_DISABLE<span class="op">();</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    PORTB_TOGGLE<span class="op">(</span>PB4<span class="op">);</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    cli<span class="op">();</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    WDT_PREPARE_CHANGE<span class="op">();</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    WDT_ENABLE_INTERRUPT_250<span class="op">();</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    sei<span class="op">();</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>ISR<span class="op">(</span>WDT_vect<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    WDT_DISABLE<span class="op">();</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    PCINT0_CLEANUP<span class="op">();</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    PCINT0_ENABLE<span class="op">();</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>В обработчике “кнопки” переключаем светодиод, выключаем обработчик
-“кнопки” и включаем таймер. Больше на кнопку не реагируем пока обратно
-не включим обработчик по завершению таймера. Так и живем.</p>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!(</span>PINB <span class="op">&amp;</span> <span class="op">(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> PB3<span class="op">)))</span> <span class="op">{</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        PORTB_TOGGLE<span class="op">(</span>PB4<span class="op">);</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    wdt_start_250ms<span class="op">();</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>ISR<span class="op">(</span>WDT_vect<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    wdt_disable<span class="op">();</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    PCINT0_CLEANUP<span class="op">();</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    PCINT0_ENABLE<span class="op">();</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Кнопка подключена между PB3 и землёй, на PB3 включена внутренняя
+подтяжка. Светодиод подключён к PB4.</p>
+<p>В <a
+href="https://gist.github.com/bakineugene/0dcd7902e42e70ef15472c827eeb9288/0e1ece923e982b028b0f437fe466611c5f0e632f">исходном
+варианте</a> в обработчике «кнопки» светодиод переключался при любом
+изменении уровня. Если держать кнопку дольше 250 мс, то при отпускании
+светодиод мог переключиться обратно.</p>
+<p>Теперь в обработчике выключаем прерывания по изменению уровня на ноге
+и проверяем PB3. Если на ноге ноль, переключаем светодиод. Таймер
+запускаем и при нажатии, и при отпускании, если оно попало в
+обработчик.</p>
+<p>Больше на кнопку не реагируем, пока по завершении таймера не сбросим
+накопившийся флаг <code>PCIF</code> и не включим обработчик обратно. Так
+что вместе с дребезгом можно пропустить и быстрое повторное нажатие.</p>
+<p>Так и живём.</p>
 <hr />
 <p><strong>ATtiny13A на практике</strong><br />
 <a href="../../series/attiny13a.html">Оглавление серии</a><br />

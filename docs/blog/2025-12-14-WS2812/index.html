@@ -62,35 +62,54 @@ href="https://github.com/bakineugene/attiny13a_new_years_lights#readme">README</
 </div>
 <p>Я обзавелся гирляндой для программистов.</p>
 <p>Типа такой: <a href="https://ozon.ru/t/8Ds9UT3">Гирлянда</a></p>
-<p>К счастью сначала потренировался на небольших кусочках светодиодных
-лент, т.к. каким-то умудрился сжечь парочку светодиодов.</p>
-<p>В общем оно работает. Режимы работы пока придумываю. Среди вариантов
+<p>К счастью, сначала потренировался на небольших кусочках светодиодных
+лент, т. к. каким-то образом умудрился сжечь парочку светодиодов.</p>
+<p>В общем, оно работает. Режимы работы пока придумываю. Среди вариантов
 обязательно должна быть сортировка. Где-то я видел такое видео 😂</p>
-<p><img src="images/photo_50@16-12-2025_21-59-14.jpg"
-alt="Гирлянда и макетная плата" /></p>
-<p><a
-href="../2025-12-14-Stm32/videos/video_12@14-12-2025_17-10-21.mp4">Видео
-с гирляндой</a></p>
+<p><a href="images/photo_50@16-12-2025_21-59-14.jpg" class="photo"
+title="Увеличить"><img
+src="images/photo_50@16-12-2025_21-59-14.preview.webp"
+alt="Гирлянда и макетная плата" decoding="async" width="677"
+height="900" /></a></p>
+<p><a href="../2025-12-14-Stm32/videos/video_12@14-12-2025_17-10-21.mp4"
+class="video-link"><span class="video-poster"><img
+src="../2025-12-14-Stm32/videos/video_12@14-12-2025_17-10-21.poster.webp"
+decoding="async" loading="lazy" alt="" width="407"
+height="720" /></span>Видео с гирляндой</a></p>
 <h2 id="tinyled">tinyLED</h2>
 <p><a
-href="https://github.com/bakineugene/atmega_new_years_lights">atmega_new_years_lights</a></p>
-<p>В итоге, чтобы завести “огоньки” я воспользовался “гайверовской”
-библиотечкой “tinyLED” (<a
-href="https://github.com/GyverLibs/microLED">microLED</a>)</p>
-<p>Ссылка на “microLED”, а внутри есть header only cpp библиотечка
-tinyLED (<a
-href="https://github.com/GyverLibs/microLED/blob/470f4f5a1aabb362cd584b7be62b6afc44fae37f/src/tinyLED.h">tinyLED.h</a>)</p>
-<p>Так я “внезапно” узнал, что у avr и arm тулзов под линукс есть не
-только C компилятор, но и C++ 😅</p>
-<p>Библиотечка изначально написана под Arduino, но с парой
-<code>#define</code> ее можно использовать без всякого ардуино.</p>
+href="https://github.com/bakineugene/attiny13a_new_years_lights/tree/12097c8d8495b1b7e99758096c7da79458e863a9">Первая
+версия для ATmega328P</a> · <a
+href="https://github.com/bakineugene/attiny13a_new_years_lights">Актуальная
+версия для ATtiny13A</a></p>
+<p>В итоге, чтобы завести «огоньки», я воспользовался «гайверовской»
+библиотечкой tinyLED (<a
+href="https://github.com/GyverLibs/microLED">microLED</a>).</p>
+<p>Ссылка на microLED, а внутри есть header-only библиотечка для C++ —
+<a
+href="https://github.com/GyverLibs/microLED/blob/470f4f5a1aabb362cd584b7be62b6afc44fae37f/src/tinyLED.h">tinyLED.h</a>.</p>
+<p>Так я «внезапно» узнал, что у тулзов AVR и ARM под Linux есть
+компиляторы и для C, и для C++ 😅</p>
+<p>Библиотечка изначально написана под Arduino, но её можно использовать
+без всякого Arduino. В <a
+href="https://github.com/bakineugene/attiny13a_new_years_lights/blob/12097c8d8495b1b7e99758096c7da79458e863a9/main.c#L5-L7">первой
+версии</a> хватило одного <code>#define</code> перед подключением
+библиотеки.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define byte </span><span class="dt">uint8_t</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;tinyLED.h&quot;</span></span></code></pre></div>
+<p>Ещё понадобился пустой файл <code>Arduino.h</code>, потому что его
+подключает <a
+href="https://github.com/GyverLibs/microLED/blob/470f4f5a1aabb362cd584b7be62b6afc44fae37f/src/color_utility.h#L6">color_utility.h</a>.</p>
 <h2 id="немного-замеров">Немного замеров</h2>
-<p>100 RGB LED светодиодов</p>
+<p>100 RGB-светодиодов.</p>
 <table>
 <thead>
 <tr class="header">
 <th>Цвет</th>
-<th style="text-align: right;">Яркость</th>
+<th style="text-align: right;">Значение
+<code>setBrightness()</code></th>
 <th style="text-align: right;">Мощность</th>
 </tr>
 </thead>
@@ -117,21 +136,39 @@ href="https://github.com/GyverLibs/microLED/blob/470f4f5a1aabb362cd584b7be62b6af
 </tr>
 </tbody>
 </table>
-<p>Ну и с “точностью” цветопередачи у данной гирлянды (или библиотеки)
-все не очень хорошо. Если врубать не на полную мощность - то цвет сильно
-“уходит в красный” и приходится уменьшать кол-во красного, чтобы цвет
+<p>В <a
+href="https://github.com/GyverLibs/microLED/blob/470f4f5a1aabb362cd584b7be62b6afc44fae37f/src/tinyLED.h#L269-L273">tinyLED.h</a>
+яркость пересчитывается нелинейно.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>_bright <span class="op">=</span> getCRT_SQUARE<span class="op">(</span>bright<span class="op">);</span></span></code></pre></div>
+<p>А вот и сам макрос из <a
+href="https://github.com/GyverLibs/microLED/blob/470f4f5a1aabb362cd584b7be62b6afc44fae37f/src/color_utility.h#L115">color_utility.h</a>.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define getCRT_SQUARE</span><span class="op">(</span>x<span class="op">)</span><span class="pp"> </span><span class="op">(((</span><span class="dt">long</span><span class="op">)(</span>x<span class="op">)</span><span class="pp"> </span><span class="op">*</span><span class="pp"> </span><span class="op">(</span>x<span class="op">)</span><span class="pp"> </span><span class="op">+</span><span class="pp"> </span><span class="dv">255</span><span class="op">)</span><span class="pp"> </span><span class="op">&gt;&gt;</span><span class="pp"> </span><span class="dv">8</span><span class="op">)</span></span></code></pre></div>
+<p>Так что при <code>setBrightness(250)</code> в <code>_bright</code>
+попадает 245, а при <code>setBrightness(150)</code> — 88.</p>
+<p>Ну и с «точностью» цветопередачи у данной гирлянды (или библиотеки)
+все не очень хорошо. Если врубать не на полную мощность, то цвет сильно
+«уходит в красный», и приходится уменьшать кол-во красного, чтобы цвет
 соответствовал задуманному.</p>
 <hr />
 <pre><code>Writing | ################################################## | 100% 0.23 s 
 
 avrdude: 330 bytes of flash written
 avrdude: verifying flash memory against ./build/main.hex</code></pre>
-<p>В воскресенье, когда смотрел на вывод avrdude - я сначала не понял, а
-потом как понял, что размер прошивки меньше килобайта.</p>
-<p>А значит я смогу применить вот этих крохотуль, которых когда-то,
-непонятно для чего, приобрел. Attiny13a, настало ваше время!</p>
-<p><img src="images/photo_51@16-12-2025_21-59-14.jpg"
-alt="Микроконтроллер ATtiny13A" /></p>
+<p>В воскресенье, когда смотрел на вывод <code>avrdude</code>, я сначала
+не понял, а потом как понял, что размер прошивки меньше килобайта.</p>
+<p>А значит, я смогу применить вот этих крохотуль, которых когда-то
+непонятно для чего приобрел. ATtiny13A, настало ваше время!</p>
+<p>У ATtiny13A всего 1 Кбайт Flash и 64 байта SRAM (<a
+href="https://ww1.microchip.com/downloads/en/devicedoc/attiny13a-data-sheet-ds40002307a.pdf">даташит
+DS40002307A</a>).</p>
+<p><a href="images/photo_51@16-12-2025_21-59-14.jpg" class="photo"
+title="Увеличить"><img
+src="images/photo_51@16-12-2025_21-59-14.preview.webp"
+alt="Микроконтроллер ATtiny13A" decoding="async" loading="lazy"
+width="675" height="900" /></a></p>
+<script src="/photos.js" defer></script>
 <hr />
 <p><a href="../../projects/garland.html">Все записи проекта</a><br />
 <a href="../2025-12-20-Interrupts/index.html">Обработка нажатия кнопки и

@@ -43,8 +43,8 @@ Reset</h1>
 <div>
 <details><summary>STM32 с нуля · Часть 4 из 5</summary>
 <ol>
-<li><a href="../2025-10-19-STM32-GPIO/index.html">Как зажечь светодиод
-на STM32 через регистры</a></li>
+<li><a href="../2025-10-19-STM32-GPIO/index.html">STM32F103. Как зажечь
+светодиод через регистры</a></li>
 <li><a href="../2025-11-06-Cmsis/index.html">Мигалка на STM32F1 с
 CMSIS</a></li>
 <li><a href="../2025-12-08-Stm32/index.html">Мигалка на SPL и где искать
@@ -56,70 +56,142 @@ Reset</strong></li>
 </ol>
 </details>
 </div>
-<h2 id="декабря.-hal-и-ll">8 декабря. HAL и LL</h2>
-<p>Современные альтернативы SPL - HAL и LL</p>
-<p>По идее лежат в репозиториях по типу вот этого (<a
-href="https://github.com/STMicroelectronics/stm32f1xx-hal-driver">stm32f1xx-hal-driver</a>),
-и также представляют собой отдельные модули для каждого элемента
-периферии. Насколько я понимаю можно пользоваться прямо так.</p>
-<p>Сегодня я добрался до Stm32 Cube MX - <a
-href="https://www.st.com/en/development-tools/stm32cubemx.html">ST ·
-stm32cubemx</a>. Инструмента, который позволяет забутстрапить проект (на
-основе HAL или LL) для любого доступного MCU натыкав нужное в
-графическом интерфейсе. Есть вариант сгенерировать Makefile, который
-сходу работает.</p>
+<h2 id="hal-и-ll">HAL и LL</h2>
+<p>Современные альтернативы SPL — HAL и LL.</p>
+<p>Для STM32F1 и то и другое лежит в репозитории <a
+href="https://github.com/STMicroelectronics/stm32f1xx-hal-driver">stm32f1xx-hal-driver</a>.
+Как и в SPL, для каждого вида периферии свой модуль. Насколько я
+понимаю, можно пользоваться прямо так.</p>
+<p>Сегодня я добрался до <a
+href="https://www.st.com/en/development-tools/stm32cubemx.html">STM32CubeMX</a>
+— инструмента, который позволяет забутстрапить проект на основе HAL или
+LL для выбранного микроконтроллера, натыкав нужное в графическом
+интерфейсе. Есть вариант сгенерировать Makefile, который с ходу
+работает.</p>
 <figure>
-<img src="../2025-12-08-Stm32/images/photo_48@08-12-2025_23-49-59.jpg"
-alt="Выбор режима GPIO_Output для PC13 в STM32CubeMX" />
-<figcaption aria-hidden="true">Выбор режима GPIO_Output для PC13 в
-STM32CubeMX</figcaption>
+<a href="../2025-12-08-Stm32/images/photo_48@08-12-2025_23-49-59.jpg"
+class="photo" title="Увеличить"><img
+src="../2025-12-08-Stm32/images/photo_48@08-12-2025_23-49-59.preview.webp"
+decoding="async" width="768" height="535"
+alt="Выбор режима GPIO_Output для PC13 в STM32CubeMX" /></a>
+<figcaption>Выбор режима GPIO_Output для PC13 в STM32CubeMX</figcaption>
 </figure>
-<p>Получился вот такой проектик. <a
-href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/main/Core/Src/main.c">main.c</a></p>
-<p>Единственный прикол, который я словил - почему то прошивку,
-сгенерированную этим проектом, нужно перезатирать удерживая reset, иначе
-“unable to connect to the target” - пока еще не понял в чем причина.</p>
-<p>P.S. Размер blink прошивки с HAL - 3,5 Кбайт</p>
-<h2 id="декабря.-загрузка-прошивки-без-reset">12 декабря. Загрузка
-прошивки без Reset</h2>
-<p>Немного покопал сгенерированный проект</p>
-<p>Нашлась причина по которой не работала загрузка прошивки без зажатия
-reset’а <a
-href="https://stackoverflow.com/questions/30829838/stm32-flashing-disabled-after-flashing-a-code-without-r-w-protection">Обсуждение
-на Stack Overflow</a></p>
-<p>В сгенерированном проекте CubeMX отключал JTAG и SWD.</p>
+<p>Получился <a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/eb508d92e309f86604eb504f443b6b114be8f722/Core/Src/main.c">вот
+такой проектик</a>.</p>
+<p>Единственный прикол, который я словил, — почему-то прошивку
+приходится перезатирать, удерживая Reset. Иначе — «unable to connect to
+the target». Пока ещё не понял, в чём причина.</p>
+<p>P.S. Размер прошивки мигалки с HAL — 3,5 Кбайт (<a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/eb508d92e309f86604eb504f443b6b114be8f722/build/blink.bin">3608
+байт</a>).</p>
+<h2 id="загрузка-прошивки-без-reset">Загрузка прошивки без Reset</h2>
+<p>Немного покопал сгенерированный проект. <a
+href="https://stackoverflow.com/questions/30829838/stm32-flashing-disabled-after-flashing-a-code-without-r-w-protection">Нашлась
+причина</a>, по которой не работала загрузка прошивки без зажатого
+Reset.</p>
+<p>Первым делом в <code>main()</code> вызывается
+<code>HAL_Init()</code>, а из неё — <a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/eb508d92e309f86604eb504f443b6b114be8f722/Core/Src/stm32f1xx_hal_msp.c#L77">HAL_MspInit()</a>.
+И вот там в сгенерированном проекте CubeMX отключал и JTAG, и SWD.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">  * </span><span class="an">@brief</span><span class="co"> Disable the Serial wire JTAG configuration</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">  * </span><span class="in">@note</span><span class="co">  DISABLE: JTAG-DP Disabled and SW-DP Disabled</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">  * </span><span class="an">@retval</span><span class="co"> </span><span class="cv">None</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">  */</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#define __HAL_AFIO_REMAP_SWJ_DISABLE</span><span class="op">()</span><span class="pp">  AFIO_DBGAFR_CONFIG</span><span class="op">(</span><span class="pp">AFIO_MAPR_SWJ_CFG_DISABLE</span><span class="op">)</span></span></code></pre></div>
-<p>Если включить отладку через JTAG - она меняется на вот такой вызов и
-все работает</p>
+<p>Получается, что прошивка сама отключала интерфейс, через который я её
+заливал. При сбросе JTAG и SWD снова доступны. Если удерживать Reset,
+отладчик успевает подключиться до того, как дело дойдёт до
+<code>HAL_MspInit()</code>.</p>
+<p>Если в CubeMX включить четырёхпроводный JTAG, то <a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/commit/4dd5437994cb382718158465bc46cf3bdc75b1f8">вместо
+<code>__HAL_AFIO_REMAP_SWJ_DISABLE()</code> вызывается
+<code>__HAL_AFIO_REMAP_SWJ_NONJTRST()</code></a> и всё работает.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">  * </span><span class="an">@brief</span><span class="co"> Enable the Serial wire JTAG configuration</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">  * </span><span class="in">@note</span><span class="co">  NONJTRST: Full SWJ (JTAG-DP + SW-DP) but without NJTRST</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">  * </span><span class="an">@retval</span><span class="co"> </span><span class="cv">None</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">  */</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#define __HAL_AFIO_REMAP_SWJ_NONJTRST</span><span class="op">()</span><span class="pp">  AFIO_DBGAFR_CONFIG</span><span class="op">(</span><span class="pp">AFIO_MAPR_SWJ_CFG_NOJNTRST</span><span class="op">)</span></span></code></pre></div>
+<p>Кстати, если нужен только SWD, в STM32CubeMX достаточно выбрать
+<strong>System Core → SYS → Debug → Serial Wire</strong>.</p>
+<p>Вот что оставляют включённым <a
+href="https://github.com/STMicroelectronics/stm32f1xx-hal-driver/blob/8bd4940e7210d7a22368e7c3a4d770c854563dec/Inc/stm32f1xx_hal_gpio_ex.h">макросы
+HAL</a>.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Макрос</th>
+<th style="text-align: left;">JTAG</th>
+<th style="text-align: left;">SWD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td
+style="text-align: left;"><code>__HAL_AFIO_REMAP_SWJ_ENABLE()</code></td>
+<td style="text-align: left;">Да</td>
+<td style="text-align: left;">Да</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><code>__HAL_AFIO_REMAP_SWJ_NONJTRST()</code></td>
+<td style="text-align: left;">Без NJTRST</td>
+<td style="text-align: left;">Да</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><code>__HAL_AFIO_REMAP_SWJ_NOJTAG()</code></td>
+<td style="text-align: left;">Нет</td>
+<td style="text-align: left;">Да</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><code>__HAL_AFIO_REMAP_SWJ_DISABLE()</code></td>
+<td style="text-align: left;">Нет</td>
+<td style="text-align: left;">Нет</td>
+</tr>
+</tbody>
+</table>
+<p>На STM32F103 за это отвечают биты <code>SWJ_CFG</code> регистра
+<code>AFIO_MAPR</code> (<a
+href="https://www.st.com/resource/en/reference_manual/rm0008-.pdf#page=184">RM0008,
+раздел 9.4.2</a>). Про настройки отладки в STM32CubeMX можно почитать в
+<a
+href="https://www.st.com/resource/en/application_note/an4989-introduction-to-debug-toolbox-for-stm32-mcus-stmicroelectronics.pdf#page=41">AN4989</a>.</p>
+<p>Если сайт ST не открывается, вот что искать.</p>
+<pre class="text"><code>RM0008 STM32F103 AFIO_MAPR SWJ_CFG
+AN4989 Introduction to debug toolbox for STM32 MCUs</code></pre>
 <h2 id="сборка-проекта">Сборка проекта</h2>
 <p><a
-href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink">stm32-f1-cubemx-hal-blink</a></p>
-<p>Пытался повторить ручками то, что сделал cubemx на основе голых
-репозиториев и что-то все время не работало. Пошел от обратного и
-перевел все что можно на использование файлов из репозиториев. Что
-конкретно у меня не работало пока не разобрался, но в принципе в таком
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/main/src/main.c">Текущая
+версия main.c</a> и <a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink#readme">инструкция
+по сборке и прошивке</a>.</p>
+<p>Пытался повторить ручками то, что сделал CubeMX, на основе голых
+репозиториев. И что-то всё время не работало. Пошёл от обратного и
+перевёл всё, что можно, на использование файлов из репозиториев. Что
+конкретно у меня не работало, пока не разобрался, но в принципе в таком
 виде проект мне нравится.</p>
-<p>Вместо использования <code>-nostdlib</code> cubemx генерирует
-заглушки (<a
-href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/main/src/syscalls.c">syscalls.c</a>).</p>
-<p>Пока не могу судить о преимуществах того или иного подхода</p>
+<p>В <a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/main/Makefile">Makefile</a>,
+который сгенерировал CubeMX, нет привычного <a
+href="https://gcc.gnu.org/onlinedocs/gcc/Link-Options.html"><code>-nostdlib</code></a>.
+Этот флаг отключает автоматическое подключение стандартных стартовых
+файлов и библиотек.</p>
+<p>Здесь же используется newlib-nano (<code>-specs=nano.specs</code>), а
+для системных вызовов, которые могут понадобиться библиотеке, CubeMX
+генерирует заглушки. Например, <code>_read()</code> и
+<code>_write()</code> можно найти в <a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/main/src/syscalls.c">syscalls.c</a>.</p>
+<p>Пока не могу судить о преимуществах того или иного подхода.</p>
 <h2 id="sizes">Размеры прошивок</h2>
-<p>Ну и когда я сравнивал размеры прошивок - естественно не учел
-оптимизации компилятора. cubemx по дефолту ставит
-<code>OPT = -Og</code>, в то время как cmsis я собирал с
-<code>-O0</code></p>
-<p>Если все собирать с -Og, то:</p>
+<p>Ну и когда я сравнивал размеры прошивок, естественно, не учёл
+оптимизации компилятора. В моём проекте CubeMX по дефолту поставил
+<code>OPT = -Og</code>, в то время как CMSIS я собирал с
+<code>-O0</code>.</p>
+<p>Если всё собирать с <code>-Og</code>, то получается вот что.</p>
 <table>
 <thead>
 <tr class="header">
@@ -142,6 +214,13 @@ href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/main/src/sys
 </tr>
 </tbody>
 </table>
+<p>Даже с одинаковым уровнем оптимизации сравнение условное. В варианте
+с HAL тактирование идёт от внутреннего генератора HSI, а в <a
+href="../2025-12-08-Stm32/index.html">варианте с SPL</a> — от внешнего
+кварца через PLL. В HAL задержку отсчитывает <code>HAL_Delay()</code> с
+помощью SysTick, в SPL крутится цикл. Да и параметры линковки
+отличаются. Так что в таблице — размеры трёх конкретных мигалок.</p>
+<script src="/photos.js" defer></script>
 <hr />
 <p>← <a href="../2025-12-08-Stm32/index.html">Мигалка на SPL и где
 искать документацию</a><br />

@@ -1,12 +1,17 @@
 -- Reuse the project page metadata inside each chapter's table of contents.
-local function repository_links(repo)
+local function repository_links(repo, project)
   local slug = pandoc.utils.stringify(repo)
   assert(slug:match("^[%w_.-]+/[%w_.-]+$"), "Expected GitHub owner/repository")
   local url = "https://github.com/" .. slug
-  return pandoc.Div({pandoc.Plain({
+  local links = pandoc.Inlines({
     pandoc.Link("Код на GitHub", url), pandoc.Space(),
     pandoc.Link("README", url .. "#readme")
-  })}, {class="repository-links"})
+  })
+  if project then
+    links:insert(1, pandoc.Space())
+    links:insert(1, project)
+  end
+  return pandoc.Div({pandoc.Plain(links)}, {class="repository-links"})
 end
 
 -- Each project or series has its own reading order, independent of post titles.
@@ -38,6 +43,7 @@ local function annotate_feed(doc)
     for i, chapter in ipairs(chapters) do
       local target = chapter.target:sub(4)
       local label = string.format("%s · %s %d из %d", title, unit, i, #chapters)
+      if folder == "projects" and #chapters == 1 then label = "Проект · " .. title end
       labels[target] = labels[target] or pandoc.Inlines({})
       labels[target]:insert(pandoc.LineBreak())
       labels[target]:insert(pandoc.Link(label, link.target))
@@ -63,6 +69,11 @@ local function navigation(doc, key, folder, prefix, unit, index_label)
     if link.target == "../" .. dir .. "/index.html" then current = i end
   end
   assert(current, "Missing chapter in " .. folder .. "/" .. id)
+  if key == "project" and #chapters == 1 then
+    local project = pandoc.Link(prefix .. title, "../../projects/" .. id .. ".html")
+    table.insert(doc.blocks, 1, repository_links(repo, project))
+    return
+  end
   local items = {}
   for i, link in ipairs(chapters) do
     local entry = i == current and pandoc.Strong(link.content) or link
