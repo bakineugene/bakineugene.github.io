@@ -92,15 +92,13 @@ RCC_APB2ENR |= RCC_IOPCEN;
 01: Open-Drain можем подтянуть к земле/подвесить в воздухе
 ```
 
-![Начало блока GPIOC по адресу 0x40011000](../2025-10-18-Cpp/images/photo_44@20-10-2025_23-09-02.jpg)
-
-![В регистре CRH поля CNF13 и MODE13 занимают биты 23–20](../2025-10-18-Cpp/images/photo_43@20-10-2025_23-09-02.jpg)
-
 [Исходный код мигалки](https://github.com/bakineugene/stm32-blink/blob/master/blinky-no-lib/src/main.c)
 
 Мы берем адрес блока регистров GPIOC из таблицы (0x40011000)
 Добавляем оффсет для GPIOx_CRH (0x04)
 CRH - т.к. там лежат настройки 13 пина
+
+![Начало блока GPIOC по адресу 0x40011000](../2025-10-18-Cpp/images/photo_44@20-10-2025_23-09-02.jpg)
 
 ```c
 #define GPIOC_BASE 0x40011000
@@ -108,6 +106,8 @@ CRH - т.к. там лежат настройки 13 пина
 #define GPIOC_ODR (*(volatile uint32_t *)(GPIOC_BASE + 0x0C))
 #define GPIOC13 (1U << 13)
 ```
+
+![В регистре CRH поля CNF13 и MODE13 занимают биты 23–20](../2025-10-18-Cpp/images/photo_43@20-10-2025_23-09-02.jpg)
 
 ```c
 GPIOC_CRH &= 0xFF0FFFFF;

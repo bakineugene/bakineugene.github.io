@@ -4,17 +4,17 @@ date: 2025-06-12
 author: Eugene
 tags: ['avr', 'max7219', 'tetris_c']
 project: tetris-avr
-summary: "Подключение max7219"
+summary: "Как передавать команды по цепочке MAX7219 и обновлять сразу несколько светодиодных матриц."
 ---
 
-[https://github.com/bakineugene/avr_max7219/](https://github.com/bakineugene/avr_max7219/)
+[Репозиторий avr_max7219](https://github.com/bakineugene/avr_max7219/)
 
-Наковырял код из [https://embeddedthoughts.com/2016/04/19/scrolling-text-on-the-8x8-led-matrix-with-max7219-drivers/](https://embeddedthoughts.com/2016/04/19/scrolling-text-on-the-8x8-led-matrix-with-max7219-drivers/)
+Наковырял код из [Бегущая строка на матрице 8×8 с MAX7219](https://embeddedthoughts.com/2016/04/19/scrolling-text-on-the-8x8-led-matrix-with-max7219-drivers/)
 
 Теперь можно пробовать что-то рисовать на "экране".
 
-![Photo](images/photo_24@12-06-2025_12-33-25.jpg)
-![Photo](images/photo_25@13-06-2025_11-38-59.jpg)
+![](images/photo_24@12-06-2025_12-33-25.jpg){alt="Светодиодная матрица с подключённой платой"}
+![](images/photo_25@13-06-2025_11-38-59.jpg){alt="Рисунок на светодиодных матрицах"}
 
 Как это работает:
 
@@ -75,6 +75,4 @@ P.S.
 
 Немного порефакторил - в принципе с этим уже можно работать
 
-[https://github.com/bakineugene/avr_max7219/commit/8b3c211e5bd2a33022c66e81dff41db4444783ea](https://github.com/bakineugene/avr_max7219/commit/8b3c211e5bd2a33022c66e81dff41db4444783ea)
-
-#tetris_c #max7219 #avr
+[Изменения в avr_max7219 · 8b3c211](https://github.com/bakineugene/avr_max7219/commit/8b3c211e5bd2a33022c66e81dff41db4444783ea)

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2026-02-19" />
-  <title>Мысли Вслух</title>
+  <title>Программист против физики</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -24,6 +24,7 @@
     }
     .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
+  <link rel="stylesheet" href="/syntax.css" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -31,14 +32,13 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Мысли Вслух</h1>
+<h1 class="title">Программист против физики</h1>
 <p class="author">Eugene</p>
 <p class="date">2026-02-19</p>
 </header>
 <p><a href="../../topics/index.html#mcu">Микроконтроллеры и
 проекты</a></p>
-<p><em>13:58</em><br />
-Уже два дня “дебажу” управление мотором с микроконтроллера.</p>
+<p>Уже два дня “дебажу” управление мотором с микроконтроллера.</p>
 <p>Собрал, видимо, все грабли. Потому что зачем читать инструкции — надо
 воткнуть, и мотор делает брррр… 🙄</p>
 <p>Плюс, я, наверное, начал понимать, зачем нужны девборды. Сегодня
@@ -46,13 +46,12 @@
 ленты и приземлилась на неудачно подвернувшуюся катушку припоя. Которая
 что-то там закоротила.</p>
 <p>В первый раз была похожая ситуация.</p>
+<p><img src="images/photo_69@19-02-2026_13-58-12.jpg"
+alt="Два отрезка светодиодной ленты" /></p>
 <p>Если добавить к той же Nucleo/Uno шилд с кнопками и индикаторами —
 провода от них не будут мешаться под руками.</p>
-<p>#мысли_вслух <img src="images/photo_69@19-02-2026_13-58-12.jpg"
-alt="Photo" /></p>
 <hr />
-<p><em>11:07</em><br />
-<strong>Повесть “программист против физики”</strong></p>
+<p><strong>Повесть “программист против физики”</strong></p>
 <p>Я подключаю мотор через модуль с двумя параллельно включенными MOSFET
 D4184.</p>
 <p>Первое, с чем я столкнулся — постоянные перезагрузки и зависания
@@ -120,10 +119,7 @@ D4184.</p>
 <ul>
 <li>На входе по питанию МК - LC фильтр (~200 uF, ~120 uH)</li>
 <li>Обратный диод на выходе модуля с мосфетами</li>
-<li>Керамический конденсатор на входе по питанию мотора <a
-href="(File%20exceeds%20maximum%20size.%20Change%20data%20exporting%20settings%20to%20download.)">Video:
-(File exceeds maximum size. Change data exporting settings to
-download.)</a></li>
+<li>Керамический конденсатор на входе по питанию мотора</li>
 </ul>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>

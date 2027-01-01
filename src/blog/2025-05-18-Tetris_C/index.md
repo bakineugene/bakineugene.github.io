@@ -1,9 +1,9 @@
 ---
-title: "Tetris C"
+title: "Тетрис на C и SDL2"
 date: 2025-05-18
 tags: ['tetris_c']
 project: tetris-avr
-summary: "Tetris на C / sdl2"
+summary: "Прототип для отладки на компьютере, правила вращения фигур и планы на экран из шести светодиодных матриц."
 ---
 
 ![Тетрис на SDL2](images/photo_3@22-05-2025_23-07-38.jpg)
@@ -17,6 +17,5 @@ summary: "Tetris на C / sdl2"
 
 ## Правила
 
-Фигуры в тетрисе называются тетрамино ([https://ru.wikipedia.org/wiki/Тетрамино](https://ru.wikipedia.org/wiki/Тетрамино))  
-Вот здесь есть summary по различным правилам вращения - [https://strategywiki.org/wiki/Tetris/Rotation_systems](https://strategywiki.org/wiki/Tetris/Rotation_systems)  
-
+Фигуры в тетрисе называются тетрамино ([Тетрамино в Википедии](https://ru.wikipedia.org/wiki/Тетрамино))\
+Вот здесь есть summary по различным правилам вращения - [Правила вращения на StrategyWiki](https://strategywiki.org/wiki/Tetris/Rotation_systems)

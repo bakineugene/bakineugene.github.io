@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2025-08-16" />
-  <title>Ground Loop</title>
+  <title>Земляные петли и рябь на мониторе</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -24,6 +24,7 @@
     }
     .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
+  <link rel="stylesheet" href="/syntax.css" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -31,18 +32,19 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Ground Loop</h1>
+<h1 class="title">Земляные петли и рябь на мониторе</h1>
 <p class="author">Eugene</p>
 <p class="date">2025-08-16</p>
 </header>
 <p><a href="../../topics/index.html#electronics">Аналоговая
 электроника</a></p>
-<p><em>21:22</em><br />
-TIL про земляные петли. Правда еще не уверен, что все понял.</p>
+<p>TIL про земляные петли. Правда еще не уверен, что все понял.</p>
 <p>История такая.</p>
 <p>Захотел я себе прикупить древний квадратный монитор, которые сейчас
 можно почти за бесценок взять с рук.</p>
 <p>При покупке проверил - все ок.</p>
+<p><img src="images/photo_35@16-08-2025_21-23-21.jpg"
+alt="Монитор рядом с ноутбуком" /></p>
 <p>Приношу домой, втыкаю (через дешевый конвертер HDMI to VGA) - на
 экране рябь. Расстроился, начал искать причину. От VGA без конвертера
 монитор работает без ряби (но целевой ноутбук без VGA). От другого
@@ -69,23 +71,16 @@ HDMI (без переходника) - ряби нет. Получается н�
 нет.</p>
 <p>Спросил ИИ - узнал про земляные петли. Не уверен, что это оно - но
 похоже на правду.</p>
-<p>#ground_loop</p>
 <hr />
-<p><em>21:23</em></p>
-<figure>
-<img src="images/photo_35@16-08-2025_21-23-21.jpg" alt="Photo" />
-<figcaption aria-hidden="true">Photo</figcaption>
-</figure>
+<p><a href="videos/рябь.mp4">Видео · Рябь на мониторе</a></p>
 <hr />
-<p><em>21:23</em></p>
-<p><a href="videos/рябь.mp4">Video: videos/рябь.mp4</a></p>
-<hr />
-<p><em>08:30</em><br />
-<a
-href="https://electronics.stackexchange.com/questions/78079/why-is-this-laptop-adapter-grounded">https://electronics.stackexchange.com/questions/78079/why-is-this-laptop-adapter-grounded</a></p>
+<p><a
+href="https://electronics.stackexchange.com/questions/78079/why-is-this-laptop-adapter-grounded">Заземление
+блока питания ноутбука на Electronics Stack Exchange</a></p>
 <p>Чуть больше информации по “земляной петле”</p>
 <p>Во-первых про БП ноутбука: <a
-href="https://superuser.com/questions/461898/earthing-is-it-important-for-laptops/977605#977605">https://superuser.com/questions/461898/earthing-is-it-important-for-laptops/977605#977605</a></p>
+href="https://superuser.com/questions/461898/earthing-is-it-important-for-laptops/977605#977605">Обсуждение
+заземления ноутбуков на Super User</a></p>
 <p>Они бывают двух видов. Первого класса защиты и второго. БП первого
 класса защиты обязательно включать в розетку с заземлением. БП второго
 класса защиты можно включать без заземления.</p>
@@ -98,9 +93,9 @@ href="https://superuser.com/questions/461898/earthing-is-it-important-for-laptop
 <p>А в китайском переходнике есть вот такой интересный контакт между
 “экраном” и сигнальной землей. (см. картинку) Который вроде есть, но не
 распаян.</p>
+<p><img src="images/photo_36@17-08-2025_08-30-04.jpg"
+alt="Плата переходника со стороны пайки" /></p>
 <p>И как должно быть по красоте - пока непонятно</p>
-<p>#ground_loop <img src="images/photo_36@17-08-2025_08-30-04.jpg"
-alt="Photo" /></p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

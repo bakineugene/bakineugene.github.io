@@ -9,13 +9,15 @@ summary: "Метод lock(), сохранение адреса элемента 
 
 ## std::weak_ptr : Weak Pointer
 
-[https://en.cppreference.com/w/cpp/memory/weak_ptr.html](https://en.cppreference.com/w/cpp/memory/weak_ptr.html)
+[std::weak_ptr на cppreference](https://en.cppreference.com/w/cpp/memory/weak_ptr.html)
 
 Указатель, не владеющий объектом. "Пара" для Shared Pointer.
 Объектом он не владеет, но на равных с `shared_ptr` правах владеет блоком с метаданными.
 
+![](images/photo_60@07-02-2026_10-12-46.jpg){alt="Схема связей между объектами и указателями"}
+
 Учебная имплементация, в которой много чего не хватает:
-[https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-weak-h-L5](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-weak-h-L5)
+[weak.h, строка 5](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-weak-h-L5)
 
 ## Usage
 
@@ -62,5 +64,3 @@ ptr_2 = 456
 Интересный момент. Если создать `shared_ptr` через `std::shared_ptr{new Object}` - то произойдет две аллокации. Одна на Object, одна на блок с метаданными. Если же создать через `std::make_shared<Object>()`, то всего одна! И объект, на который указывает `shared_ptr` будет храниться прямо вместе с метаданными.
 
 И тут получается, что если жив хоть один `weak_ptr` при `shared_count == 0` - будет вызван деструктор, но память не будет освобождена. Блок с метаданными нельзя уничтожать пока есть хоть один `weak_ptr`. Если выделить большой кусок памяти через `make_shared` - может быть болезненно.
-
-![Photo](images/photo_60@07-02-2026_10-12-46.jpg)

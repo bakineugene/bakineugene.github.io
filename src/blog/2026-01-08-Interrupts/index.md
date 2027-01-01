@@ -11,7 +11,7 @@ summary: "Системные исключения и внешние прерыв
 
 Похоже, конспект опять будет в нескольких частях 🤯
 
-![Photo](images/photo_56@07-01-2026_16-26-25.jpg)
+![](images/photo_56@07-01-2026_16-26-25.jpg){alt="Светофор и диспетчерская вышка в сравнении AVR и NVIC"}
 
 ## STM32: исключения/прерывания
 
@@ -33,7 +33,7 @@ summary: "Системные исключения и внешние прерыв
 
 Адреса обработчиков исключений определены в таблице векторов исключений, которая задается в startup скрипте. Он поставляется с CMSIS, но можно и свой написать.
 
-[https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/gcc/startup_stm32f103x6.s#L129](https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/gcc/startup_stm32f103x6.s#L129)
+[startup_stm32f103x6.s, строка 129](https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/gcc/startup_stm32f103x6.s#L129)
 
 Отрывок:
 

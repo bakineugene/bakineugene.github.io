@@ -1,14 +1,18 @@
 ---
-title: "Attiny"
+title: "Переключение цветовых режимов гирлянды"
 date: 2026-01-02
 author: Eugene
 tags: ['attiny']
 project: garland
-summary: "*00:21* Применил на практике обработчик нажатия, добавив переключатель цветовых режимов для гирлянды. В PROGMEM хранятся две формы волны: более яркая, основной цвет менее яркая."
+summary: "Демонстрация гирлянды и переключение девяти цветовых режимов одной кнопкой."
 ---
 
-*00:21*  
-[https://github.com/bakineugene/attiny13a_new_years_lights/compare/12097c8d8495b1b7e99758096c7da79458e863a9...3108f9a3afa8965de374c698513ea3e4a78e90d8](https://github.com/bakineugene/attiny13a_new_years_lights/compare/12097c8d8495b1b7e99758096c7da79458e863a9...3108f9a3afa8965de374c698513ea3e4a78e90d8)
+Ну а я целый день игрался с разноцветными лампочками, в результате получилась вот такая иллюминация.
+[Видео · Иллюминация](videos/video_14@21-12-2025_23-48-58.mp4)
+
+---
+
+[Изменения в прошивке гирлянды](https://github.com/bakineugene/attiny13a_new_years_lights/compare/12097c8d8495b1b7e99758096c7da79458e863a9...3108f9a3afa8965de374c698513ea3e4a78e90d8)
 
 Применил на практике обработчик нажатия, добавив переключатель цветовых режимов для гирлянды. 
 
@@ -25,5 +29,3 @@ summary: "*00:21* Применил на практике обработчик н
     if (mode.soft != CH_0) color[mode.soft] = pgm_read_byte(&wave_soft[idx]); // idx - индекс шага
     if (mode.hard != CH_0) color[mode.hard] = pgm_read_byte(&wave_hard[idx]);
 ```
-
-#attiny

@@ -24,6 +24,7 @@
     }
     .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
+  <link rel="stylesheet" href="/syntax.css" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -38,7 +39,8 @@
 <p><a href="../../topics/index.html#electronics">Аналоговая
 электроника</a></p>
 <p><a
-href="https://habr.com/ru/companies/selectel/articles/721558/">https://habr.com/ru/companies/selectel/articles/721558/</a></p>
+href="https://habr.com/ru/companies/selectel/articles/721558/">Статья о
+фильтрах на Хабре</a></p>
 <p>Суть частотного фильтра - это делитель напряжения, в котором
 сопротивление одного из плеч зависит от частоты.</p>
 <p>В RC фильтре это сопротивление конденсатора = 1 / (2 * pi * f *
@@ -47,14 +49,15 @@ C)</p>
 L</p>
 <p>В зависимости от того с какого из плеч снимаем напряжение - будем
 фильтровать низкие или высокие частоты</p>
-<p><a
-href="https://dzen.ru/b/aAnY608UST3RVlE7">https://dzen.ru/b/aAnY608UST3RVlE7</a></p>
+<p><a href="https://dzen.ru/b/aAnY608UST3RVlE7">Заметка о фильтрах в
+Дзене</a></p>
 <p>В прошлый раз когда искал как преобразовать ШИМ сигнал в постоянный
 мне как раз попался на одном из форумов совет про RC фильтр.<br />
 Я сделал как написано - все заработало. Теперь еще раз то же самое, но с
 минимальными знаниями по теме.</p>
 <p>Есть стандартный ардуиновский ШИМ сигнал (<a
-href="https://gist.github.com/bakineugene/7bd84e991f221386652f8f96d734dd04">https://gist.github.com/bakineugene/7bd84e991f221386652f8f96d734dd04</a>)<br />
+href="https://gist.github.com/bakineugene/7bd84e991f221386652f8f96d734dd04">Код
+для Arduino</a>)<br />
 Его частота = 490 Гц.</p>
 <p>Нужно оставить только постоянную часть.<br />
 Образуем делитель из конденсатора и резистора.<br />
@@ -63,36 +66,24 @@ href="https://gist.github.com/bakineugene/7bd84e991f221386652f8f96d734dd04">http
 <p>Т.е. чтобы вся переменная часть рассеивалась на резисторе.</p>
 <p>Вопрос только - много меньше, это сколько?</p>
 <p>Провел небольшой эксперимент. Чтобы получить примерно представление
-что к чему.<br />
-При x20 - рябь еще видна<br />
-При x75 - Практически ровный график<br />
-При x150 - фильтр уже не успевает реагировать вовремя на изменение
+что к чему.</p>
+<p><img src="images/photo_9@30-05-2025_23-21-03_3.jpg"
+alt="Осциллограмма при сопротивлении 66 Ом" /></p>
+<p><img src="images/photo_8@30-05-2025_23-21-03_3.jpg"
+alt="Осциллограмма при сопротивлении 660 Ом" /></p>
+<p><img src="images/photo_7@30-05-2025_23-21-03_3.jpg"
+alt="Осциллограмма при сопротивлении 1,2 кОм" /></p>
+<p>При x20 - рябь еще видна</p>
+<p><img src="images/photo_6@30-05-2025_23-21-03_3.jpg"
+alt="Осциллограмма при сопротивлении 1,8 кОм" /></p>
+<p>При x75 - Практически ровный график</p>
+<p><img src="images/photo_5@30-05-2025_23-21-03_3.jpg"
+alt="Осциллограмма при сопротивлении 5 кОм" /></p>
+<p>При x150 - фильтр уже не успевает реагировать вовремя на изменение
 сигнала</p>
-<p><a href="videos/pwm_3.mp4">Video: videos/pwm_3.mp4</a></p>
-<figure>
-<img src="images/photo_4@30-05-2025_23-21-03_3.jpg" alt="Photo" />
-<figcaption aria-hidden="true">Photo</figcaption>
-</figure>
-<figure>
-<img src="images/photo_5@30-05-2025_23-21-03_3.jpg" alt="Photo" />
-<figcaption aria-hidden="true">Photo</figcaption>
-</figure>
-<figure>
-<img src="images/photo_6@30-05-2025_23-21-03_3.jpg" alt="Photo" />
-<figcaption aria-hidden="true">Photo</figcaption>
-</figure>
-<figure>
-<img src="images/photo_7@30-05-2025_23-21-03_3.jpg" alt="Photo" />
-<figcaption aria-hidden="true">Photo</figcaption>
-</figure>
-<figure>
-<img src="images/photo_8@30-05-2025_23-21-03_3.jpg" alt="Photo" />
-<figcaption aria-hidden="true">Photo</figcaption>
-</figure>
-<figure>
-<img src="images/photo_9@30-05-2025_23-21-03_3.jpg" alt="Photo" />
-<figcaption aria-hidden="true">Photo</figcaption>
-</figure>
+<p><img src="images/photo_4@30-05-2025_23-21-03_3.jpg"
+alt="Осциллограмма при сопротивлении 10 кОм" /></p>
+<p><a href="videos/pwm_3.mp4">Видео · ШИМ-сигнал</a></p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

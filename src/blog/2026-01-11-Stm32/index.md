@@ -9,7 +9,7 @@ summary: "Настройка SysTick на одну миллисекунду, в�
 
 ## SysTick исключение
 
-[https://arm-software.github.io/CMSIS_5/Core/html/group__SysTick__gr.html](https://arm-software.github.io/CMSIS_5/Core/html/group__SysTick__gr.html)
+[Документация CMSIS по SysTick](https://arm-software.github.io/CMSIS_5/Core/html/group__SysTick__gr.html)
 
 Самый простой таймер для настройки. Нужно вызвать всего одну CMSIS функцию `SysTick_Config(ticks_count)`: вся магия обращения к правильным регистрам произойдет внутри. Таймер вызовет исключение через `ticks_count` тиков.
 
@@ -27,7 +27,7 @@ if(SysTick_Config(SystemCoreClock / 1000)) {  // 1 мс
 
 Чтобы `SystemCoreClock` содержал актуальное значение - необходимо вызвать `SystemCoreClockUpdate` после правок RCC конфигурации
 
-[https://arm-software.github.io/CMSIS_6/main/Core/group__system__init__gr.html](https://arm-software.github.io/CMSIS_6/main/Core/group__system__init__gr.html)
+[Инициализация системы в CMSIS](https://arm-software.github.io/CMSIS_6/main/Core/group__system__init__gr.html)
 
 Пример обработчика:
 ```c

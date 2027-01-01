@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2026-01-19" />
-  <title>Eeprom</title>
+  <title>EEPROM в ATtiny13A</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -24,6 +24,7 @@
     }
     .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
+  <link rel="stylesheet" href="/syntax.css" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -31,7 +32,7 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Eeprom</h1>
+<h1 class="title">EEPROM в ATtiny13A</h1>
 <p class="author">Eugene</p>
 <p class="date">2026-01-19</p>
 </header>
@@ -53,12 +54,10 @@ Phase Correct PWM</a></li>
 </details>
 </div>
 <div>
-<details><summary>Проект · Новогодняя гирлянда · Запись 5 из 6</summary>
+<details><summary>Проект · Новогодняя гирлянда · Запись 4 из 5</summary>
 <ol>
-<li><a href="../2025-12-14-WS2812/index.html">Первые огоньки на WS2812 и
-замеры мощности</a></li>
-<li><a href="../2025-12-16-Avr/index.html">Прошивка в 330 байт и выбор
-ATtiny13A</a></li>
+<li><a href="../2025-12-14-WS2812/index.html">Первые огоньки на WS2812,
+замеры мощности и выбор ATtiny13A</a></li>
 <li><a href="../2025-12-20-Interrupts/index.html">Обработка нажатия
 кнопки и подавление дребезга</a></li>
 <li><a href="../2026-01-02-Attiny/index.html">Переключение цветовых
@@ -69,8 +68,7 @@ ATtiny13A</a></li>
 </ol>
 </details>
 </div>
-<p><em>12:07</em><br />
-🎄 Пора уже елку убирать, а я еще не доделал некоторых вещей для
+<p>🎄 Пора уже елку убирать, а я еще не доделал некоторых вещей для
 гирлянды, которыми хотел заняться на праздниках. В качестве компромисса
 решил, что перед уборкой сделаю еще запись текущих настроек в
 память.</p>
@@ -78,10 +76,10 @@ ATtiny13A</a></li>
 <p>Т.е. память, которую можно только читать, но еще и стирать и писать.
 🤪</p>
 <p>Согласно объяснению от Ben Eater (<a
-href="https://www.youtube.com/watch?v=BA12Z7gQ4P0">https://www.youtube.com/watch?v=BA12Z7gQ4P0</a>):
-<code>ROM</code> - сначала делали просто память только для чтения,
-которая содержала данные с завода. <code>PROM</code> - затем стали
-производить память, которую можно было записать лишь однократно
+href="https://www.youtube.com/watch?v=BA12Z7gQ4P0">Видео на
+YouTube</a>): <code>ROM</code> - сначала делали просто память только для
+чтения, которая содержала данные с завода. <code>PROM</code> - затем
+стали производить память, которую можно было записать лишь однократно
 специальным программатором. <code>EPROM</code> - затем стали делать
 память, которую после программирования можно стереть ультрафиолетом.
 <code>EEPROM</code> - можно стереть специальным программатором, или
@@ -89,8 +87,8 @@ href="https://www.youtube.com/watch?v=BA12Z7gQ4P0">https://www.youtube.com/watch
 <p>Вот так и пришли к памяти только для чтения, в которую можно
 писать.</p>
 <p>Тем не менее эта память все равно позиционируется как “в основном для
-чтения” (<a
-href="https://www.youtube.com/watch?v=7qa1dsCpMMo">https://www.youtube.com/watch?v=7qa1dsCpMMo</a>).</p>
+чтения” (<a href="https://www.youtube.com/watch?v=7qa1dsCpMMo">Видео об
+EEPROM на YouTube</a>).</p>
 <p>Используется для хранения конфигурации и пользовательских
 настроек.</p>
 <p>У <code>EEPROM</code> есть ограничение на число “стираний”. У
@@ -126,7 +124,6 @@ samsung применяется 5 ядерный S4LR020, с 512 Мб опера�
 (BOD).</p>
 <pre><code>ATtiny13A has an On-chip Brown-out Detection (BOD) circuit for monitoring the VCC level during
 operation by comparing it to a fixed trigger level.</code></pre>
-<p>#eeprom #attiny</p>
 <hr />
 <p><strong>ATtiny13A на практике</strong><br />
 ← <a href="../2025-12-20-Interrupts/index.html">Прерывания на AVR и

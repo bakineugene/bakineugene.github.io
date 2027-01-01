@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2026-02-08" />
-  <title>Stm32</title>
+  <title>Знакомство с STM32 Nucleo</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -24,6 +24,7 @@
     }
     .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
+  <link rel="stylesheet" href="/syntax.css" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -31,14 +32,13 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Stm32</h1>
+<h1 class="title">Знакомство с STM32 Nucleo</h1>
 <p class="author">Eugene</p>
 <p class="date">2026-02-08</p>
 </header>
 <p><a href="../../topics/index.html#mcu">Микроконтроллеры и
 проекты</a></p>
-<p><em>11:06</em><br />
-<strong>Nucleo development board</strong></p>
+<p><strong>Nucleo development board</strong></p>
 <p>Когда записывался на курс по <code>stm32</code> в списке оборудования
 были платы Nucleo и Miluino. Я прикупил обе. 💰 Но сперва они показались
 мне черсчур прекрасными для моих кривых ручонок и я начал с
@@ -49,6 +49,8 @@
 <p>Заказывал с Aliexpress. Приходит в коробке. Внутри хитро нарезанная
 бумага для объема, бумажка с qr кодом и плата в антистатическом
 пакете.</p>
+<p><img src="images/photo_61@08-02-2026_11-06-16.jpg"
+alt="Упаковка отладочной платы STM32" /></p>
 <p><strong>Внешний вид</strong></p>
 <p>Белая. Две секции - одна с МК, которым мы управляем. Другая с ST-LINK
 программатором. Между ними прорезь, которая как будто предполагает, что
@@ -58,6 +60,8 @@
 задающей частоты идут также с платы программатора, но предусмотрена
 возможность переключиться на независимое питание и кварцевый генератор.
 Правда на моей плате кварца на второй стороне нет.</p>
+<p><img src="images/photo_62@08-02-2026_11-06-16.jpg"
+alt="Две отладочные платы рядом" /></p>
 <p>Не знаю, есть ли такие люди, которые отламывали часть с
 программатором. 🤔</p>
 <p>На плате присутствуют штырьки для всех пинов МК. Причем выведены они
@@ -69,6 +73,8 @@
 нет. Штырьки не промаркированы никак. “Очень удобно”. Зачем мне знать
 как называются эти штырьки по понятиям arduino?</p>
 <p>Лучше бы на бумажке хотя бы распиновку печатали, а не qr code.</p>
+<p><img src="images/photo_66@08-02-2026_11-06-16.jpg"
+alt="Схема подключения разъёмов" /></p>
 <p>На плату выведена кнопка RESET и кнопка USER, подключенная к C13.
 Также на плату выведен красный LED питания и зеленый пользовательский
 LED, выведенный на ногу PA5.</p>
@@ -80,13 +86,19 @@ LED, выведенный на ногу PA5.</p>
 всех моих платах - LM358). Не буду делать выводов, как именно влияет ли
 это на выживаемость МК и работу SPI, так что просто информация для
 размышления.</p>
+<p><img src="images/photo_65@08-02-2026_11-06-16.jpg"
+alt="Принципиальная схема платы" /></p>
 <p>И светодиод и кнопку можно отключить с помощью одного из
 многочисленных solder bridges, предназначенных для настройки работы
 платы. Они находятся на нижней стороне.</p>
+<p><img src="images/photo_63@08-02-2026_11-06-16.jpg"
+alt="Обратная сторона платы Nucleo" /></p>
 <p>А также есть специальный джампер IDD, для подключения амперметра.</p>
 <p><strong>Характеристики</strong></p>
 <p>В отличие от моих “таблеток”, тут STM32F103RBT6 - больше памяти и
 больше пинов.</p>
+<p><img src="images/photo_64@08-02-2026_11-06-16.jpg"
+alt="Разъёмы и компоненты на платах" /></p>
 <pre><code>STM32F103RBT6
 Flash: 128 Kb
 SRAM: 20 Kb
@@ -95,7 +107,8 @@ GPIO: 51</code></pre>
 <p><strong>Разное</strong></p>
 <p>При подключении по USB открывается “флешка”, в которой лежит ссылка
 на сайт <a
-href="https://os.mbed.com/platforms/ST-Nucleo-F103RB/">https://os.mbed.com/platforms/ST-Nucleo-F103RB/</a></p>
+href="https://os.mbed.com/platforms/ST-Nucleo-F103RB/">NUCLEO-F103RB на
+Mbed</a></p>
 <p>Дефолтная прошивка предлагает нажать на кнопку и лицезреть, как
 меняется частота мигания светодиода.</p>
 <p>После замены букв портов и номеров пинов мигалка от
@@ -103,46 +116,12 @@ href="https://os.mbed.com/platforms/ST-Nucleo-F103RB/">https://os.mbed.com/platf
 <p>Не то, чтобы был особый смысл в покупке этой платы. Возможно, в
 некоторых случаях, это удобнее чем breadboard + blue pill. Время
 покажет.</p>
-<p>#stm32 #nucleo <img src="images/photo_61@08-02-2026_11-06-16.jpg"
-alt="Photo" /></p>
 <hr />
-<p><em>11:06</em></p>
-<figure>
-<img src="images/photo_62@08-02-2026_11-06-16.jpg" alt="Photo" />
-<figcaption aria-hidden="true">Photo</figcaption>
-</figure>
+<p><a href="videos/2026-02-07%2016-47-45.mp4">Видео · STM32 Nucleo №
+1</a></p>
 <hr />
-<p><em>11:06</em></p>
-<figure>
-<img src="images/photo_63@08-02-2026_11-06-16.jpg" alt="Photo" />
-<figcaption aria-hidden="true">Photo</figcaption>
-</figure>
-<hr />
-<p><em>11:06</em></p>
-<figure>
-<img src="images/photo_64@08-02-2026_11-06-16.jpg" alt="Photo" />
-<figcaption aria-hidden="true">Photo</figcaption>
-</figure>
-<hr />
-<p><em>11:06</em></p>
-<figure>
-<img src="images/photo_65@08-02-2026_11-06-16.jpg" alt="Photo" />
-<figcaption aria-hidden="true">Photo</figcaption>
-</figure>
-<hr />
-<p><em>11:06</em></p>
-<figure>
-<img src="images/photo_66@08-02-2026_11-06-16.jpg" alt="Photo" />
-<figcaption aria-hidden="true">Photo</figcaption>
-</figure>
-<hr />
-<p><em>11:06</em></p>
-<p><a href="videos/2026-02-07%2016-47-45.mp4">Video: videos/2026-02-07
-16-47-45.mp4</a></p>
-<hr />
-<p><em>11:06</em></p>
-<p><a href="videos/2026-02-07%2018-09-11.mp4">Video: videos/2026-02-07
-18-09-11.mp4</a></p>
+<p><a href="videos/2026-02-07%2018-09-11.mp4">Видео · STM32 Nucleo №
+2</a></p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

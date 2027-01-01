@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2026-01-31" />
-  <title>Adc</title>
+  <title>АЦП и клавиатура на делителях напряжения</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -24,6 +24,7 @@
     }
     .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
+  <link rel="stylesheet" href="/syntax.css" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -31,7 +32,7 @@
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>
 <header id="title-block-header">
-<h1 class="title">Adc</h1>
+<h1 class="title">АЦП и клавиатура на делителях напряжения</h1>
 <p class="author">Eugene</p>
 <p class="date">2026-01-31</p>
 </header>
@@ -52,10 +53,9 @@ Phase Correct PWM</a></li>
 </ol>
 </details>
 </div>
-<p><em>23:35</em><br />
-Не закончил с таймерами, но срочно захотелось прикрутить клавиатуру на
-делителях напряжения, поэтому решил прочитать про <code>ADС</code>. Пока
-что применительно к <code>AVR</code>. И тема оказалась достаточно
+<p>Не закончил с таймерами, но срочно захотелось прикрутить клавиатуру
+на делителях напряжения, поэтому решил прочитать про <code>ADС</code>.
+Пока что применительно к <code>AVR</code>. И тема оказалась достаточно
 интересной.</p>
 <p><strong>Примечание</strong> Клавиатура на делителях напряжения -
 способ сэкономить пины, подключив несколько кнопок к ADC Нажатием каждой
@@ -81,6 +81,8 @@ Phase Correct PWM</a></li>
 глушится работа <code>CPU</code> и периферии, производится замер, по
 завершении которого <code>CPU</code> запускается.</p>
 <p><strong>Принцип работы</strong></p>
+<p><img src="images/photo_59@31-01-2026_23-35-53.jpg"
+alt="Блок-схема АЦП ATtiny13A" /></p>
 <p>На входе в <code>ADC</code> (после мультиплексора, если на схеме
 <code>attiny13a</code> смотреть) стоит
 <code>Sample &amp; Hold Comparator</code>. Его задача - взять “пробу”
@@ -134,11 +136,8 @@ on (ADEN in ADCSRA is set) takes 25 ADC clock cycles in order to initialize the 
 ...
 The actual sample-and-hold takes place 1.5 ADC clock cycles after the start of a normal conver-
 sion and 14.5 ADC clock cycles after the start of an first conversion.</code></pre>
-<p>#adc #attiny <img src="images/photo_59@31-01-2026_23-35-53.jpg"
-alt="Photo" /></p>
 <hr />
-<p><em>18:09</em><br />
-Клавиатуру захотелось прикрутить, потому что подумалось, что вместе с
+<p>Клавиатуру захотелось прикрутить, потому что подумалось, что вместе с
 <code>ws2812b</code> лентой это идеальная комбинация для
 <code>attiny13a</code> 🤣</p>
 <p>И клавиатура и лента для индикации занимают по одному пину. И ещё
@@ -149,9 +148,8 @@ alt="Photo" /></p>
 прерывание с того же пина, чтобы стартовать чтение <code>ADC</code>.
 Правда без задержки в коде, полностью с аппаратным триггером, у меня
 пока не заработало.</p>
-<p>#attiny #ws2812b #pwm <a
-href="videos/video_16@01-02-2026_18-09-23.mp4">Video:
-videos/video_16@01-02-2026_18-09-23.mp4</a></p>
+<p><a href="videos/video_16@01-02-2026_18-09-23.mp4">Видео · Управление
+ШИМ с клавиатуры</a></p>
 <hr />
 <p>← <a href="../2026-02-16-Avr/index.html">Таймеры и ШИМ — Fast PWM и
 Phase Correct PWM</a><br />

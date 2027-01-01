@@ -1,12 +1,11 @@
 ---
-title: "Gdb"
+title: "Шпаргалка по GDB"
 date: 2026-02-13
 author: Eugene
 tags: ['cheatsheet', 'gdb']
-summary: "*12:09* **GDB cheat sheet** Будет пополняться по мере необходимости Для дебага лучше собирать без оптимизаций и с выводом отладочной информации - запуск в дебаггере - подключиться к запущенному про..."
+summary: "Как запустить программу под отладчиком, подключиться к процессу, поставить условную точку останова и отследить изменение переменной."
 ---
 
-*12:09*  
 **GDB cheat sheet**
 
 Будет пополняться по мере необходимости
@@ -54,6 +53,8 @@ summary: "*12:09* **GDB cheat sheet** Будет пополняться по м�
 `info locals` - локальные переменные
 
 `tui enable` - псевдографический интерфейс 😱
+
+![](images/photo_67@13-02-2026_12-09-56.jpg){alt="Отладчик и исходный код в терминале"}
 
 **print == Evaluate**
 
@@ -119,10 +120,7 @@ $1 = {
 ```
 
 **Альтернативные шпаргалки**
-[https://hybras.gitlab.io/page/gdb/](https://hybras.gitlab.io/page/gdb/)
-[https://habr.com/ru/articles/535960/](https://habr.com/ru/articles/535960/)
-[https://darkdust.net/files/GDB%20Cheat%20Sheet.pdf](https://darkdust.net/files/GDB%20Cheat%20Sheet.pdf)
-[https://cs.brown.edu/courses/cs033/docs/guides/gdb.pdf](https://cs.brown.edu/courses/cs033/docs/guides/gdb.pdf)
-
-#gdb #cheatsheet
-![Photo](images/photo_67@13-02-2026_12-09-56.jpg)
+[Справочник по GDB](https://hybras.gitlab.io/page/gdb/)
+[Статья о GDB на Хабре](https://habr.com/ru/articles/535960/)
+[GDB Cheat Sheet (PDF)](https://darkdust.net/files/GDB%20Cheat%20Sheet.pdf)
+[Руководство по GDB от Brown University (PDF)](https://cs.brown.edu/courses/cs033/docs/guides/gdb.pdf)

@@ -9,7 +9,7 @@ summary: "Глубокое копирование массива, правило
 
 ## Часть №2 Правило трех
 
-[https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6](https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6)
+[Пример на GitHub Gist](https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6)
 
 Итак, у нас есть класс для управления памятью с помощью RAII паттерна.
 
@@ -34,9 +34,9 @@ Aborted (core dumped)
 ```
 
 По этой причине сформулировано "правило трех" (на самом деле - правило пяти, но об этом позже).
-[https://en.cppreference.com/w/cpp/language/rule_of_three.html](https://en.cppreference.com/w/cpp/language/rule_of_three.html)
+[Правило трёх на cppreference](https://en.cppreference.com/w/cpp/language/rule_of_three.html)
 
-Если определен деструктор - скорее всего, также нужно определить конструктор копирования ([https://en.cppreference.com/w/cpp/language/copy_constructor.html](https://en.cppreference.com/w/cpp/language/copy_constructor.html)) и оператор копирования ([https://en.cppreference.com/w/cpp/language/as_operator.html](https://en.cppreference.com/w/cpp/language/as_operator.html)). Итого 3!
+Если определен деструктор - скорее всего, также нужно определить конструктор копирования ([Конструктор копирования](https://en.cppreference.com/w/cpp/language/copy_constructor.html)) и оператор копирования ([Оператор копирующего присваивания](https://en.cppreference.com/w/cpp/language/as_operator.html)). Итого 3!
 Копирование в таких классах должно быть "глубоким", с выделением нового блока памяти и копированием всех данных.
 
 ```c++
@@ -71,7 +71,7 @@ Aborted (core dumped)
 
 Теперь класс ведет себя корректно при присваивании и копировании. Однако мы получаем лишние копирования в ситуациях, когда задействованы "временные" короткоживущие объекты.
 
-Это должно было быть начало части 3, но я подзастрял с демонстрацией лишних копирований. Оказалось, что добиться их не так просто из-за оптимизаций, избегающих копирования - copy elision ([https://en.cppreference.com/w/cpp/language/copy_elision.html](https://en.cppreference.com/w/cpp/language/copy_elision.html))
+Это должно было быть начало части 3, но я подзастрял с демонстрацией лишних копирований. Оказалось, что добиться их не так просто из-за оптимизаций, избегающих копирования - copy elision ([Copy elision на cppreference](https://en.cppreference.com/w/cpp/language/copy_elision.html))
 
 Я хотел продемострировать лишнее копирование, добавив оператор `+`, объединяющий два массива, а также добавив логирование в конструктор копирования и оператор копирующего присваивания:
 ```c
