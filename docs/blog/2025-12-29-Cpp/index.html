@@ -57,44 +57,57 @@ unique_ptr и shared_ptr</a></li>
 <h2 id="выделение-и-освобождение-памяти">Выделение и освобождение
 памяти</h2>
 <p>Вместо функций <code>malloc</code> и <code>calloc</code> в C++ для
-выделения памяти используются выражения <code>new</code> и
-<code>new[]</code> (<a
-href="https://en.cppreference.com/w/cpp/memory/new/operator_new.html">operator_new</a>).
-Если не вдаваться в подробности (которых я толком пока не знаю), то
-можно думать о new как о malloc + вызов конструктора (инициализация).
-new можно переопределять как глобально, так и на уровне класса.</p>
-<p>Вместо функции free используются выражения <code>delete</code> и
-<code>delete[]</code> (<a
-href="https://en.cppreference.com/w/cpp/language/delete.html">delete</a>).
-Опять же (очень упрощенно) можно его представить в виде пары вызовов -
-деструктор + free.</p>
-<p>В C++ появляются конструкторы и деструкторы (<a
-href="https://en.cppreference.com/w/cpp/language/destructor.html">destructor</a>),
-с помощью которых можно инициализировать struct/class, а также “прибрать
-за собой”.</p>
+выделения памяти используются выражения <a
+href="https://en.cppreference.com/w/cpp/language/new.html"><code>new</code>
+и <code>new[]</code></a>.</p>
+<p>Если не вдаваться в подробности (которых я толком пока не знаю), то
+можно думать о <code>new</code> как о <code>malloc</code> + вызов
+конструктора (инициализация).</p>
+<p>Вместо функции <code>free</code> используются выражения <a
+href="https://en.cppreference.com/w/cpp/language/delete.html"><code>delete</code>
+и <code>delete[]</code></a>. Опять же (очень упрощённо),
+<code>delete</code> можно представить в виде пары вызовов — деструктор +
+<code>free</code>.</p>
+<p>В выражении <code>new T</code> за выделение памяти отвечает функция
+<a
+href="https://en.cppreference.com/w/cpp/memory/new/operator_new.html"><code>operator new</code></a>,
+а за освобождение памяти в <code>delete</code> — <a
+href="https://en.cppreference.com/w/cpp/memory/new/operator_delete.html"><code>operator delete</code></a>.
+Именно эти функции можно заменить глобально или определить для
+конкретного класса. Для массивов есть своя пара —
+<code>operator new[]</code> и <code>operator delete[]</code>.</p>
+<p>В C++ появляются конструкторы и <a
+href="https://en.cppreference.com/w/cpp/language/destructor.html">деструкторы</a>,
+с помощью которых можно инициализировать объекты <code>struct</code> и
+<code>class</code>, а также «прибрать за собой».</p>
 <p>Очень важная особенность: стандарт гарантирует, что деструктор будет
 вызван при выходе из области видимости объекта!</p>
 <p>Это важно, поскольку, в отличие от C, в плюсах появляются исключения,
-и просто освободить память при выходе из функции уже не получится.</p>
+и просто написать <code>delete</code> в конце функции уже недостаточно —
+до него выполнение может и не дойти.</p>
 <pre><code>A destructor is a special member function that is called when the lifetime of an object ends.
 The purpose of the destructor is to free the resources that the object may have acquired during its lifetime.</code></pre>
+<p><strong>Примечание.</strong> Здесь речь о локальных объектах с
+автоматическим временем хранения, конструктор которых успешно
+завершился. При <a href="https://eel.is/c++draft/except.ctor">раскрутке
+стека</a> из-за исключения такие объекты тоже уничтожаются.</p>
 <h2 id="raii">RAII</h2>
-<p>На этих гарантиях основан паттерн RAII (<a
-href="https://en.cppreference.com/w/cpp/language/raii.html">raii</a>).</p>
-<p>Расшифровывается как Resource Acquisition Is Initialization -
-получение ресурса это инициализация (видимо инициализация объекта).
-Альтернативное название: SBRM (Scope‑Bound Resource Management) -
-управление ресурсами с помощью области видимости.</p>
-<p>Если нам важно не забыть про ресурс (память в данном случае) - мы
+<p>На этих гарантиях основан паттерн <a
+href="https://en.cppreference.com/w/cpp/language/raii.html">RAII</a>.</p>
+<p>Расшифровывается как Resource Acquisition Is Initialization —
+«получение ресурса — это инициализация» (видимо, инициализация объекта).
+Альтернативное название — SBRM (Scope‑Bound Resource Management), или
+«управление ресурсами с помощью области видимости».</p>
+<p>Если нам важно не забыть про ресурс (память в данном случае), мы
 привязываем его к некоторому объекту.</p>
 <ul>
-<li>Храним указатель на ресурс внутри объекта</li>
-<li>Память выделяем в конструкторе</li>
-<li>Освобождаем в деструкторе</li>
+<li>Храним указатель на ресурс внутри объекта.</li>
+<li>Память выделяем в конструкторе.</li>
+<li>Освобождаем в деструкторе.</li>
 </ul>
 <p>При этом сам объект мы создаем на стеке. И при выходе из области
-видимости объекта память (или другой ресурс) освободится даже если выход
-произошел из-за исключения.</p>
+видимости объекта память (или другой ресурс) освободится, даже если
+выход произошел из-за исключения.</p>
 <p><a
 href="https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/6a5558956875524b2b16eb3df94b41d62e2d26eb">Gist</a></p>
 <div class="sourceCode" id="cb2"><pre
@@ -144,6 +157,16 @@ entering block 2
     constructor call for object 2
     destructor call for object 2
 catch block 2</code></pre>
+<p><strong>Примечание.</strong> В примере <code>throw</code> стоит после
+создания <code>object 2</code>. Поэтому в выводе
+<code>destructor call for object 2</code> появляется раньше
+<code>catch block 2</code>.</p>
+<p>А что, если исключение вылетит в самом конструкторе? Например, при
+выводе в <code>cout</code> сразу после <code>new int[100]</code>. По
+умолчанию <a href="https://eel.is/c++draft/basic.ios.cons">исключения
+при ошибках потока отключены</a>, но их можно включить. Если вывод
+выбросит исключение, конструктор не завершится, <code>~RAII()</code> не
+вызовется и выделенная под массив память утечёт.</p>
 <hr />
 <p><a href="../../series/cpp-memory.html">Оглавление серии</a><br />
 <a href="../2025-12-30-Cpp/index.html">Правило трёх и лишние
