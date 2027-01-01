@@ -1,18 +1,44 @@
-# Weblog index
+---
+pagetitle: Евгений Бакин — блог о программировании и электронике
+lang: ru
+---
 
-Welcome to my weblog. Here you'll find technical articles, project updates, and miscellaneous thoughts.
+::: {.intro}
+# Евгений Бакин
 
-**[Рубрики блога](topics/index.html)**
+Backend-разработчик в Яндексе.
 
-**Проекты** · [Тетрис на AVR](projects/tetris-avr.html) · [Новогодняя гирлянда](projects/garland.html)
+Заметки о C++, микроконтроллерах и электронике. От первой мигалки на STM32 до поилки для кота.
+:::
 
-**Серии** · [ATtiny13A на практике](series/attiny13a.html) · [STM32 с нуля](series/stm32.html) · [Прерывания в STM32](series/stm32-interrupts.html) · [Управление памятью в C++](series/cpp-memory.html)
+::: {.directory}
+::: {#series}
+## Серии
+
+- [ATtiny13A на практике](series/attiny13a.html)
+- [STM32 с нуля](series/stm32.html)
+- [Прерывания в STM32](series/stm32-interrupts.html)
+- [Управление памятью в C++](series/cpp-memory.html)
+:::
+
+::: {#projects}
+## Проекты
+
+- [Тетрис на AVR](projects/tetris-avr.html)
+- [Новогодняя гирлянда](projects/garland.html)
+:::
+
+::: {#articles}
+## Статьи об ATtiny13A
+
+[Распиновка](attiny13a/index.html) · [Timer0](attiny13a/timer.html) · [ШИМ](attiny13a/pwm.html)
+:::
+:::
 
 <!-- BLOG_POSTS_START -->
 <!-- Generated content will be inserted here -->
 <!-- BLOG_POSTS_END -->
 
-## Other Content
+[К началу страницы](#top)
 
-- [ATtiny13A Articles](attiny13a/index.html)
-- [Resume](resume/index.html)
+<script src="tags.js" defer></script>

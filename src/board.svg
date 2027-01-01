@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="228" height="152" viewBox="0 0 228 152" fill="none">
+  <defs>
+    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="1" fill="#d2dfed"/>
+    </pattern>
+    <g id="pad" stroke="#1b69af" stroke-width="2">
+      <circle r="4" fill="white"/>
+    </g>
+    <g id="pin" stroke="#153552" stroke-width="1.5" fill="#d8e5f1">
+      <path d="M-5 0v-12h10V0z"/>
+      <path d="M-5 -7H5"/>
+    </g>
+    <g id="pins">
+      <use href="#pin" x="78"/><use href="#pin" x="102"/>
+      <use href="#pin" x="126"/><use href="#pin" x="150"/>
+    </g>
+  </defs>
+  <rect x="0" y="0" width="228" height="152" fill="url(#grid)"/>
+  <g stroke="#1b69af" stroke-width="2" stroke-linejoin="round">
+    <path d="M78 42 60 24H30M102 42V18M126 42V30L138 18H174M150 42H174L192 60H212"/>
+    <path d="M78 110 60 128H30M102 110V136M126 110V124L138 136H174"/>
+    <path d="M66 74H48L30 92H15M162 74H187" stroke="#92b9db"/>
+    <path d="M150 110H180L200 90V74" stroke="#008778"/>
+  </g>
+  <use href="#pad" x="30" y="24"/><use href="#pad" x="102" y="18"/>
+  <use href="#pad" x="174" y="18"/><use href="#pad" x="212" y="60"/>
+  <use href="#pad" x="15" y="92"/><use href="#pad" x="30" y="128"/>
+  <use href="#pad" x="102" y="136"/><use href="#pad" x="174" y="136"/>
+  <circle cx="200" cy="74" r="12" fill="#c6f4e8"/>
+  <circle cx="200" cy="74" r="6" fill="#10bd93" stroke="#007961" stroke-width="2"/>
+  <use href="#pins" y="48"/><use href="#pins" transform="translate(0 104) scale(1 -1)"/>
+  <rect x="60" y="46" width="108" height="60" rx="6" fill="#142e49"/>
+  <rect x="64" y="50" width="100" height="50" rx="4" fill="#214361"/>
+  <circle cx="71" cy="57" r="2.6" fill="#b5cce2"/>
+  <path d="M78 84H90V66H109V84H128V66H147V84H152" stroke="#69e8c1" stroke-width="3" stroke-linejoin="round"/>
+</svg>
