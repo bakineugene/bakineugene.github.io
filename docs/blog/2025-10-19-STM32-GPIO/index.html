@@ -58,14 +58,34 @@ CMSIS</a></li>
 href="https://github.com/bakineugene/stm32-blink/">stm32-blink</a>.
 Задача — помигать встроенным в Blue Pill светодиодом на выводе PC13 и
 понять, откуда в коде взялись все эти шестнадцатеричные числа.</p>
+<h2 id="как-найти-документацию">Как найти документацию</h2>
+<p>Для начала нужны два документа. Если сайт ST не открывается, вот
+запросы, которые можно скопировать в поисковик. В конце каждого добавил
+<code>-site:st.com</code>, чтобы исключить из выдачи ссылки на этот
+домен.</p>
+<p><strong><a
+href="https://www.st.com/resource/en/datasheet/stm32f103c6.pdf#page=11">Datasheet
+на STM32F103x4/x6</a></strong> — объём памяти, распиновка и
+электрические характеристики. Для STM32F103C6 ищем именно
+<code>STM32F103x6</code>. Буква <code>x</code> в названии документа
+стоит на месте буквы <code>C</code>.</p>
+<pre class="text"><code>STM32F103x6 &quot;DocID15060&quot; filetype:pdf -site:st.com</code></pre>
+<p><strong><a
+href="https://www.st.com/resource/en/reference_manual/rm0008-.pdf">Reference
+manual RM0008</a></strong> — описание периферии и регистров сразу для
+нескольких семейств микроконтроллеров.</p>
+<pre class="text"><code>STM32F103 &quot;RM0008&quot; &quot;Rev 21&quot; filetype:pdf -site:st.com</code></pre>
+<p>Номера страниц в статье даны для <strong>DocID15060 Rev 7</strong> и
+<strong>RM0008 Rev 21</strong>. Номер и редакцию можно сверить внизу
+первой страницы PDF.</p>
+<p>Если попалась другая редакция, проще искать внутри PDF через
+<code>Ctrl+F</code>. В даташите пригодятся <code>Device overview</code>
+и <code>PC13 to PC15</code>, а в RM0008 — <code>Memory map</code>,
+<code>RCC_APB2ENR</code>, <code>GPIOx_CRH</code> и
+<code>GPIOx_ODR</code>. Для STM32F103 выбираем описание RCC в главе 7. В
+главе 8 встречается тот же <code>RCC_APB2ENR</code>, но она относится к
+STM32F105 и STM32F107.</p>
 <h2 id="карта-памяти">Карта памяти</h2>
-<p>Есть <a
-href="https://www.st.com/resource/en/datasheet/stm32f103c6.pdf#page=11">datasheet
-на STM32F103x4/x6, DocID15060 Rev 7</a>, а есть <a
-href="https://www.st.com/resource/en/reference_manual/rm0008-.pdf">reference
-manual RM0008 Rev 21</a>.</p>
-<p>За описанием регистров идём в RM0008. А за спецификой конкретной
-модели сам RM отправляет нас в datasheet.</p>
 <p>Здесь и дальше пример для <strong>STM32F103C6</strong>. В <a
 href="https://github.com/bakineugene/stm32-blink/blob/master/blinky-no-lib/src/linker.ld"><code>linker.ld</code>
 из репозитория</a> указаны 64 КБ Flash и 20 КБ SRAM. У C6 — 32 КБ и 10
@@ -129,12 +149,12 @@ alt="RCC_APB2ENR, бит 4 — IOPCEN (RM0008 Rev 21, стр. 113)" /></a>
 RCC. Получаем адрес <code>0x40021000 + 0x18 = 0x40021018</code>. А вот
 <code>4</code> — уже номер бита <code>IOPCEN</code> внутри этого
 регистра. Нумерация начинается с нуля.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdint.h&gt;</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_BASE </span><span class="bn">0x40021000</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_APB2ENR </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span>RCC_BASE<span class="pp"> </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x18</span><span class="op">))</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_IOPCEN </span><span class="op">(</span><span class="dv">1</span><span class="bu">U</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> </span><span class="dv">4</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>RCC_APB2ENR <span class="op">|=</span> RCC_IOPCEN<span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdint.h&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_BASE </span><span class="bn">0x40021000</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_APB2ENR </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span>RCC_BASE<span class="pp"> </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x18</span><span class="op">))</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#define RCC_IOPCEN </span><span class="op">(</span><span class="dv">1</span><span class="bu">U</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> </span><span class="dv">4</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>RCC_APB2ENR <span class="op">|=</span> RCC_IOPCEN<span class="op">;</span></span></code></pre></div>
 <p>Операция <code>|=</code> устанавливает бит 4 в единицу, сохраняя
 остальные биты. Всё, тактирование GPIOC включено.</p>
 <h2 id="настройка-pc13">Настройка PC13</h2>
@@ -203,10 +223,10 @@ decoding="async" loading="lazy" width="678" height="236"
 alt="Начало блока GPIOC по адресу 0x40011000" /></a>
 <figcaption>Начало блока GPIOC по адресу 0x40011000</figcaption>
 </figure>
-<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_BASE </span><span class="bn">0x40011000</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_CRH </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x04</span><span class="op">))</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_ODR </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x0C</span><span class="op">))</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC13 </span><span class="op">(</span><span class="dv">1</span><span class="bu">U</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> </span><span class="dv">13</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_BASE </span><span class="bn">0x40011000</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_CRH </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x04</span><span class="op">))</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_ODR </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x0C</span><span class="op">))</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC13 </span><span class="op">(</span><span class="dv">1</span><span class="bu">U</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> </span><span class="dv">13</span><span class="op">)</span></span></code></pre></div>
 <figure>
 <a href="../2025-10-18-Cpp/images/photo_43@20-10-2025_23-09-02.jpg"
 class="photo" title="Увеличить"><img
@@ -233,8 +253,8 @@ href="https://www.st.com/resource/en/reference_manual/rm0008-.pdf#page=161">та
 тока тоже нельзя. См. <a
 href="https://www.st.com/resource/en/datasheet/stm32f103c6.pdf#page=28">DocID15060
 Rev 7, стр. 28, примечание 5</a>.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">&amp;=</span> <span class="bn">0xFF0FFFFF</span><span class="op">;</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">|=</span> <span class="bn">0x00200000</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">&amp;=</span> <span class="bn">0xFF0FFFFF</span><span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">|=</span> <span class="bn">0x00200000</span><span class="op">;</span></span></code></pre></div>
 <p>После сброса в <code>GPIOC_CRH</code> лежит <code>0x44444444</code>.
 Первой строкой обнуляем четыре бита PC13 и получаем
 <code>0x44044444</code>. Второй записываем на их место двойку —
@@ -275,13 +295,13 @@ Rev 7, стр. 28, примечание 5</a>.</p>
 Тогда ток потечёт от плюса питания через резистор и светодиод в PC13.
 Поэтому <strong>ноль в бите 13 зажигает светодиод, а единица
 гасит</strong>.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    GPIOC_ODR <span class="op">|=</span> GPIOC13<span class="op">;</span>   <span class="co">// Гасим светодиод</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">500000</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{}</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    GPIOC_ODR <span class="op">&amp;=</span> <span class="op">~</span>GPIOC13<span class="op">;</span>  <span class="co">// Зажигаем светодиод</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">500000</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{}</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    GPIOC_ODR <span class="op">|=</span> GPIOC13<span class="op">;</span>   <span class="co">// Гасим светодиод</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">500000</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{}</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    GPIOC_ODR <span class="op">&amp;=</span> <span class="op">~</span>GPIOC13<span class="op">;</span>  <span class="co">// Зажигаем светодиод</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">500000</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{}</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <blockquote>
 <p><strong>Примечание.</strong> В <a
 href="https://github.com/bakineugene/stm32-blink/blob/master/blinky-no-lib/src/main.c">исходном

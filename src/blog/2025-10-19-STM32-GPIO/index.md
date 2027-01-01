@@ -9,11 +9,27 @@ summary: "Карта памяти STM32F103C6, тактирование GPIOC и
 
 Разбираюсь с кодом инициализации STM32. Форкнул репозиторий [stm32-blink](https://github.com/bakineugene/stm32-blink/). Задача — помигать встроенным в Blue Pill светодиодом на выводе PC13 и понять, откуда в коде взялись все эти шестнадцатеричные числа.
 
+## Как найти документацию
+
+Для начала нужны два документа. Если сайт ST не открывается, вот запросы, которые можно скопировать в поисковик. В конце каждого добавил `-site:st.com`, чтобы исключить из выдачи ссылки на этот домен.
+
+**[Datasheet на STM32F103x4/x6](https://www.st.com/resource/en/datasheet/stm32f103c6.pdf#page=11)** — объём памяти, распиновка и электрические характеристики. Для STM32F103C6 ищем именно `STM32F103x6`. Буква `x` в названии документа стоит на месте буквы `C`.
+
+```text
+STM32F103x6 "DocID15060" filetype:pdf -site:st.com
+```
+
+**[Reference manual RM0008](https://www.st.com/resource/en/reference_manual/rm0008-.pdf)** — описание периферии и регистров сразу для нескольких семейств микроконтроллеров.
+
+```text
+STM32F103 "RM0008" "Rev 21" filetype:pdf -site:st.com
+```
+
+Номера страниц в статье даны для **DocID15060 Rev 7** и **RM0008 Rev 21**. Номер и редакцию можно сверить внизу первой страницы PDF.
+
+Если попалась другая редакция, проще искать внутри PDF через `Ctrl+F`. В даташите пригодятся `Device overview` и `PC13 to PC15`, а в RM0008 — `Memory map`, `RCC_APB2ENR`, `GPIOx_CRH` и `GPIOx_ODR`. Для STM32F103 выбираем описание RCC в главе 7. В главе 8 встречается тот же `RCC_APB2ENR`, но она относится к STM32F105 и STM32F107.
+
 ## Карта памяти
-
-Есть [datasheet на STM32F103x4/x6, DocID15060 Rev 7](https://www.st.com/resource/en/datasheet/stm32f103c6.pdf#page=11), а есть [reference manual RM0008 Rev 21](https://www.st.com/resource/en/reference_manual/rm0008-.pdf).
-
-За описанием регистров идём в RM0008. А за спецификой конкретной модели сам RM отправляет нас в datasheet.
 
 Здесь и дальше пример для **STM32F103C6**. В [`linker.ld` из репозитория](https://github.com/bakineugene/stm32-blink/blob/master/blinky-no-lib/src/linker.ld) указаны 64 КБ Flash и 20 КБ SRAM. У C6 — 32 КБ и 10 КБ соответственно (таблица 2, стр. 11). Поэтому для C6 блок `MEMORY` выглядит так.
 
