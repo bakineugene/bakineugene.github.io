@@ -56,20 +56,19 @@ CMSIS</a></li>
 </div>
 <p>Сегодня в качестве эксперимента попробовал перенести <a
 href="../2025-12-12-Stm32/index.html">мигалку на HAL с STM32F1</a> на
-STM32G0. А что, если просто заменить репозитории HAL и CMSIS на
-соответствующие версии для G0?</p>
+STM32G0 простой заменой репозиториев HAL и CMSIS на соответствующие
+версии для G0.</p>
 <p>Фокус не особо удался. Всё-таки надо читать документацию 😅</p>
-<p>Во-первых, в <a
-href="https://github.com/STMicroelectronics/cmsis-device-g0/tree/f484fe852535f913a02ee79787eafa74dd7f9488/Source/Templates/gcc">той
-версии CMSIS для G0, которую я использовал</a>, почему-то есть стартовые
-файлы, а скрипта линкера нет.</p>
+<p>Во-первых, для G0 почему-то не положили в <a
+href="https://github.com/STMicroelectronics/cmsis-device-g0/tree/f484fe852535f913a02ee79787eafa74dd7f9488/Source/Templates/gcc">CMSIS</a>
+скрипт линкера для GCC.</p>
 <p>Во-вторых, файлы с настройками всё же существенно отличаются.
 Например, в обоих проектах тактирование идёт от внутреннего генератора
 HSI. Но в <code>SystemClock_Config()</code> для G0 появился делитель
 <code>HSIDiv</code>, а отдельная настройка <code>APB2CLKDivider</code>,
 которая была в F1, исчезла.</p>
-<p>Сгенерировал проект в CubeMX и почистил по аналогии с предыдущим. Вот
-что в итоге получилось.</p>
+<p>Сгенерировал проект в CubeMX и почистил по аналогии с предыдущим (<a
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink#readme">stm32-g0-cubemx-hal-blink</a>).</p>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -123,15 +122,6 @@ href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink">STM32G0</a></th>
 </tr>
 </tbody>
 </table>
-<p>Кстати, в <a
-href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/blob/main/blink_g.ioc">blink_g.ioc</a>
-остался PA7, а в <a
-href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/blob/main/src/main.c">main.c</a>
-— PA8. Насколько помню, я тогда экспериментировал с выводами, потому что
-не мог понять, к какому из них подключён встроенный светодиод.</p>
-<p><a
-href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink#readme">Как
-собрать и прошить мигалку на STM32G0</a></p>
 <p><a href="videos/video_11@14-12-2025_00-31-25.mp4"
 class="video-link"><span class="video-poster"><img
 src="videos/video_11@14-12-2025_00-31-25.poster.webp" decoding="async"
