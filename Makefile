@@ -7,7 +7,9 @@ OUT_HTML = $(patsubst src/%.md,docs/%.html,$(SRC_MD))
 CSS_SRC := style.css
 CSS_DST := docs/style.css
 
-CSS := /style.css
+SYNTAX_CSS := docs/syntax.css
+# Keep Pandoc's highlighted spans, but omit its inline token styles.
+PANDOC_CSS := -V highlighting-css= --css=/syntax.css --css=/style.css
 
 # Site root URL for absolute navigation links
 # Can be overridden via environment variable: SITE_ROOT_URL=https://bakineugene.github.io/
@@ -46,14 +48,16 @@ $(CSS_DST): $(CSS_SRC)
 	@mkdir -p docs
 	cp $(CSS_SRC) $(CSS_DST)
 
-# Convert markdown to HTML (depends on generated index)
-docs/index.html: src/index.md style.css md-to-html-links.lua series.lua $(wildcard src/series/*.md src/projects/*.md)
-	@mkdir -p $(dir $@)
-	pandoc $< -o $@ -s --css=$(CSS) --lua-filter=md-to-html-links.lua --lua-filter=series.lua --lua-filter=add-navigation.lua $(PANDOC_SITE_ROOT_VAR)
+# A fenced block makes Pandoc populate the highlighting-css template variable.
+$(SYNTAX_CSS): scripts/highlighting.html Makefile
+	@mkdir -p docs
+	@printf '%s\n' '~~~c' 'int x;' '~~~' | pandoc -f markdown -t html5 -M title=syntax --template=$< -o $@.tmp
+	@test -s $@.tmp && mv $@.tmp $@
 
-docs/%.html: src/%.md series.lua src/topics/index.md $(wildcard src/series/*.md src/projects/*.md) | $(CSS_DST)
+# Convert markdown to HTML (including the generated homepage).
+docs/%.html: src/%.md Makefile md-to-html-links.lua add-navigation.lua series.lua src/topics/index.md $(wildcard src/series/*.md src/projects/*.md) | $(CSS_DST) $(SYNTAX_CSS)
 	@mkdir -p $(dir $@)
-	pandoc $< -o $@ -s --css=$(CSS) --lua-filter=md-to-html-links.lua --lua-filter=series.lua --lua-filter=add-navigation.lua $(PANDOC_SITE_ROOT_VAR)
+	pandoc $< -o $@ -s $(PANDOC_CSS) --lua-filter=md-to-html-links.lua --lua-filter=series.lua --lua-filter=add-navigation.lua $(PANDOC_SITE_ROOT_VAR)
 
 # The submodule already tracks the generated resume. Keep ordinary builds offline.
 resume-site:
