@@ -27,7 +27,6 @@ title: Рубрики блога
 - [Диаграммы из текста — PlantUML, D2 и Mermaid](../blog/2025-08-24-Documentation/index.html)
 - [Системный буфер обмена в Vim](../blog/2025-09-15-Vim/index.html)
 - [Шпаргалка по GDB](../blog/2026-02-13-Gdb/index.html)
-- [SourceCraft и подключение моделей в VS Code](../blog/2025-12-04-Ai/index.html)
 
 ## Микроконтроллеры и проекты {#mcu}
 
