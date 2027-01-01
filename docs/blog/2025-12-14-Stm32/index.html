@@ -54,14 +54,84 @@ CMSIS</a></li>
 </ol>
 </details>
 </div>
-<p>Сегодня в качестве эксперимента попробовал получить из HAL проекта
-одного семейства (F1) stm32 проект для другого семейства (G0) stm32
-простой заменой репозиториев hal и cmsis на соответствующие версии</p>
-<p>Фокус не особо удался. Все таки надо читать документацию 😅</p>
-<p>Во-первых, для G0 почему-то не положили скрипт линкера в cmsis
-Во-вторых, файлы с настройками все же существенно отличаются.</p>
-<p>Сгенерировал проект в CubeMX и почистил по аналогии с предыдущим (<a
-href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/">stm32-g0-cubemx-hal-blink</a>)</p>
+<p>Сегодня в качестве эксперимента попробовал перенести <a
+href="../2025-12-12-Stm32/index.html">мигалку на HAL с STM32F1</a> на
+STM32G0. А что, если просто заменить репозитории HAL и CMSIS на
+соответствующие версии для G0?</p>
+<p>Фокус не особо удался. Всё-таки надо читать документацию 😅</p>
+<p>Во-первых, в <a
+href="https://github.com/STMicroelectronics/cmsis-device-g0/tree/f484fe852535f913a02ee79787eafa74dd7f9488/Source/Templates/gcc">той
+версии CMSIS для G0, которую я использовал</a>, почему-то есть стартовые
+файлы, а скрипта линкера нет.</p>
+<p>Во-вторых, файлы с настройками всё же существенно отличаются.
+Например, в обоих проектах тактирование идёт от внутреннего генератора
+HSI. Но в <code>SystemClock_Config()</code> для G0 появился делитель
+<code>HSIDiv</code>, а отдельная настройка <code>APB2CLKDivider</code>,
+которая была в F1, исчезла.</p>
+<p>Сгенерировал проект в CubeMX и почистил по аналогии с предыдущим. Вот
+что в итоге получилось.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink">STM32F1</a></th>
+<th style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink">STM32G0</a></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Микроконтроллер</td>
+<td style="text-align: left;">STM32F103C6</td>
+<td style="text-align: left;">STM32G030F6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ядро</td>
+<td style="text-align: left;">Cortex-M3</td>
+<td style="text-align: left;">Cortex-M0+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Флаг GCC</td>
+<td style="text-align: left;"><code>-mcpu=cortex-m3</code></td>
+<td style="text-align: left;"><code>-mcpu=cortex-m0plus</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Макрос устройства</td>
+<td style="text-align: left;"><code>STM32F103x6</code></td>
+<td style="text-align: left;"><code>STM32G030xx</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Стартовый файл</td>
+<td style="text-align: left;"><code>startup_stm32f103x6.s</code></td>
+<td style="text-align: left;"><code>startup_stm32g030xx.s</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Скрипт линкера</td>
+<td style="text-align: left;">Из CMSIS</td>
+<td style="text-align: left;">Сгенерирован CubeMX</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Вывод, который переключает код</td>
+<td style="text-align: left;">PC13</td>
+<td style="text-align: left;">PA8</td>
+</tr>
+</tbody>
+</table>
+<p>Кстати, в <a
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/blob/main/blink_g.ioc">blink_g.ioc</a>
+остался PA7, а в <a
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/blob/main/src/main.c">main.c</a>
+— PA8. Насколько помню, я тогда экспериментировал с выводами, потому что
+не мог понять, к какому из них подключён встроенный светодиод.</p>
+<p><a
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink#readme">Как
+собрать и прошить мигалку на STM32G0</a></p>
 <p><a href="videos/video_11@14-12-2025_00-31-25.mp4"
 class="video-link"><span class="video-poster"><img
 src="videos/video_11@14-12-2025_00-31-25.poster.webp" decoding="async"
