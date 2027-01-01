@@ -31,12 +31,16 @@ const count = document.createElement('span');
 count.setAttribute('aria-live', 'polite');
 heading.append(count, select, reset);
 
+// Keep links from the first preview usable after normalizing the post metadata.
+const aliases = new Map([['attiny', 'attiny13a'], ['timer', 'timers'], ['interrupt', 'interrupts']]);
+
 function filterFeed() {
   let name = '';
   if (location.hash.startsWith('#tag/')) {
-    try { name = decodeURIComponent(location.hash.slice(5)); }
+    try { name = decodeURIComponent(location.hash.slice(5)).toLowerCase(); }
     catch { name = ''; }
   }
+  name = aliases.get(name) || name;
   if (!counts.has(name)) name = '';
   select.value = name;
   reset.hidden = !name;

@@ -2,7 +2,7 @@
 title: "Земляные петли и рябь на мониторе"
 date: 2025-08-16
 author: Eugene
-tags: ['ground_loop']
+tags: ['ground_loop', 'electronics']
 summary: "Поиски причины ряби на старом мониторе, подключённом к ноутбуку через переходник HDMI–VGA."
 ---
 

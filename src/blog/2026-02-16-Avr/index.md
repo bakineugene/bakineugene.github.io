@@ -2,7 +2,7 @@
 title: "ШИМ на AVR. Fast PWM и Phase Correct PWM"
 date: 2026-02-16
 author: Eugene
-tags: ['attiny', 'avr', 'pwm', 'timer']
+tags: ['attiny13a', 'avr', 'pwm', 'timers']
 series: attiny13a
 summary: "Сравнение режимов Fast PWM и Phase Correct PWM на видео."
 ---

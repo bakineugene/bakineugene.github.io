@@ -2,7 +2,7 @@
 title: "Прерывания на AVR и подавление дребезга кнопки"
 date: 2025-12-20
 author: Eugene
-tags: ['attiny', 'avr', 'interrupt', 'interrupts']
+tags: ['attiny13a', 'avr', 'interrupts']
 series: attiny13a
 project: garland
 summary: "Как переключать светодиод по нажатию кнопки и отсекать повторные срабатывания с помощью таймера."

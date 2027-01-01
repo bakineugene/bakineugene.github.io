@@ -2,7 +2,7 @@
 title: "АЦП и клавиатура на делителях напряжения"
 date: 2026-01-31
 author: Eugene
-tags: ['adc', 'attiny', 'pwm', 'ws2812b']
+tags: ['adc', 'attiny13a', 'pwm', 'ws2812b', 'avr']
 series: attiny13a
 summary: "Подключение нескольких кнопок к одному входу АЦП ATtiny13A. Управление ШИМ с индикацией на WS2812B."
 ---
