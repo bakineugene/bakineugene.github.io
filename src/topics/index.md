@@ -18,7 +18,6 @@ title: Рубрики блога
 - [Неявные преобразования типов и explicit](../blog/2025-09-15-Cpp/index.html)
 - [Создание объектов на стеке и emplace_back](../blog/2025-11-04-Cpp/index.html)
 - [Первый модуль C++ и тренер для йоги на Qt](../blog/2025-10-18-Cpp/index.html)
-- [Сбои Qt Creator в Ubuntu](../blog/2025-12-26-Rant/index.html)
 
 Серия · [Управление памятью в C++](../series/cpp-memory.html)
 

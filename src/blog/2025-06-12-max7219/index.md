@@ -4,7 +4,7 @@ date: 2025-06-12
 author: Eugene
 tags: ['avr', 'max7219', 'tetris_c']
 project: tetris-avr
-summary: "Подключение max7219"
+summary: "Как передавать команды по цепочке MAX7219 и обновлять сразу несколько светодиодных матриц."
 ---
 
 [https://github.com/bakineugene/avr_max7219/](https://github.com/bakineugene/avr_max7219/)

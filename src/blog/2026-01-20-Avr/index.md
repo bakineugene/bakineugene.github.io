@@ -1,11 +1,11 @@
 ---
-title: "Avr"
+title: "Работа с EEPROM через AVR-libc"
 date: 2026-01-20
 author: Eugene
 tags: ['attiny', 'avr', 'avrlibc', 'eeprom']
 series: attiny13a
 project: garland
-summary: "*22:53* **AVR EEPROM programming** В AVR-libc есть очень удобная обертка над EEPROM и я поленился досконально разбираться в работе с регистрами."
+summary: "Короткое нажатие меняет цветовой режим гирлянды, длинное сохраняет его в EEPROM."
 ---
 
 *22:53*  

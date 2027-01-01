@@ -1,9 +1,9 @@
 ---
-title: "Tetris C"
+title: "Тетрис на C и SDL2"
 date: 2025-05-18
 tags: ['tetris_c']
 project: tetris-avr
-summary: "Tetris на C / sdl2"
+summary: "Прототип для отладки на компьютере, правила вращения фигур и планы на экран из шести светодиодных матриц."
 ---
 
 ![Тетрис на SDL2](images/photo_3@22-05-2025_23-07-38.jpg)

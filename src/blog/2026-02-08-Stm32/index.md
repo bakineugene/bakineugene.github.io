@@ -1,9 +1,9 @@
 ---
-title: "Stm32"
+title: "Знакомство с STM32 Nucleo"
 date: 2026-02-08
 author: Eugene
 tags: ['nucleo', 'stm32']
-summary: "*11:06* **Nucleo development board** Когда записывался на курс по в списке оборудования были платы Nucleo и Miluino. Я прикупил обе."
+summary: "Первые впечатления после Blue Pill. Встроенный программатор ST-LINK и сравнение схем подключения светодиода на Nucleo и Arduino Uno."
 ---
 
 *11:06*  

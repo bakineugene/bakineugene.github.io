@@ -1,9 +1,9 @@
 ---
-title: "Ai"
+title: "SourceCraft и подключение моделей в VS Code"
 date: 2025-12-04
 author: Eugene
 tags: ['ai']
-summary: "*01:27* btw Можно получить полноценного AI агента с помощью расширения для VSCode () И далее либо подключить дефолтного в sourcecraft () Либо завести одного из доступных в Yandex.Cloud () #ai"
+summary: "Как подключить к расширению Code Assistant модель из SourceCraft или Yandex Cloud."
 ---
 
 *01:27*  
