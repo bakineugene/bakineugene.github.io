@@ -5,8 +5,8 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
-  <meta name="dcterms.date" content="2025-07-26" />
-  <title>Печать крепления для MAX7219</title>
+  <meta name="dcterms.date" content="2025-07-27" />
+  <title>Переход на PrusaSlicer и печать крепления для MAX7219</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -35,9 +35,10 @@ href="/#series">Серии</a><a href="/#projects">Проекты</a><a
 href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 </nav>
 <header id="title-block-header">
-<h1 class="title">Печать крепления для MAX7219</h1>
+<h1 class="title">Переход на PrusaSlicer и печать крепления для
+MAX7219</h1>
 <p class="author">Eugene</p>
-<p class="date">2025-07-26</p>
+<p class="date">2025-07-27</p>
 </header>
 <div>
 <details><summary>Проект · Тетрис на AVR · Запись 5 из 5</summary>
@@ -50,7 +51,8 @@ href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 цепочкой светодиодных матриц</a></li>
 <li><a href="../2025-07-19-Tetris_C/index.html">Вращение у стен,
 предпросмотр и границы игрового поля</a></li>
-<li><strong>Печать крепления для MAX7219</strong></li>
+<li><strong>Переход на PrusaSlicer и печать крепления для
+MAX7219</strong></li>
 </ol>
 <div class="repository-links">
 <a href="https://github.com/bakineugene/tetris_c">Код на GitHub</a> <a
@@ -61,22 +63,27 @@ href="https://github.com/bakineugene/tetris_c#readme">README</a>
 <p><a
 href="https://github.com/bakineugene/tetris_c/commit/b5255109d299202b57873f7449b959c477de1aba">Тетрис
 · коммит b525510</a></p>
+<p>Расчехлил 3D-принтер после длительного простоя.</p>
+<p>Раньше использовал слайсер <a href="https://slic3r.org/">Slic3r</a>,
+но после смены компьютера растерял все свои настройки для Ender 3 v1. А
+с дефолтными он печатает очень плохо.</p>
+<p>Раз уж такое дело — решил попробовать новые слайсеры. Slic3r уже
+давно не обновлялся.</p>
+<p>Выбор пал на <a
+href="https://www.prusa3d.com/page/prusaslicer_424/">PrusaSlicer</a>. В
+нём есть настройки для многих принтеров, и из коробки он печатает
+гораздо лучше, чем Slic3r со всеми моими настройками. А ещё в нём
+поправили некоторые косяки Slic3r.</p>
+<p>Для разогрева напечатал примерочную «посадочную площадку» под одну из
+малых плат MAX7219.</p>
+<p><a
+href="https://github.com/bakineugene/tetris_c/blob/b5255109d299202b57873f7449b959c477de1aba/case/max7219_small_mount.scad">Модель
+крепления в OpenSCAD</a></p>
 <p><a href="images/photo_33@27-07-2025_12-58-58.jpg" class="photo"
 title="Увеличить"><img
 src="images/photo_33@27-07-2025_12-58-58.preview.webp"
 alt="Модель крепления с четырьмя стойками" decoding="async" width="441"
 height="290" /></a></p>
-<p>Расчехлил 3д принтер после длительного простоя. Раньше использовал
-слайсер <a href="https://slic3r.org/">Slic3r</a>, но после смены
-компьютера растерял все свои настройки (Ender 3 v1). А с дефолтными он
-печатает очень плохо. Раз уж такое дело - решил попробовать новые
-слайсеры, Slic3r уже давно не обновлялся. Выбор пал на PrusaSlicer <a
-href="https://www.prusa3d.com/page/prusaslicer_424/">Сайт
-PrusaSlicer</a> и он из коробки (есть настройки для многих принтеров)
-печатает гораздо лучше, чем печатало со всеми моими настройками ранее. А
-также некоторые косяки Slic3r’а поправили.</p>
-<p>Для разогрева напечатал примерочную “посадочную площадку” под одну из
-малых плат max7219</p>
 <p><a href="images/photo_34@27-07-2025_12-58-58.jpg" class="photo"
 title="Увеличить"><img
 src="images/photo_34@27-07-2025_12-58-58.preview.webp"
