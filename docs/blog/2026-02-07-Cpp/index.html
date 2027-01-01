@@ -58,6 +58,8 @@ href="https://en.cppreference.com/w/cpp/memory/weak_ptr.html">std::weak_ptr
 <p>Указатель, не владеющий объектом. “Пара” для Shared Pointer. Объектом
 он не владеет, но на равных с <code>shared_ptr</code> правах владеет
 блоком с метаданными.</p>
+<p><img src="images/photo_60@07-02-2026_10-12-46.jpg"
+alt="Схема связей между объектами и указателями" /></p>
 <p>Учебная имплементация, в которой много чего не хватает: <a
 href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-weak-h-L5">weak.h,
 строка 5</a></p>
@@ -110,8 +112,6 @@ ptr_2 = 456</code></pre>
 будет освобождена. Блок с метаданными нельзя уничтожать пока есть хоть
 один <code>weak_ptr</code>. Если выделить большой кусок памяти через
 <code>make_shared</code> - может быть болезненно.</p>
-<p><img src="images/photo_60@07-02-2026_10-12-46.jpg"
-alt="Схема связей между объектами и указателями" /></p>
 <hr />
 <p>← <a href="../2026-01-24-Cpp/index.html">Кто владеет объектом?
 unique_ptr и shared_ptr</a><br />

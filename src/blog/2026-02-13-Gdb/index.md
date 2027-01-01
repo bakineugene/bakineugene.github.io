@@ -54,6 +54,8 @@ summary: "Как запустить программу под отладчико
 
 `tui enable` - псевдографический интерфейс 😱
 
+![](images/photo_67@13-02-2026_12-09-56.jpg){alt="Отладчик и исходный код в терминале"}
+
 **print == Evaluate**
 
 🤯
@@ -122,5 +124,3 @@ $1 = {
 [Статья о GDB на Хабре](https://habr.com/ru/articles/535960/)
 [GDB Cheat Sheet (PDF)](https://darkdust.net/files/GDB%20Cheat%20Sheet.pdf)
 [Руководство по GDB от Brown University (PDF)](https://cs.brown.edu/courses/cs033/docs/guides/gdb.pdf)
-
-![](images/photo_67@13-02-2026_12-09-56.jpg){alt="Отладчик и исходный код в терминале"}

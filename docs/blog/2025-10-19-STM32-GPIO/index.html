@@ -132,28 +132,28 @@ IOPC_EN</p>
 <pre><code>Для выхода (Output):
 00: Push-Pull - можем подтянуть к земле/питанию
 01: Open-Drain можем подтянуть к земле/подвесить в воздухе</code></pre>
-<figure>
-<img src="../2025-10-18-Cpp/images/photo_44@20-10-2025_23-09-02.jpg"
-alt="Начало блока GPIOC по адресу 0x40011000" />
-<figcaption aria-hidden="true">Начало блока GPIOC по адресу
-0x40011000</figcaption>
-</figure>
-<figure>
-<img src="../2025-10-18-Cpp/images/photo_43@20-10-2025_23-09-02.jpg"
-alt="В регистре CRH поля CNF13 и MODE13 занимают биты 23–20" />
-<figcaption aria-hidden="true">В регистре CRH поля CNF13 и MODE13
-занимают биты 23–20</figcaption>
-</figure>
 <p><a
 href="https://github.com/bakineugene/stm32-blink/blob/master/blinky-no-lib/src/main.c">Исходный
 код мигалки</a></p>
 <p>Мы берем адрес блока регистров GPIOC из таблицы (0x40011000)
 Добавляем оффсет для GPIOx_CRH (0x04) CRH - т.к. там лежат настройки 13
 пина</p>
+<figure>
+<img src="../2025-10-18-Cpp/images/photo_44@20-10-2025_23-09-02.jpg"
+alt="Начало блока GPIOC по адресу 0x40011000" />
+<figcaption aria-hidden="true">Начало блока GPIOC по адресу
+0x40011000</figcaption>
+</figure>
 <div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_BASE </span><span class="bn">0x40011000</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_CRH </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x04</span><span class="op">))</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_ODR </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x0C</span><span class="op">))</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC13 </span><span class="op">(</span><span class="dv">1</span><span class="bu">U</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> </span><span class="dv">13</span><span class="op">)</span></span></code></pre></div>
+<figure>
+<img src="../2025-10-18-Cpp/images/photo_43@20-10-2025_23-09-02.jpg"
+alt="В регистре CRH поля CNF13 и MODE13 занимают биты 23–20" />
+<figcaption aria-hidden="true">В регистре CRH поля CNF13 и MODE13
+занимают биты 23–20</figcaption>
+</figure>
 <div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">&amp;=</span> <span class="bn">0xFF0FFFFF</span><span class="op">;</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">|=</span> <span class="bn">0x00200000</span><span class="op">;</span></span></code></pre></div>
 <p><code>0x2</code> в двоичной записи — <code>0010</code>. Старшие два

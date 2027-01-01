@@ -37,6 +37,8 @@ LSB = Vref / 1024
 
 **Принцип работы**
 
+![](images/photo_59@31-01-2026_23-35-53.jpg){alt="Блок-схема АЦП ATtiny13A"}
+
 На входе в `ADC` (после мультиплексора, если на схеме `attiny13a` смотреть) стоит `Sample & Hold Comparator`.
 Его задача - взять "пробу" (sample) напряжения со входа (с мультиплексора) и удержать его, чтобы можно было производить замеры.
 Внутри стоит небольшой конденсатор (14pF total capacitance including Csh). Как следствие - нужно дать этому конденсатору зарядиться, поэтому LLM предлагает "прогреть" `ADC` выкинув первый замер и взяв только второй. Документация говорит следующее:
@@ -80,8 +82,6 @@ on (ADEN in ADCSRA is set) takes 25 ADC clock cycles in order to initialize the 
 The actual sample-and-hold takes place 1.5 ADC clock cycles after the start of a normal conver-
 sion and 14.5 ADC clock cycles after the start of an first conversion.
 ```
-
-![](images/photo_59@31-01-2026_23-35-53.jpg){alt="Блок-схема АЦП ATtiny13A"}
 
 ---
 

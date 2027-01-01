@@ -65,18 +65,18 @@ stm32cubemx</a>. Инструмента, который позволяет за�
 основе HAL или LL) для любого доступного MCU натыкав нужное в
 графическом интерфейсе. Есть вариант сгенерировать Makefile, который
 сходу работает.</p>
-<p>Получился вот такой проектик. <a
-href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/main/Core/Src/main.c">main.c</a></p>
-<p>Единственный прикол, который я словил - почему то прошивку,
-сгенерированную этим проектом, нужно перезатирать удерживая reset, иначе
-“unable to connect to the target” - пока еще не понял в чем причина.</p>
-<p>P.S. Размер blink прошивки с HAL - 3,5 Кбайт</p>
 <figure>
 <img src="../2025-12-08-Stm32/images/photo_48@08-12-2025_23-49-59.jpg"
 alt="Выбор режима GPIO_Output для PC13 в STM32CubeMX" />
 <figcaption aria-hidden="true">Выбор режима GPIO_Output для PC13 в
 STM32CubeMX</figcaption>
 </figure>
+<p>Получился вот такой проектик. <a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/main/Core/Src/main.c">main.c</a></p>
+<p>Единственный прикол, который я словил - почему то прошивку,
+сгенерированную этим проектом, нужно перезатирать удерживая reset, иначе
+“unable to connect to the target” - пока еще не понял в чем причина.</p>
+<p>P.S. Размер blink прошивки с HAL - 3,5 Кбайт</p>
 <h2 id="декабря.-загрузка-прошивки-без-reset">12 декабря. Загрузка
 прошивки без Reset</h2>
 <p>Немного покопал сгенерированный проект</p>

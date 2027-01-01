@@ -21,6 +21,4 @@ Center Aligned PWM | AVR Phase Correct PWM
 
 [Видео · Демонстрация ШИМ](videos/video_17@17-02-2026_20-38-20.mp4)
 
----
-
 ![](images/photo_68@17-02-2026_20-38-20.jpg){alt="Чёрный автомобиль на дороге"}

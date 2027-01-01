@@ -15,14 +15,14 @@ summary: "Генерация проекта в CubeMX, настройки отл
 
 Сегодня я добрался до Stm32 Cube MX - [ST · stm32cubemx](https://www.st.com/en/development-tools/stm32cubemx.html). Инструмента, который позволяет забутстрапить проект (на основе HAL или LL) для любого доступного MCU натыкав нужное в графическом интерфейсе. Есть вариант сгенерировать Makefile, который сходу работает.
 
+![Выбор режима GPIO_Output для PC13 в STM32CubeMX](../2025-12-08-Stm32/images/photo_48@08-12-2025_23-49-59.jpg)
+
 Получился вот такой проектик.
 [main.c](https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/main/Core/Src/main.c)
 
 Единственный прикол, который я словил - почему то прошивку, сгенерированную этим проектом, нужно перезатирать удерживая reset, иначе "unable to connect to the target" - пока еще не понял в чем причина.
 
 P.S. Размер blink прошивки с HAL - 3,5 Кбайт
-
-![Выбор режима GPIO_Output для PC13 в STM32CubeMX](../2025-12-08-Stm32/images/photo_48@08-12-2025_23-49-59.jpg)
 
 ## 12 декабря. Загрузка прошивки без Reset
 

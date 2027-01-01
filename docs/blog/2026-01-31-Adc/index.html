@@ -81,6 +81,8 @@ Phase Correct PWM</a></li>
 глушится работа <code>CPU</code> и периферии, производится замер, по
 завершении которого <code>CPU</code> запускается.</p>
 <p><strong>Принцип работы</strong></p>
+<p><img src="images/photo_59@31-01-2026_23-35-53.jpg"
+alt="Блок-схема АЦП ATtiny13A" /></p>
 <p>На входе в <code>ADC</code> (после мультиплексора, если на схеме
 <code>attiny13a</code> смотреть) стоит
 <code>Sample &amp; Hold Comparator</code>. Его задача - взять “пробу”
@@ -134,8 +136,6 @@ on (ADEN in ADCSRA is set) takes 25 ADC clock cycles in order to initialize the 
 ...
 The actual sample-and-hold takes place 1.5 ADC clock cycles after the start of a normal conver-
 sion and 14.5 ADC clock cycles after the start of an first conversion.</code></pre>
-<p><img src="images/photo_59@31-01-2026_23-35-53.jpg"
-alt="Блок-схема АЦП ATtiny13A" /></p>
 <hr />
 <p>Клавиатуру захотелось прикрутить, потому что подумалось, что вместе с
 <code>ws2812b</code> лентой это идеальная комбинация для
