@@ -71,10 +71,12 @@ datasheet конкретной модели.</p>
   RAM (xrw)  : ORIGIN = 0x20000000, LENGTH = 10K
 }</code></pre>
 <figure>
-<img src="../2025-10-18-Cpp/images/photo_40@19-10-2025_22-51-59.jpg"
-alt="Начало флеш-памяти и SRAM на карте памяти" />
-<figcaption aria-hidden="true">Начало флеш-памяти и SRAM на карте
-памяти</figcaption>
+<a href="../2025-10-18-Cpp/images/photo_40@19-10-2025_22-51-59.jpg"
+class="photo" title="Увеличить"><img
+src="../2025-10-18-Cpp/images/photo_40@19-10-2025_22-51-59.preview.webp"
+decoding="async" width="570" height="301"
+alt="Начало флеш-памяти и SRAM на карте памяти" /></a>
+<figcaption>Начало флеш-памяти и SRAM на карте памяти</figcaption>
 </figure>
 <h2 id="инициализация-периферии">Инициализация периферии</h2>
 <p>Периферия - это все, что не память и CPU. GPIO порты, таймеры, ADC,
@@ -83,10 +85,12 @@ i2c, spi, usart и вообще все встроенное в чип, что м
 <p>Вся периферия подключена через шины AHB и APB. Первая Advanced
 High-Performance Bus, вторая Advanced Peripheral Bus.</p>
 <figure>
-<img src="../2025-10-18-Cpp/images/photo_41@19-10-2025_22-52-00.jpg"
-alt="Порт GPIOC и шина APB2 на блок-схеме STM32F103" />
-<figcaption aria-hidden="true">Порт GPIOC и шина APB2 на блок-схеме
-STM32F103</figcaption>
+<a href="../2025-10-18-Cpp/images/photo_41@19-10-2025_22-52-00.jpg"
+class="photo" title="Увеличить"><img
+src="../2025-10-18-Cpp/images/photo_41@19-10-2025_22-52-00.preview.webp"
+decoding="async" loading="lazy" width="768" height="802"
+alt="Порт GPIOC и шина APB2 на блок-схеме STM32F103" /></a>
+<figcaption>Порт GPIOC и шина APB2 на блок-схеме STM32F103</figcaption>
 </figure>
 <p>Для работы с GPIOC нужно включить тактирование порта.</p>
 <p>Включить периферию - означает “затактировать” ее. Т.е. начать
@@ -113,10 +117,12 @@ STM32F103</figcaption>
 13), а GPIOx подключены к APB2 - нам нужен регистр управления
 тактированием для APB2 - называется RCC_APB2ENR.</p>
 <figure>
-<img src="../2025-10-18-Cpp/images/photo_42@20-10-2025_12-40-50.jpg"
-alt="Регистр RCC_APB2ENR и бит включения порта C" />
-<figcaption aria-hidden="true">Регистр RCC_APB2ENR и бит включения порта
-C</figcaption>
+<a href="../2025-10-18-Cpp/images/photo_42@20-10-2025_12-40-50.jpg"
+class="photo" title="Увеличить"><img
+src="../2025-10-18-Cpp/images/photo_42@20-10-2025_12-40-50.preview.webp"
+decoding="async" loading="lazy" width="752" height="323"
+alt="Регистр RCC_APB2ENR и бит включения порта C" /></a>
+<figcaption>Регистр RCC_APB2ENR и бит включения порта C</figcaption>
 </figure>
 <p>С этой схемы мы берем и 0x18 адрес регистра в блоке и смещение 4 для
 IOPC_EN</p>
@@ -142,20 +148,25 @@ href="https://github.com/bakineugene/stm32-blink/blob/master/blinky-no-lib/src/m
 Добавляем оффсет для GPIOx_CRH (0x04) CRH - т.к. там лежат настройки 13
 пина</p>
 <figure>
-<img src="../2025-10-18-Cpp/images/photo_44@20-10-2025_23-09-02.jpg"
-alt="Начало блока GPIOC по адресу 0x40011000" />
-<figcaption aria-hidden="true">Начало блока GPIOC по адресу
-0x40011000</figcaption>
+<a href="../2025-10-18-Cpp/images/photo_44@20-10-2025_23-09-02.jpg"
+class="photo" title="Увеличить"><img
+src="../2025-10-18-Cpp/images/photo_44@20-10-2025_23-09-02.preview.webp"
+decoding="async" loading="lazy" width="678" height="236"
+alt="Начало блока GPIOC по адресу 0x40011000" /></a>
+<figcaption>Начало блока GPIOC по адресу 0x40011000</figcaption>
 </figure>
 <div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_BASE </span><span class="bn">0x40011000</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_CRH </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x04</span><span class="op">))</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC_ODR </span><span class="op">(*(</span><span class="dt">volatile</span><span class="pp"> </span><span class="dt">uint32_t</span><span class="pp"> </span><span class="op">*)(</span><span class="pp">GPIOC_BASE </span><span class="op">+</span><span class="pp"> </span><span class="bn">0x0C</span><span class="op">))</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define GPIOC13 </span><span class="op">(</span><span class="dv">1</span><span class="bu">U</span><span class="pp"> </span><span class="op">&lt;&lt;</span><span class="pp"> </span><span class="dv">13</span><span class="op">)</span></span></code></pre></div>
 <figure>
-<img src="../2025-10-18-Cpp/images/photo_43@20-10-2025_23-09-02.jpg"
-alt="В регистре CRH поля CNF13 и MODE13 занимают биты 23–20" />
-<figcaption aria-hidden="true">В регистре CRH поля CNF13 и MODE13
-занимают биты 23–20</figcaption>
+<a href="../2025-10-18-Cpp/images/photo_43@20-10-2025_23-09-02.jpg"
+class="photo" title="Увеличить"><img
+src="../2025-10-18-Cpp/images/photo_43@20-10-2025_23-09-02.preview.webp"
+decoding="async" loading="lazy" width="697" height="449"
+alt="В регистре CRH поля CNF13 и MODE13 занимают биты 23–20" /></a>
+<figcaption>В регистре CRH поля CNF13 и MODE13 занимают биты
+23–20</figcaption>
 </figure>
 <div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">&amp;=</span> <span class="bn">0xFF0FFFFF</span><span class="op">;</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>GPIOC_CRH <span class="op">|=</span> <span class="bn">0x00200000</span><span class="op">;</span></span></code></pre></div>
@@ -188,6 +199,7 @@ href="https://habr.com/ru/companies/timeweb/articles/787328/">Статья пр�
 настройку среды для работы с STM32 под Linux</a></p>
 <p>Я уже забыл, что конкретно ставил. Плюс дебаггер я так и не
 настраивал.</p>
+<script src="/photos.js" defer></script>
 <hr />
 <p><a href="../../series/stm32.html">Оглавление серии</a><br />
 <a href="../2025-11-06-Cmsis/index.html">Мигалка на STM32F1 с CMSIS</a>

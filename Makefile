@@ -60,10 +60,20 @@ PROJECT_PAGES := $(patsubst src/%.md,docs/%.html,$(wildcard src/projects/*.md))
 $(PROJECT_PAGES): force-projects
 $(PROJECT_PAGES): PROJECT_FILTER = --lua-filter=project.lua
 
+# The system Python on Debian includes python3-pil even inside a virtualenv.
+export MEDIA_PYTHON ?= $(if $(wildcard /usr/bin/python3),/usr/bin/python3,python3)
+docs/blog/%/index.html: MEDIA_FILTER = --lua-filter=blog-media.lua
+BLOG_MEDIA := $(shell find src/blog -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.mp4' \) | sed 's/ /\\ /g')
+$(filter docs/blog/%,$(OUT_HTML)): blog-media.lua scripts/blog-preview.py $(BLOG_MEDIA)
+
+.PHONY: video-previews
+video-previews:
+	$(MEDIA_PYTHON) scripts/blog-preview.py --videos --force
+
 # Convert markdown to HTML (including the generated homepage).
 docs/%.html: src/%.md Makefile md-to-html-links.lua add-navigation.lua series.lua src/topics/index.md $(wildcard src/series/*.md src/projects/*.md) | $(CSS_DST) $(SYNTAX_CSS)
 	@mkdir -p $(dir $@)
-	pandoc $< -o $@ -s $(PANDOC_CSS) --lua-filter=md-to-html-links.lua $(PROJECT_FILTER) --lua-filter=series.lua --lua-filter=add-navigation.lua $(PANDOC_SITE_ROOT_VAR)
+	pandoc $< -o $@ -s $(PANDOC_CSS) --lua-filter=md-to-html-links.lua $(PROJECT_FILTER) $(MEDIA_FILTER) --lua-filter=series.lua --lua-filter=add-navigation.lua $(PANDOC_SITE_ROOT_VAR)
 
 # The submodule already tracks the generated resume. Keep ordinary builds offline.
 resume-site:
