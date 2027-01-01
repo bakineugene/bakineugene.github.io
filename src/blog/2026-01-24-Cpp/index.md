@@ -12,13 +12,13 @@ summary: "Интерфейс unique_ptr и shared_ptr, подсчёт ссыло
 Умные указатели - это, конечно, очень крутая штука. После знакомства с ними появилось хоть какое-то понимание, как на C++ можно писать крупные проекты. Хотя я еще ни одного крупного проекта на плюсах не трогал, но с умными указателями это уже не кажется таким уж мазохизмом.
 
 Чтобы получше понять концепцию - написал самую базовую имплементацию:
-[https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba)
+[Примеры умных указателей на GitHub Gist](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba)
 
 ## std::unique_ptr : Unique Pointer
 
 Первый из них - `std::unique_ptr`
-[https://en.cppreference.com/w/cpp/memory/unique_ptr.html](https://en.cppreference.com/w/cpp/memory/unique_ptr.html)
-Моя упрощенная/учебная имплементация: [https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-unique-h-L4](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-unique-h-L4)
+[std::unique_ptr на cppreference](https://en.cppreference.com/w/cpp/memory/unique_ptr.html)
+Моя упрощенная/учебная имплементация: [unique.h, строка 4](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-unique-h-L4)
 
 Это как раз `movable only` тип, хранящий указатель на объект.
 На самом деле тут даже объяснять особо нечего. Все уже было сказано в посте про `RAII` и про move семантику.
@@ -63,12 +63,12 @@ ptr->bar = 42;
 Это указатель, который позволяет поделить владение объектом.
 Когда последний `shared_ptr` будет уничтожен - он прихватит с собой и managed объект.
 
-[https://en.cppreference.com/w/cpp/memory/shared_ptr.html](https://en.cppreference.com/w/cpp/memory/shared_ptr.html)
+[std::shared_ptr на cppreference](https://en.cppreference.com/w/cpp/memory/shared_ptr.html)
 
 Сильно упрощенная версия:
-[https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-shared-h-L1](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-shared-h-L1)
+[shared.h, строка 1](https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-shared-h-L1)
 
-Объяснение устройства с картинками: [https://ddanilov.me/shared-ptr-is-evil/](https://ddanilov.me/shared-ptr-is-evil/)
+Объяснение устройства с картинками: [Shared_ptr is evil](https://ddanilov.me/shared-ptr-is-evil/)
 
 ```
 In a typical implementation, shared_ptr holds only two pointers:

@@ -51,15 +51,14 @@
 </ol>
 </details>
 </div>
-<p><em>23:48</em><br />
-Ну а я целый день игрался с разноцветными лампочками, в результате
+<p>Ну а я целый день игрался с разноцветными лампочками, в результате
 получилась вот такая иллюминация. <a
-href="videos/video_14@21-12-2025_23-48-58.mp4">Video:
-videos/video_14@21-12-2025_23-48-58.mp4</a></p>
+href="videos/video_14@21-12-2025_23-48-58.mp4">Видео ·
+Иллюминация</a></p>
 <hr />
-<p><em>00:21</em><br />
-<a
-href="https://github.com/bakineugene/attiny13a_new_years_lights/compare/12097c8d8495b1b7e99758096c7da79458e863a9...3108f9a3afa8965de374c698513ea3e4a78e90d8">https://github.com/bakineugene/attiny13a_new_years_lights/compare/12097c8d8495b1b7e99758096c7da79458e863a9…3108f9a3afa8965de374c698513ea3e4a78e90d8</a></p>
+<p><a
+href="https://github.com/bakineugene/attiny13a_new_years_lights/compare/12097c8d8495b1b7e99758096c7da79458e863a9...3108f9a3afa8965de374c698513ea3e4a78e90d8">Изменения
+в прошивке гирлянды</a></p>
 <p>Применил на практике обработчик нажатия, добавив переключатель
 цветовых режимов для гирлянды.</p>
 <p>В PROGMEM хранятся две формы волны: <code>wave_hard</code> более
@@ -71,7 +70,6 @@ href="https://github.com/bakineugene/attiny13a_new_years_lights/compare/12097c8d
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>    <span class="dt">uint8_t</span> color<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">};</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>mode<span class="op">.</span>soft <span class="op">!=</span> CH_0<span class="op">)</span> color<span class="op">[</span>mode<span class="op">.</span>soft<span class="op">]</span> <span class="op">=</span> pgm_read_byte<span class="op">(&amp;</span>wave_soft<span class="op">[</span>idx<span class="op">]);</span> <span class="co">// idx - индекс шага</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>mode<span class="op">.</span>hard <span class="op">!=</span> CH_0<span class="op">)</span> color<span class="op">[</span>mode<span class="op">.</span>hard<span class="op">]</span> <span class="op">=</span> pgm_read_byte<span class="op">(&amp;</span>wave_hard<span class="op">[</span>idx<span class="op">]);</span></span></code></pre></div>
-<p>#attiny</p>
 <hr />
 <p>← <a href="../2025-12-20-Interrupts/index.html">Обработка нажатия
 кнопки и подавление дребезга</a><br />

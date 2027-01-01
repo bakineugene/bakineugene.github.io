@@ -51,11 +51,13 @@ MAX7219</a></li>
 </div>
 <p>Добрался наконец до работы с atmega под линукс на C</p>
 <p><a
-href="https://www.tonymitchell.ca/posts/setup-avr-toolchain-on-linux/">https://www.tonymitchell.ca/posts/setup-avr-toolchain-on-linux/</a></p>
+href="https://www.tonymitchell.ca/posts/setup-avr-toolchain-on-linux/">Настройка
+инструментов AVR в Linux</a></p>
 <p>Здесь, в принципе, все описано<br />
 gcc-avr - компилятор<br />
 avr-libc - имплементация стандартной библиотеки для AVR <a
-href="https://avr-libc.nongnu.org/user-manual/index.html">https://avr-libc.nongnu.org/user-manual/index.html</a>)<br />
+href="https://avr-libc.nongnu.org/user-manual/index.html">Документация
+avr-libc</a>)<br />
 avrdude - тулза для заливки в МК</p>
 <pre class="shell"><code>sudo apt install make gcc-avr avr-libc avrdude</code></pre>
 <p>Код “мигалки”</p>
@@ -81,30 +83,33 @@ avr-objcopy blink.elf -O ihex blink.hex
 avrdude -c usbasp -p m328p -U flash:w:&quot;blink.hex&quot;:a</code></pre>
 <p>Здесь -DF_CPU=тактовая частота в Гц,</p>
 <p>Справочники по AVR:<br />
+<a href="https://github.com/amirbawab/AVR-cheat-sheet">AVR Cheat Sheet
+на GitHub</a><br />
+<a href="https://en.wikipedia.org/wiki/Atmel_AVR_instruction_set">Набор
+команд AVR</a><br />
 <a
-href="https://github.com/amirbawab/AVR-cheat-sheet">https://github.com/amirbawab/AVR-cheat-sheet</a><br />
-<a
-href="https://en.wikipedia.org/wiki/Atmel_AVR_instruction_set">https://en.wikipedia.org/wiki/Atmel_AVR_instruction_set</a><br />
-<a
-href="http://www.gaw.ru/html.cgi/txt/doc/micros/avr/asm/start.htm">http://www.gaw.ru/html.cgi/txt/doc/micros/avr/asm/start.htm</a></p>
+href="http://www.gaw.ru/html.cgi/txt/doc/micros/avr/asm/start.htm">Справочник
+по ассемблеру AVR</a></p>
 <p>Программирование AVR на C<br />
+<a href="https://narodstream.ru/programmirovanie-mk-avr/">Уроки
+программирования AVR</a><br />
 <a
-href="https://narodstream.ru/programmirovanie-mk-avr/">https://narodstream.ru/programmirovanie-mk-avr/</a><br />
-<a
-href="https://ph0en1x.net/67-avr-microcontrollers-programming-in-linux-with-assembler-and-c.html">https://ph0en1x.net/67-avr-microcontrollers-programming-in-linux-with-assembler-and-c.html</a></p>
+href="https://ph0en1x.net/67-avr-microcontrollers-programming-in-linux-with-assembler-and-c.html">AVR
+под Linux на ассемблере и C</a></p>
 <p>Ссылки по работе с LED матрицами под управлением MAX7219:</p>
 <p>Про max7219, но не про матрицы, а про 7 сегментные индикаторы<br />
 <a
-href="https://narodstream.ru/avr-urok-28-spi-drajver-led-max7219/">https://narodstream.ru/avr-urok-28-spi-drajver-led-max7219/</a><br />
-<a
-href="https://gist.github.com/adnbr/2352797">https://gist.github.com/adnbr/2352797</a><br />
-<a
-href="https://dzen.ru/a/XydXNDaFGS4R-8n-">https://dzen.ru/a/XydXNDaFGS4R-8n-</a><br />
-<a
-href="http://avr-start.ru/?p=3788">http://avr-start.ru/?p=3788</a></p>
+href="https://narodstream.ru/avr-urok-28-spi-drajver-led-max7219/">Урок
+28. SPI и драйвер MAX7219</a><br />
+<a href="https://gist.github.com/adnbr/2352797">Пример кода на GitHub
+Gist</a><br />
+<a href="https://dzen.ru/a/XydXNDaFGS4R-8n-">Материал о MAX7219 в
+Дзене</a><br />
+<a href="http://avr-start.ru/?p=3788">Пример на AVR-Start</a></p>
 <p>Тут уже про матрицы:<br />
 <a
-href="https://embeddedthoughts.com/2016/04/19/scrolling-text-on-the-8x8-led-matrix-with-max7219-drivers/">https://embeddedthoughts.com/2016/04/19/scrolling-text-on-the-8x8-led-matrix-with-max7219-drivers/</a></p>
+href="https://embeddedthoughts.com/2016/04/19/scrolling-text-on-the-8x8-led-matrix-with-max7219-drivers/">Бегущая
+строка на матрице 8×8 с MAX7219</a></p>
 <p>На самом деле основным и лучшим источником информации при работе с МК
 AVR является официальная документация.<br />
 Просто не сразу понимаешь как ее читать, но после определенного момента

@@ -6,7 +6,6 @@ tags: ['ground_loop']
 summary: "Поиски причины ряби на старом мониторе, подключённом к ноутбуку через переходник HDMI–VGA."
 ---
 
-*21:22*  
 TIL про земляные петли. Правда еще не уверен, что все понял.
 
 История такая.
@@ -43,29 +42,22 @@ TIL про земляные петли. Правда еще не уверен, �
 
 Спросил ИИ - узнал про земляные петли. Не уверен, что это оно - но похоже на правду.
 
-#ground_loop
+---
+
+![](images/photo_35@16-08-2025_21-23-21.jpg){alt="Монитор рядом с ноутбуком"}
 
 ---
 
-*21:23*  
-
-![Photo](images/photo_35@16-08-2025_21-23-21.jpg)
+[Видео · Рябь на мониторе](videos/рябь.mp4)
 
 ---
 
-*21:23*  
-
-[Video: videos/рябь.mp4](videos/рябь.mp4)
-
----
-
-*08:30*  
-[https://electronics.stackexchange.com/questions/78079/why-is-this-laptop-adapter-grounded](https://electronics.stackexchange.com/questions/78079/why-is-this-laptop-adapter-grounded)
+[Заземление блока питания ноутбука на Electronics Stack Exchange](https://electronics.stackexchange.com/questions/78079/why-is-this-laptop-adapter-grounded)
 
 Чуть больше информации по "земляной петле"
 
 Во-первых про БП ноутбука:
-[https://superuser.com/questions/461898/earthing-is-it-important-for-laptops/977605#977605](https://superuser.com/questions/461898/earthing-is-it-important-for-laptops/977605#977605)
+[Обсуждение заземления ноутбуков на Super User](https://superuser.com/questions/461898/earthing-is-it-important-for-laptops/977605#977605)
 
 Они бывают двух видов. Первого класса защиты и второго. 
 БП первого класса защиты обязательно включать в розетку с заземлением. 
@@ -79,5 +71,4 @@ TIL про земляные петли. Правда еще не уверен, �
 
 И как должно быть по красоте - пока непонятно
 
-#ground_loop
-![Photo](images/photo_36@17-08-2025_08-30-04.jpg)
+![](images/photo_36@17-08-2025_08-30-04.jpg){alt="Плата переходника со стороны пайки"}

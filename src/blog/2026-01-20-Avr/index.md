@@ -8,19 +8,18 @@ project: garland
 summary: "Короткое нажатие меняет цветовой режим гирлянды, длинное сохраняет его в EEPROM."
 ---
 
-*22:53*  
 **AVR EEPROM programming**
 
 В AVR-libc есть очень удобная обертка над EEPROM и я поленился досконально разбираться в работе с регистрами.  
 
 Документация:
-[https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__avr__eeprom.html](https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__avr__eeprom.html)
+[Функции EEPROM в avr-libc](https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__avr__eeprom.html)
 
 Header:
-[https://github.com/avrdudes/avr-libc/blob/main/include/avr/eeprom.h](https://github.com/avrdudes/avr-libc/blob/main/include/avr/eeprom.h)
+[Заголовочный файл avr/eeprom.h](https://github.com/avrdudes/avr-libc/blob/main/include/avr/eeprom.h)
 
 Assembler implementation eeprom_read_byte (attiny13a):
-[https://github.com/avrdudes/avr-libc/blob/41441baa6adb440c52c0243058e2931c8160fed9/libc/misc/eerd_byte.S#L87](https://github.com/avrdudes/avr-libc/blob/41441baa6adb440c52c0243058e2931c8160fed9/libc/misc/eerd_byte.S#L87)
+[Исходный код eerd_byte.S](https://github.com/avrdudes/avr-libc/blob/41441baa6adb440c52c0243058e2931c8160fed9/libc/misc/eerd_byte.S#L87)
 
 Для определенного списка стандартных типов есть набор из функций `read`, `write`, `update`;
 `read`, `write` - говорят сами за себя
@@ -81,11 +80,8 @@ avrdude -c usbasp -p t13 -U eeprom:w:"./main.eep":i
 avrdude -c usbasp -p t13 -U eeprom:r:"./dump.eep":i
 ```
 
-#avr #eeprom #attiny #avrlibc
-
 ---
 
-*08:53*  
 Результат 
 
 Дефолтный красный цвет был изменён на синий с зелёным оттенком.
@@ -94,12 +90,11 @@ avrdude -c usbasp -p t13 -U eeprom:r:"./dump.eep":i
 
 Короткое нажатие - смена режима
 Длинное нажатие - save settings
-[Video: videos/video_15@21-01-2026_08-53-13.mp4](videos/video_15@21-01-2026_08-53-13.mp4)
+[Видео · Сохранение режима гирлянды](videos/video_15@21-01-2026_08-53-13.mp4)
 
 ---
 
-*10:27*  
-[https://github.com/bakineugene/attiny13a_new_years_lights/blob/444d1a0762b828f1e80838ef16e4f867794d196d/main.c](https://github.com/bakineugene/attiny13a_new_years_lights/blob/444d1a0762b828f1e80838ef16e4f867794d196d/main.c)
+[Прошивка гирлянды на GitHub](https://github.com/bakineugene/attiny13a_new_years_lights/blob/444d1a0762b828f1e80838ef16e4f867794d196d/main.c)
 
 **Обработка долгого нажатия для сохранения настроек**
 
@@ -179,5 +174,3 @@ avrdude: 958 bytes of flash verified
 Елку можно со спокойной душой собирать.
 
 🎄👋
-
-#eeprom #attiny #avr #avrlibc

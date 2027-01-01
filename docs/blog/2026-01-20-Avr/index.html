@@ -69,16 +69,18 @@ Phase Correct PWM</a></li>
 </ol>
 </details>
 </div>
-<p><em>22:53</em><br />
-<strong>AVR EEPROM programming</strong></p>
+<p><strong>AVR EEPROM programming</strong></p>
 <p>В AVR-libc есть очень удобная обертка над EEPROM и я поленился
 досконально разбираться в работе с регистрами.</p>
 <p>Документация: <a
-href="https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__avr__eeprom.html">https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__avr__eeprom.html</a></p>
+href="https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__avr__eeprom.html">Функции
+EEPROM в avr-libc</a></p>
 <p>Header: <a
-href="https://github.com/avrdudes/avr-libc/blob/main/include/avr/eeprom.h">https://github.com/avrdudes/avr-libc/blob/main/include/avr/eeprom.h</a></p>
+href="https://github.com/avrdudes/avr-libc/blob/main/include/avr/eeprom.h">Заголовочный
+файл avr/eeprom.h</a></p>
 <p>Assembler implementation eeprom_read_byte (attiny13a): <a
-href="https://github.com/avrdudes/avr-libc/blob/41441baa6adb440c52c0243058e2931c8160fed9/libc/misc/eerd_byte.S#L87">https://github.com/avrdudes/avr-libc/blob/41441baa6adb440c52c0243058e2931c8160fed9/libc/misc/eerd_byte.S#L87</a></p>
+href="https://github.com/avrdudes/avr-libc/blob/41441baa6adb440c52c0243058e2931c8160fed9/libc/misc/eerd_byte.S#L87">Исходный
+код eerd_byte.S</a></p>
 <p>Для определенного списка стандартных типов есть набор из функций
 <code>read</code>, <code>write</code>, <code>update</code>;
 <code>read</code>, <code>write</code> - говорят сами за себя
@@ -125,19 +127,17 @@ href="https://github.com/avrdudes/avr-libc/blob/41441baa6adb440c52c0243058e2931c
 avrdude -c usbasp -p t13 -U eeprom:w:&quot;./main.eep&quot;:i</code></pre>
 <p>Аналогичным образом eeprom можно считать с МК</p>
 <pre class="shell"><code>avrdude -c usbasp -p t13 -U eeprom:r:&quot;./dump.eep&quot;:i</code></pre>
-<p>#avr #eeprom #attiny #avrlibc</p>
 <hr />
-<p><em>08:53</em><br />
-Результат</p>
+<p>Результат</p>
 <p>Дефолтный красный цвет был изменён на синий с зелёным оттенком.</p>
 <p>Разноцветные мигания - импровизированная индикация сохранения.</p>
 <p>Короткое нажатие - смена режима Длинное нажатие - save settings <a
-href="videos/video_15@21-01-2026_08-53-13.mp4">Video:
-videos/video_15@21-01-2026_08-53-13.mp4</a></p>
+href="videos/video_15@21-01-2026_08-53-13.mp4">Видео · Сохранение режима
+гирлянды</a></p>
 <hr />
-<p><em>10:27</em><br />
-<a
-href="https://github.com/bakineugene/attiny13a_new_years_lights/blob/444d1a0762b828f1e80838ef16e4f867794d196d/main.c">https://github.com/bakineugene/attiny13a_new_years_lights/blob/444d1a0762b828f1e80838ef16e4f867794d196d/main.c</a></p>
+<p><a
+href="https://github.com/bakineugene/attiny13a_new_years_lights/blob/444d1a0762b828f1e80838ef16e4f867794d196d/main.c">Прошивка
+гирлянды на GitHub</a></p>
 <p><strong>Обработка долгого нажатия для сохранения
 настроек</strong></p>
 <p>Работать с debounce через включение/отключение двух прерываний
@@ -203,7 +203,6 @@ href="https://github.com/bakineugene/attiny13a_new_years_lights/blob/444d1a0762b
 упростить работу с eeprom) - не знаю пока.</p>
 <p>Елку можно со спокойной душой собирать.</p>
 <p>🎄👋</p>
-<p>#eeprom #attiny #avr #avrlibc</p>
 <hr />
 <p><strong>ATtiny13A на практике</strong><br />
 ← <a href="../2026-01-19-Eeprom/index.html">EEPROM в ATtiny13A</a><br />

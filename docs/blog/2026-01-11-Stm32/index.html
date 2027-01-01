@@ -48,7 +48,8 @@ EXTI</strong></li>
 </div>
 <h2 id="systick-исключение">SysTick исключение</h2>
 <p><a
-href="https://arm-software.github.io/CMSIS_5/Core/html/group__SysTick__gr.html">https://arm-software.github.io/CMSIS_5/Core/html/group__SysTick__gr.html</a></p>
+href="https://arm-software.github.io/CMSIS_5/Core/html/group__SysTick__gr.html">Документация
+CMSIS по SysTick</a></p>
 <p>Самый простой таймер для настройки. Нужно вызвать всего одну CMSIS
 функцию <code>SysTick_Config(ticks_count)</code>: вся магия обращения к
 правильным регистрам произойдет внутри. Таймер вызовет исключение через
@@ -66,7 +67,8 @@ href="https://arm-software.github.io/CMSIS_5/Core/html/group__SysTick__gr.html">
 необходимо вызвать <code>SystemCoreClockUpdate</code> после правок RCC
 конфигурации</p>
 <p><a
-href="https://arm-software.github.io/CMSIS_6/main/Core/group__system__init__gr.html">https://arm-software.github.io/CMSIS_6/main/Core/group__system__init__gr.html</a></p>
+href="https://arm-software.github.io/CMSIS_6/main/Core/group__system__init__gr.html">Инициализация
+системы в CMSIS</a></p>
 <p>Пример обработчика:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> SysTick_Handler<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    UpdateBlinkTime<span class="op">();</span></span>

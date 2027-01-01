@@ -59,13 +59,15 @@ RAII</a></li>
 мазохизмом.</p>
 <p>Чтобы получше понять концепцию - написал самую базовую имплементацию:
 <a
-href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba">https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba</a></p>
+href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba">Примеры
+умных указателей на GitHub Gist</a></p>
 <h2 id="stdunique_ptr-unique-pointer">std::unique_ptr : Unique
 Pointer</h2>
 <p>Первый из них - <code>std::unique_ptr</code> <a
-href="https://en.cppreference.com/w/cpp/memory/unique_ptr.html">https://en.cppreference.com/w/cpp/memory/unique_ptr.html</a>
-Моя упрощенная/учебная имплементация: <a
-href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-unique-h-L4">https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-unique-h-L4</a></p>
+href="https://en.cppreference.com/w/cpp/memory/unique_ptr.html">std::unique_ptr
+на cppreference</a> Моя упрощенная/учебная имплементация: <a
+href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-unique-h-L4">unique.h,
+строка 4</a></p>
 <p>Это как раз <code>movable only</code> тип, хранящий указатель на
 объект. На самом деле тут даже объяснять особо нечего. Все уже было
 сказано в посте про <code>RAII</code> и про move семантику. Но можно
@@ -116,11 +118,14 @@ Pointer</h2>
 последний <code>shared_ptr</code> будет уничтожен - он прихватит с собой
 и managed объект.</p>
 <p><a
-href="https://en.cppreference.com/w/cpp/memory/shared_ptr.html">https://en.cppreference.com/w/cpp/memory/shared_ptr.html</a></p>
+href="https://en.cppreference.com/w/cpp/memory/shared_ptr.html">std::shared_ptr
+на cppreference</a></p>
 <p>Сильно упрощенная версия: <a
-href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-shared-h-L1">https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-shared-h-L1</a></p>
+href="https://gist.github.com/bakineugene/2ae0ad7d1f2f4d011f87a1582ef410ba#file-shared-h-L1">shared.h,
+строка 1</a></p>
 <p>Объяснение устройства с картинками: <a
-href="https://ddanilov.me/shared-ptr-is-evil/">https://ddanilov.me/shared-ptr-is-evil/</a></p>
+href="https://ddanilov.me/shared-ptr-is-evil/">Shared_ptr is
+evil</a></p>
 <pre><code>In a typical implementation, shared_ptr holds only two pointers:
     the stored pointer (one returned by get());
     a pointer to control block.</code></pre>

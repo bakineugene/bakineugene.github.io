@@ -6,7 +6,6 @@ tags: ['cpp']
 summary: "Чем инициализация поля отличается от присваивания в теле конструктора и что меняет const."
 ---
 
-*15:07*  
 Рубрика TIL
 
 В процессе изучения c++. Интересный синтаксис инициализации полей класса.
@@ -58,7 +57,7 @@ init.cpp:3:7: note:   in call to ‘constexpr Example2& Example2::operator=(cons
 
 И на помощь приходят списки инициализации - инструкция как инициализировать поля до вызова конструктора.
 Присвоение в конструкторе уже не нужно.
-[https://cppscripts.com/cpp-initializer-list](https://cppscripts.com/cpp-initializer-list)
+[Списки инициализации в C++](https://cppscripts.com/cpp-initializer-list)
 
 ```c
 class Example {
@@ -69,5 +68,3 @@ public:
     }
 };
 ```
-
-#cpp

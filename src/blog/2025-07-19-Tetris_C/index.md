@@ -7,10 +7,7 @@ project: tetris-avr
 summary: "Вращение у стен, предпросмотр следующей фигуры и границы игрового поля в версиях для AVR и SDL2."
 ---
 
-*11:27*  
-#tetris_c
-
-[https://github.com/bakineugene/tetris_c/compare/a3a407de25b7212b2c17b4f7153ccf8bc97d0ecd...d09a5dd909fff3bf86357ec993de5186ef539076](https://github.com/bakineugene/tetris_c/compare/a3a407de25b7212b2c17b4f7153ccf8bc97d0ecd...d09a5dd909fff3bf86357ec993de5186ef539076)
+[Изменения в коде Тетриса](https://github.com/bakineugene/tetris_c/compare/a3a407de25b7212b2c17b4f7153ccf8bc97d0ecd...d09a5dd909fff3bf86357ec993de5186ef539076)
 
 Немного причесал код
 Сделал  "отскакивание от стен" при вращении тетромино
@@ -18,18 +15,13 @@ summary: "Вращение у стен, предпросмотр следующ�
 Чуть поменял звуки
 
 Теперь не очень понятно где границы в "железном" варианте игры. Но у меня есть идея как этот вопрос порешать
-[Video: videos/tetris_hard_19072025.mp4](videos/tetris_hard_19072025.mp4)
+[Видео · Тетрис на микроконтроллере](videos/tetris_hard_19072025.mp4)
 
 ---
 
-*11:27*  
-
-[Video: videos/tetris_19072025.mp4](videos/tetris_19072025.mp4)
+[Видео · Тетрис на SDL2](videos/tetris_19072025.mp4)
 
 ---
-
-*14:30*  
-#tetris_c #avr
 
 Решения было два - либо "нарисовать" границу физически на экране, либо программно.
 Второй вариант осложняется тем, что матрицы не позволяют регулировать силу свечения отдельных пикселей.
@@ -45,12 +37,10 @@ summary: "Вращение у стен, предпросмотр следующ�
 
 Для sdl2 версии - нарисовал строительную ленту.
 
-[https://github.com/bakineugene/tetris_c/commit/48c4542721c49a8258e5aa49973532bee05b6389](https://github.com/bakineugene/tetris_c/commit/48c4542721c49a8258e5aa49973532bee05b6389)
-[https://github.com/bakineugene/tetris_c/commit/205df91dee852af04335cbeeaa191876d8c6f503](https://github.com/bakineugene/tetris_c/commit/205df91dee852af04335cbeeaa191876d8c6f503)
-[Video: videos/tetris_walls_avr.mp4](videos/tetris_walls_avr.mp4)
+[Тетрис · коммит 48c4542](https://github.com/bakineugene/tetris_c/commit/48c4542721c49a8258e5aa49973532bee05b6389)
+[Тетрис · коммит 205df91](https://github.com/bakineugene/tetris_c/commit/205df91dee852af04335cbeeaa191876d8c6f503)
+[Видео · Границы поля на светодиодной матрице](videos/tetris_walls_avr.mp4)
 
 ---
 
-*14:30*  
-
-[Video: videos/tetris_walls_sdl2.mp4](videos/tetris_walls_sdl2.mp4)
+[Видео · Границы поля в SDL2](videos/tetris_walls_sdl2.mp4)

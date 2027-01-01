@@ -7,7 +7,6 @@ series: attiny13a
 summary: "Тактирование, события счётчика, предделитель и реализация delay через прерывания."
 ---
 
-*12:29*  
 Начал подробнее изучать счетчики/таймеры.
 
 **Счетчики**
@@ -49,12 +48,11 @@ summary: "Тактирование, события счётчика, предд�
 
 P.S. Оказалось, что не только в STM32. ADC в AVR  также может быть запущен по сигналу с таймера
 
-#timers
-![Photo](images/photo_58@28-01-2026_12-29-27.jpg)
+![](images/photo_58@28-01-2026_12-29-27.jpg){alt="Иллюстрация с белыми котятами"}
 
 ---
 
-ATtiny13A Timers - [https://bakineugene.github.io/attiny13a/timer.html](https://bakineugene.github.io/attiny13a/timer.html)
+ATtiny13A Timers - [Шпаргалка по Timer0](https://bakineugene.github.io/attiny13a/timer.html)
 
 Пока что без информации по PWM.
 
@@ -81,5 +79,3 @@ void delay(uint32_t value) {
     while (delay_counter < value) {}
 }
 ```
-
-#avr #timer #attiny

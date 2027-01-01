@@ -53,7 +53,8 @@ unique_ptr и shared_ptr</a></li>
 </div>
 <h2 id="часть-2-правило-трех">Часть №2 Правило трех</h2>
 <p><a
-href="https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6">https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6</a></p>
+href="https://gist.github.com/bakineugene/4d493b8ad4f3f189bcfb5247a43544b1/8557ce0d466cac525a28e26a66cae34a78a650a6">Пример
+на GitHub Gist</a></p>
 <p>Итак, у нас есть класс для управления памятью с помощью RAII
 паттерна.</p>
 <p>Однако сейчас он небезопасен для использования. При присваивании или
@@ -74,14 +75,16 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#c
 Aborted (core dumped)</code></pre>
 <p>По этой причине сформулировано “правило трех” (на самом деле -
 правило пяти, но об этом позже). <a
-href="https://en.cppreference.com/w/cpp/language/rule_of_three.html">https://en.cppreference.com/w/cpp/language/rule_of_three.html</a></p>
+href="https://en.cppreference.com/w/cpp/language/rule_of_three.html">Правило
+трёх на cppreference</a></p>
 <p>Если определен деструктор - скорее всего, также нужно определить
 конструктор копирования (<a
-href="https://en.cppreference.com/w/cpp/language/copy_constructor.html">https://en.cppreference.com/w/cpp/language/copy_constructor.html</a>)
-и оператор копирования (<a
-href="https://en.cppreference.com/w/cpp/language/as_operator.html">https://en.cppreference.com/w/cpp/language/as_operator.html</a>).
-Итого 3! Копирование в таких классах должно быть “глубоким”, с
-выделением нового блока памяти и копированием всех данных.</p>
+href="https://en.cppreference.com/w/cpp/language/copy_constructor.html">Конструктор
+копирования</a>) и оператор копирования (<a
+href="https://en.cppreference.com/w/cpp/language/as_operator.html">Оператор
+копирующего присваивания</a>). Итого 3! Копирование в таких классах
+должно быть “глубоким”, с выделением нового блока памяти и копированием
+всех данных.</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>    SimpleArray<span class="op">(</span><span class="at">const</span> SimpleArray<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> other<span class="op">):</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>        <span class="va">memory_</span><span class="op">{</span><span class="kw">new</span> T<span class="op">[</span>other<span class="op">.</span><span class="va">size_</span><span class="op">]},</span></span>
@@ -115,7 +118,8 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#c
 <p>Это должно было быть начало части 3, но я подзастрял с демонстрацией
 лишних копирований. Оказалось, что добиться их не так просто из-за
 оптимизаций, избегающих копирования - copy elision (<a
-href="https://en.cppreference.com/w/cpp/language/copy_elision.html">https://en.cppreference.com/w/cpp/language/copy_elision.html</a>)</p>
+href="https://en.cppreference.com/w/cpp/language/copy_elision.html">Copy
+elision на cppreference</a>)</p>
 <p>Я хотел продемострировать лишнее копирование, добавив оператор
 <code>+</code>, объединяющий два массива, а также добавив логирование в
 конструктор копирования и оператор копирующего присваивания:</p>

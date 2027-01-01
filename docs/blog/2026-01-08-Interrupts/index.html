@@ -47,10 +47,8 @@ STM32 — SysTick и EXTI</a></li>
 </div>
 <p>Читаю про STM32 NVIC</p>
 <p>Похоже, конспект опять будет в нескольких частях 🤯</p>
-<figure>
-<img src="images/photo_56@07-01-2026_16-26-25.jpg" alt="Photo" />
-<figcaption aria-hidden="true">Photo</figcaption>
-</figure>
+<p><img src="images/photo_56@07-01-2026_16-26-25.jpg"
+alt="Светофор и диспетчерская вышка в сравнении AVR и NVIC" /></p>
 <h2 id="stm32-исключенияпрерывания">STM32: исключения/прерывания</h2>
 <p>Работа с прерываниями для STM32F10xxx подробно описана в
 <code>PM0056 (Programming Manual)</code></p>
@@ -83,7 +81,8 @@ STM32 — SysTick и EXTI</a></li>
 исключений, которая задается в startup скрипте. Он поставляется с CMSIS,
 но можно и свой написать.</p>
 <p><a
-href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/gcc/startup_stm32f103x6.s#L129">https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/gcc/startup_stm32f103x6.s#L129</a></p>
+href="https://github.com/STMicroelectronics/cmsis-device-f1/blob/c8e9a4a4f16b6d2cb2a2083cbe5161025280fb22/Source/Templates/gcc/startup_stm32f103x6.s#L129">startup_stm32f103x6.s,
+строка 129</a></p>
 <p>Отрывок:</p>
 <pre><code>g_pfnVectors:
 ...

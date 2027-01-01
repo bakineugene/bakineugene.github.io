@@ -37,8 +37,7 @@
 <p class="date">2025-09-15</p>
 </header>
 <p><a href="../../topics/index.html#cpp">C++ и Qt</a></p>
-<p><em>11:44</em><br />
-TIL:</p>
+<p>TIL:</p>
 <p>В плюсах происходит неявное преобразование к необходимому классу,
 если есть подходящий конструктор.</p>
 <div class="sourceCode" id="cb1"><pre
@@ -74,10 +73,8 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./main.cpp:17:13:</span> error: conversion from ‘int’ to non-scalar type ‘A’ requested</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>   <span class="ex">17</span> <span class="kw">|</span>     <span class="ex">A</span> a_1 = 2<span class="kw">;</span></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>      <span class="kw">|</span>             <span class="ex">^</span></span></code></pre></div>
-<p>#cpp</p>
 <hr />
-<p><em>11:51</em><br />
-И в обратную сторону тоже работает. Для этого нужно определить
+<p>И в обратную сторону тоже работает. Для этого нужно определить
 специальный оператор:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>operator Type<span class="op">()</span> <span class="dt">const</span><span class="op">;</span></span></code></pre></div>
 <p>например</p>
@@ -112,7 +109,6 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="
 <p>На операторе также работает ключевое слово explicit, запрещающее
 неявное преобразование. Но явное через <code>(int) a</code>, например,
 все еще будет работать</p>
-<p>#cpp</p>
 <div class="nav-home">
 <p><a href="https://bakineugene.github.io/">На главную</a></p>
 </div>

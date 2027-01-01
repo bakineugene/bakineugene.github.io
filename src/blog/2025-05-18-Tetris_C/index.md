@@ -17,6 +17,5 @@ summary: "Прототип для отладки на компьютере, пр
 
 ## Правила
 
-Фигуры в тетрисе называются тетрамино ([https://ru.wikipedia.org/wiki/Тетрамино](https://ru.wikipedia.org/wiki/Тетрамино))  
-Вот здесь есть summary по различным правилам вращения - [https://strategywiki.org/wiki/Tetris/Rotation_systems](https://strategywiki.org/wiki/Tetris/Rotation_systems)  
-
+Фигуры в тетрисе называются тетрамино ([Тетрамино в Википедии](https://ru.wikipedia.org/wiki/Тетрамино))\
+Вот здесь есть summary по различным правилам вращения - [Правила вращения на StrategyWiki](https://strategywiki.org/wiki/Tetris/Rotation_systems)
