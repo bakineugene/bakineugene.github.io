@@ -298,17 +298,3 @@ a.tag:hover { background: #d7e8f7; }
 .repository-links a:first-child { background: var(--text); color: white; }
 .repository-links a:hover { border-color: var(--link); text-decoration: underline; }
 details .repository-links { padding-bottom: 1em; }
-.wiring {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  font-size: 0.9em;
-  text-align: center;
-}
-.wiring p { margin: 0; }
-.wiring p:first-child { grid-column: 1 / -1; }
-.wiring img { border: 1px solid var(--line); box-sizing: border-box; }
-.wiring a:hover img { border-color: var(--link); }
-@media (max-width: 32rem) {
-  .wiring { grid-template-columns: 1fr; }
-}

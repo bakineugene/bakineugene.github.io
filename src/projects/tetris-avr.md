@@ -3,7 +3,8 @@ title: Тетрис на AVR
 repository: bakineugene/tetris_c
 ---
 
-Тетрис на C в двух вариантах. Для компьютера — SDL2, для микроконтроллера AVR — светодиодные матрицы с драйверами MAX7219.
+::: project-intro
+:::
 
 ## История проекта
 
@@ -12,6 +13,9 @@ repository: bakineugene/tetris_c
 3. [Подключение светодиодной матрицы через MAX7219](../blog/2025-06-12-max7219/index.html)
 4. [Вращение у стен, предпросмотр и границы игрового поля](../blog/2025-07-19-Tetris_C/index.html)
 5. [Печать крепления для MAX7219](../blog/2025-07-26-Tetris_C/index.html)
+
+::: project-details
+:::
 
 По теме · [Воспроизведение звука на AVR](../blog/2025-07-02-AVR_Sound/index.html)
 

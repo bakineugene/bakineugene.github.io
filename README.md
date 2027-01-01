@@ -38,8 +38,9 @@ bakineugene.github.io/
 sudo apt-get install pandoc make rsync
 
 # Clone repository with submodules
-git clone --recursive https://github.com/bakineugene/bakineugene.github.io
+git clone https://github.com/bakineugene/bakineugene.github.io
 cd bakineugene.github.io
+git submodule update --init resume projects/garland projects/tetris-avr
 
 # Build the site
 make
@@ -99,17 +100,19 @@ Pandoc adds GitHub and README links to the project page and to the project
 menu of each post marked `project: <id>`. Keep the ordered list for posts
 and use ordinary links or bullet lists for other resources.
 
-The garland diagrams and PDF are local copies from the revision linked under
-the gallery. To refresh them from a reviewed checkout, run the following
-from the site root, then update the revision link in `src/projects/garland.md`
-and run `make`.
+Add the project as a submodule at `projects/<id>`. Initialize only the
+top-level submodules. Nested firmware dependencies may require SSH and
+are unnecessary for the site.
 
-```bash
-repo=../attiny13a_new_years_lights
-git -C "$repo" rev-parse HEAD
-git -C "$repo" archive HEAD docs/schematic.svg docs/breadboard.svg docs/layout.svg docs/layout.pdf |
-  tar -x --strip-components=1 -C src/projects/garland
-```
+Write `SITE.md` in the project repository using GitHub Markdown without a
+page title. The site inserts the introduction before the post list and
+everything from the first heading into the `project-details` block.
+Only `SITE.md` is read from each project. Relative file links (including
+schematics and PDFs) open on GitHub on the project's `main` branch.
+No project assets are copied into the site.
+
+Publish the project commit first, then commit the updated submodule pointer
+and rebuilt `docs/projects/` in this repository.
 
 ## Deployment
 

@@ -40,14 +40,16 @@ href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 на GitHub</a> <a
 href="https://github.com/bakineugene/attiny13a_new_years_lights#readme">README</a>
 </div>
-<p>Гирлянда на WS2812 с контроллером ATtiny13A. У гирлянды девять
-цветовых режимов. Короткое нажатие на кнопку включает следующий режим,
-длинное сохраняет выбранный режим в EEPROM.</p>
+<p>По гирлянде из ста адресных светодиодов WS2812 бежит цветная волна. У
+неё девять режимов и одна кнопка. Короткое нажатие переключает режимы по
+кругу. Чтобы гирлянда при следующем включении зажглась в любимом режиме,
+достаточно удержать кнопку около секунды и отпустить. В ответ гирлянда
+быстро переберёт все девять режимов и вернётся к выбранному.</p>
 <p><a
 href="https://github.com/bakineugene/attiny13a_new_years_lights/blob/main/main.c">Прошивка
-(main.c)</a> · <a href="#wiring">Схемы и монтаж</a> · <a
-href="garland/layout.pdf" download="garland.pdf">Скачать PDF, 3 листа
-A4</a></p>
+для ATtiny13A</a> · <a href="#схемы-и-монтаж">Схемы и монтаж</a> · <a
+href="https://github.com/bakineugene/attiny13a_new_years_lights/blob/main/docs/layout.pdf">PDF,
+3 листа A4</a></p>
 <h2 id="история-проекта">История проекта</h2>
 <ol type="1">
 <li><a href="../blog/2025-12-14-WS2812/index.html">Первые огоньки на
@@ -61,23 +63,42 @@ WS2812, замеры мощности и выбор ATtiny13A</a></li>
 <li><a href="../blog/2026-01-20-Avr/index.html">Короткое нажатие для
 смены режима, длинное для сохранения</a></li>
 </ol>
+<h2 id="откуда-берутся-девять-режимов">Откуда берутся девять
+режимов</h2>
+<p>В памяти ATtiny13A хранятся две таблицы яркости. Одна задаёт плавную
+волну, другая — волну с более ярким и широким гребнем. Каждый следующий
+светодиод берёт значение на одну позицию дальше по таблице. Примерно раз
+в 100 мс прошивка сдвигает начало отсчёта на один шаг, и волна бежит
+вдоль гирлянды.</p>
+<p>В первых трёх режимах плавная волна окрашена в зелёный, красный или
+синий. В остальных к ней добавляется вторая волна другого цвета. Для
+каждой пары цветов есть два варианта в зависимости от того, на какой из
+них приходится более яркая волна.</p>
+<h2 id="как-гирлянда-запоминает-выбор">Как гирлянда запоминает
+выбор</h2>
+<p>Переключать режимы можно сколько угодно. Прошивка записывает номер
+режима в EEPROM только при долгом нажатии. Каждый раз она переходит к
+следующей из 64 ячеек, а после последней возвращается к первой. Так
+записи распределяются по всей памяти.</p>
+<h2 id="схемы-и-монтаж">Схемы и монтаж</h2>
+<ul>
+<li><a
+href="https://github.com/bakineugene/attiny13a_new_years_lights/blob/main/docs/schematic.svg">Принципиальная
+схема</a> — питание, кнопка и подключение первого светодиода к
+ATtiny13A.</li>
+<li><a
+href="https://github.com/bakineugene/attiny13a_new_years_lights/blob/main/docs/breadboard.svg">Беспаечная
+макетка</a> — как собрать гирлянду для проверки.</li>
+<li><a
+href="https://github.com/bakineugene/attiny13a_new_years_lights/blob/main/docs/layout.svg">Плата
+под пайку</a> — расположение компонентов и соединения со стороны
+пайки.</li>
+</ul>
+<p><a
+href="https://github.com/bakineugene/attiny13a_new_years_lights/blob/main/docs/layout.pdf">Все
+три листа в одном PDF для печати на A4</a></p>
 <p>По теме · <a href="../series/attiny13a.html">ATtiny13A на
 практике</a></p>
-<h2 id="wiring">Схемы и монтаж</h2>
-<div class="wiring">
-<p><a href="garland/schematic.svg"><img src="garland/schematic.svg"
-alt="Принципиальная схема гирлянды на ATtiny13A" /></a></p>
-<p><a href="garland/breadboard.svg"><img src="garland/breadboard.svg"
-alt="Монтаж на беспаечной макетной плате" /> Беспаечная макетка</a></p>
-<p><a href="garland/layout.svg"><img src="garland/layout.svg"
-alt="Расположение компонентов и соединений со стороны пайки" /> Плата
-под пайку</a></p>
-</div>
-<p><a
-href="https://github.com/bakineugene/attiny13a_new_years_lights#wiring">Инструкция
-в README</a> · <a
-href="https://github.com/bakineugene/attiny13a_new_years_lights/tree/7ff8fb2dcf3bbba6173f36bd63553289cdc57789/docs">Версия
-схем на GitHub</a></p>
 <p><a href="../index.html">На главную</a></p>
 </body>
 </html>

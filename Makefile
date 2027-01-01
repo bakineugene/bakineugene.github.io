@@ -54,10 +54,16 @@ $(SYNTAX_CSS): scripts/highlighting.html Makefile
 	@printf '%s\n' '~~~c' 'int x;' '~~~' | pandoc -f markdown -t html5 -M title=syntax --template=$< -o $@.tmp
 	@test -s $@.tmp && mv $@.tmp $@
 
+# Re-read the checked-out project descriptions and assets even after a revision change.
+PROJECT_PAGES := $(patsubst src/%.md,docs/%.html,$(wildcard src/projects/*.md))
+.PHONY: force-projects
+$(PROJECT_PAGES): force-projects
+$(PROJECT_PAGES): PROJECT_FILTER = --lua-filter=project.lua
+
 # Convert markdown to HTML (including the generated homepage).
 docs/%.html: src/%.md Makefile md-to-html-links.lua add-navigation.lua series.lua src/topics/index.md $(wildcard src/series/*.md src/projects/*.md) | $(CSS_DST) $(SYNTAX_CSS)
 	@mkdir -p $(dir $@)
-	pandoc $< -o $@ -s $(PANDOC_CSS) --lua-filter=md-to-html-links.lua --lua-filter=series.lua --lua-filter=add-navigation.lua $(PANDOC_SITE_ROOT_VAR)
+	pandoc $< -o $@ -s $(PANDOC_CSS) --lua-filter=md-to-html-links.lua $(PROJECT_FILTER) --lua-filter=series.lua --lua-filter=add-navigation.lua $(PANDOC_SITE_ROOT_VAR)
 
 # The submodule already tracks the generated resume. Keep ordinary builds offline.
 resume-site:

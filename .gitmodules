@@ -1,3 +1,9 @@
 [submodule "resume"]
 	path = resume
 	url = https://github.com/bakineugene/resume.git
+[submodule "projects/garland"]
+	path = projects/garland
+	url = https://github.com/bakineugene/attiny13a_new_years_lights.git
+[submodule "projects/tetris-avr"]
+	path = projects/tetris-avr
+	url = https://github.com/bakineugene/tetris_c.git
