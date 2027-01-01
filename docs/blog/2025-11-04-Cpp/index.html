@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Eugene" />
   <meta name="dcterms.date" content="2025-11-04" />
-  <title>Создание объектов в C++ и emplace_back</title>
+  <title>Создание и копирование объектов в C++. От объявления переменной до emplace_back</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -35,52 +35,132 @@ href="/#series">Серии</a><a href="/#projects">Проекты</a><a
 href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 </nav>
 <header id="title-block-header">
-<h1 class="title">Создание объектов в C++ и emplace_back</h1>
+<h1 class="title">Создание и копирование объектов в C++. От объявления
+переменной до emplace_back</h1>
 <p class="author">Eugene</p>
 <p class="date">2025-11-04</p>
 </header>
 <p><a href="../../topics/index.html#cpp">C++ и Qt</a></p>
-<p>“Простая”, но “сложная” концепция, которая ломает мозг, если
-приходишь в C++ из другого языка - это создание объектов на стеке.</p>
-<p>Когда пишешь <code>A a;</code> - сразу же происходит выделение памяти
-под объект А. Объявление переменной на стеке и есть создание объекта и
-выделение памяти под него. Такого нет ни в одном другом из хорошо
-знакомых мне языков (Java, Python, JavaScript). Если немного подумать -
-то это очевидно, но поскольку я не привык об этом думать - то с
-непривычки немного едет крыша при написании чего-то более-менее
-сложного.</p>
-<p>Нельзя сделать класс, который рекурсивно ссылается сам на себя:</p>
-<pre><code>class A {
-    A next;
-}</code></pre>
-<p>Компилятор не сможет обработать такой код - чтобы инициализировать A
-нужно инициализировать его поле next, у него тип A - значит нужно
-инициализировать его поле next и т.д. Нужно использовать, например,
-указатели. Очевидно? Да. Но руки сразу тянутся написать именно
-такое.</p>
-<p>Или вот:</p>
+<p>«Простая», но «сложная» концепция, которая ломает мозг, если
+приходишь в C++ из другого языка, — это создание объектов на стеке.</p>
+<h2 id="что-происходит-при-объявлении-переменной">Что происходит при
+объявлении переменной</h2>
+<p>Когда внутри функции пишешь <code>A a;</code>, тут же создаётся
+объект класса <code>A</code>. В Java, например, после такой строчки у
+меня была бы только локальная переменная для хранения ссылки. Сам объект
+ещё предстояло бы создать.</p>
+<p>В C++ у такой локальной переменной автоматическое время хранения.
+Обычно память под неё выделяется на стеке, хотя стандарт C++ этого не
+требует.</p>
+<p>Если немного подумать, то это очевидно. Но поскольку я не привык об
+этом думать, то с непривычки немного едет крыша при написании чего-то
+более-менее сложного. Особенно после хорошо знакомых мне Java, Python и
+JavaScript.</p>
+<h2 id="а-если-у-класса-есть-поле-того-же-типа">А если у класса есть
+поле того же типа?</h2>
+<p>Вот так не скомпилируется.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> A <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    A next<span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Проблема возникает ещё до инициализации. Чтобы определить размер
+<code>A</code>, компилятору нужно знать размер поля <code>next</code>. А
+у него тип <code>A</code>, который мы ещё даже не закончили определять.
+В терминах C++ это неполный тип.</p>
+<p>Можно использовать, например, указатель.</p>
 <div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>vector<span class="op">&lt;</span>string<span class="op">&gt;</span> a <span class="op">=</span> b<span class="op">;</span> </span></code></pre></div>
-<p>Здесь произойдет полное копирование всех элементов вектора b.
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> A <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    A<span class="op">*</span> next <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Размер указателя <code>A*</code> известен, даже если размер самого
+<code>A</code> пока неизвестен.</p>
+<p>Очевидно? Да. Но руки сразу тянутся написать именно так, как в первом
+примере.</p>
+<h2 id="когда-копируется-вектор">Когда копируется вектор</h2>
+<p>Или вот. Есть вектор строк <code>b</code>, и я пишу</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> a <span class="op">=</span> b<span class="op">;</span></span></code></pre></div>
+<p>Здесь произойдёт копирование всех элементов вектора <code>b</code>.
 Очевидно? Опять очевидно, но легко пропустить, когда привык к другому
 поведению.</p>
-<p>Мало того, при таком присваивании вызывается специальный конструктор
-- называется конструктор копирования.</p>
-<p>И это постоянно нужно держать в голове - передаем ли как ссылку или
-как значение в данном месте? Нет ли случайного копирования без
-нужды?</p>
-<p>Опять банальный пример:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> A <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>vector<span class="op">&lt;</span>A<span class="op">&gt;</span> list<span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>list<span class="op">.</span>push_back<span class="op">({.</span>name <span class="op">=</span> <span class="st">&quot;some_name&quot;</span><span class="op">});</span></span></code></pre></div>
-<p>Здесь мы сначала создадим временный объект А, после скопируем его в
-вектор, а временный объект уничтожим. Если хочется сразу создать
-структуру в векторе - нужен специальный метод emplace_back.</p>
+<p>А теперь сравним две строчки.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> a <span class="op">=</span> b<span class="op">;</span> <span class="co">// Копирующая инициализация</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> b<span class="op">;</span>                          <span class="co">// Копирующее присваивание</span></span></code></pre></div>
+<p>В первой строке вектора <code>a</code> ещё нет. Чтобы создать его из
+<code>b</code>, вызывается конструктор копирования. Во второй строке
+<code>a</code> уже существует, и вызывается оператор копирующего
+присваивания.</p>
+<p>И это постоянно нужно держать в голове. Передаём в этом месте объект
+по ссылке или по значению? Нет ли случайного копирования без нужды?</p>
+<h2 id="чем-отличаются-push_back-и-emplace_back">Чем отличаются
+push_back и emplace_back</h2>
+<p>Опять банальный пример. Добавим в вектор две одинаковые структуры
+разными способами.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> A <span class="op">{</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>A<span class="op">&gt;</span> list<span class="op">;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    list<span class="op">.</span>reserve<span class="op">(</span><span class="dv">2</span><span class="op">);</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    list<span class="op">.</span>push_back<span class="op">({.</span>name <span class="op">=</span> <span class="st">&quot;some_name&quot;</span><span class="op">});</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    list<span class="op">.</span>emplace_back<span class="op">(</span><span class="st">&quot;some_name&quot;</span><span class="op">);</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Зачем здесь <code>reserve(2)</code>? Чтобы при добавлении второго
+элемента вектору не пришлось перевыделять память и заодно перемещать
+первый элемент.</p>
+<p>В случае с <code>push_back</code> сначала создаётся временный объект
+<code>A</code>. Из него конструктор перемещения создаёт элемент вектора.
+В конце выражения временный объект уничтожается.</p>
+<p>А в <code>emplace_back</code> передаём сразу имя. Объект
+<code>A</code> создаётся прямо на отведённом для него месте в
+векторе.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Что происходит при добавлении одного элемента</th>
+<th><code>push_back</code></th>
+<th><code>emplace_back</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Создаётся временный объект <code>A</code></td>
+<td>Да</td>
+<td>Нет</td>
+</tr>
+<tr class="even">
+<td>Вызывается конструктор перемещения <code>A</code></td>
+<td>Да</td>
+<td>Нет</td>
+</tr>
+<tr class="odd">
+<td>Уничтожается временный объект <code>A</code></td>
+<td>Да</td>
+<td>Нет</td>
+</tr>
+</tbody>
+</table>
+<p>Тут важно, что именно передать в <code>emplace_back</code>. Если
+написать <code>list.emplace_back(A{.name = "some_name"})</code>, то
+временный объект и перемещение снова появятся.</p>
+<p>Для этого примера нужен <strong>C++20</strong>. В нём появилась и
+запись <code>.name = "some_name"</code>, и возможность <a
+href="https://en.cppreference.com/cpp/language/aggregate_initialization">инициализировать
+агрегаты круглыми скобками</a>. Благодаря последней
+<code>emplace_back("some_name")</code> работает, хотя мы и не написали
+для <code>A</code> конструктор, принимающий строку.</p>
 <div class="post-tags">
 <a href="/#tag/cpp" class="tag">cpp</a>
 </div>

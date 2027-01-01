@@ -15,7 +15,7 @@ title: Рубрики блога
 ## C++ и Qt {#cpp}
 
 - [Неявные преобразования типов и explicit](../blog/2025-09-15-Cpp/index.html)
-- [Создание объектов на стеке и emplace_back](../blog/2025-11-04-Cpp/index.html)
+- [Создание и копирование объектов в C++. От объявления переменной до emplace_back](../blog/2025-11-04-Cpp/index.html)
 - [Первый модуль курса C++ и тренер для йоги на Qt](../blog/2025-10-18-Cpp/index.html)
 
 Проект · [Yogapp — тренер для йоги на Qt](../projects/yogapp.html)
