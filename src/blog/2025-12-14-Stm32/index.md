@@ -13,7 +13,14 @@ summary: "Попытка перенести проект с F1 на G0 заме�
 
 Во-первых, для G0 почему-то не положили в [CMSIS](https://github.com/STMicroelectronics/cmsis-device-g0/tree/f484fe852535f913a02ee79787eafa74dd7f9488/Source/Templates/gcc) скрипт линкера для GCC.
 
-Во-вторых, файлы с настройками всё же существенно отличаются. Например, в обоих проектах тактирование идёт от внутреннего генератора HSI. Но в `SystemClock_Config()` для G0 появился делитель `HSIDiv`, а отдельная настройка `APB2CLKDivider`, которая была в F1, исчезла.
+Во-вторых, файлы с настройками всё же существенно отличаются. Если в `main.c` для F1 заменить только `#include "stm32f1xx_hal.h"` на `#include "stm32g0xx_hal.h"` и проверить файл с заголовками и настройками компилятора для G0, то в `SystemClock_Config()` GCC 13.2.1 выдаёт две ошибки (приведены сокращённо).
+
+```text
+error: 'RCC_CLOCKTYPE_PCLK2' undeclared
+error: 'RCC_ClkInitTypeDef' has no member named 'APB2CLKDivider'
+```
+
+Например, в обоих проектах тактирование идёт от внутреннего генератора HSI. Но в `SystemClock_Config()` для G0 появился делитель `HSIDiv`, а отдельная настройка `APB2CLKDivider`, которая была в F1, исчезла.
 
 Сгенерировал проект в CubeMX и почистил по аналогии с предыдущим ([stm32-g0-cubemx-hal-blink](https://github.com/bakineugene/stm32-g0-cubemx-hal-blink#readme)).
 
@@ -32,12 +39,5 @@ summary: "Попытка перенести проект с F1 на G0 заме�
 | **`HAL_MspInit()`** | [`stm32f1xx_hal_msp.c`](https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/537b6fd0405a7031f7e7fcd25a6bc3e76b50cfea/src/stm32f1xx_hal_msp.c) | [`stm32g0xx_hal_msp.c`](https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/blob/7bb133498b9ccee70bf90c4f8f2713791341b7d0/src/stm32g0xx_hal_msp.c) |
 | Тактирование системной периферии | AFIO | SYSCFG |
 | Настройка SWJ через AFIO | `__HAL_AFIO_REMAP_SWJ_NONJTRST()` | — |
-
-**Отдельный эксперимент.** Если взять `main.c` из проекта для F1, заменить в нём только `#include "stm32f1xx_hal.h"` на `#include "stm32g0xx_hal.h"` и проверить файл с заголовками и настройками компилятора для G0, то уже в `SystemClock_Config()` GCC 13.2.1 выдаёт две ошибки (приведены сокращённо).
-
-```text
-error: 'RCC_CLOCKTYPE_PCLK2' undeclared
-error: 'RCC_ClkInitTypeDef' has no member named 'APB2CLKDivider'
-```
 
 [Видео с результатом](videos/video_11@14-12-2025_00-31-25.mp4)

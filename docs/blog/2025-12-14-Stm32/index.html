@@ -62,11 +62,18 @@ STM32G0 простой заменой репозиториев HAL и CMSIS на
 <p>Во-первых, для G0 почему-то не положили в <a
 href="https://github.com/STMicroelectronics/cmsis-device-g0/tree/f484fe852535f913a02ee79787eafa74dd7f9488/Source/Templates/gcc">CMSIS</a>
 скрипт линкера для GCC.</p>
-<p>Во-вторых, файлы с настройками всё же существенно отличаются.
-Например, в обоих проектах тактирование идёт от внутреннего генератора
-HSI. Но в <code>SystemClock_Config()</code> для G0 появился делитель
-<code>HSIDiv</code>, а отдельная настройка <code>APB2CLKDivider</code>,
-которая была в F1, исчезла.</p>
+<p>Во-вторых, файлы с настройками всё же существенно отличаются. Если в
+<code>main.c</code> для F1 заменить только
+<code>#include "stm32f1xx_hal.h"</code> на
+<code>#include "stm32g0xx_hal.h"</code> и проверить файл с заголовками и
+настройками компилятора для G0, то в <code>SystemClock_Config()</code>
+GCC 13.2.1 выдаёт две ошибки (приведены сокращённо).</p>
+<pre class="text"><code>error: &#39;RCC_CLOCKTYPE_PCLK2&#39; undeclared
+error: &#39;RCC_ClkInitTypeDef&#39; has no member named &#39;APB2CLKDivider&#39;</code></pre>
+<p>Например, в обоих проектах тактирование идёт от внутреннего
+генератора HSI. Но в <code>SystemClock_Config()</code> для G0 появился
+делитель <code>HSIDiv</code>, а отдельная настройка
+<code>APB2CLKDivider</code>, которая была в F1, исчезла.</p>
 <p>Сгенерировал проект в CubeMX и почистил по аналогии с предыдущим (<a
 href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink#readme">stm32-g0-cubemx-hal-blink</a>).</p>
 <table>
@@ -163,15 +170,6 @@ style="text-align: left;"><code>__HAL_AFIO_REMAP_SWJ_NONJTRST()</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Отдельный эксперимент.</strong> Если взять
-<code>main.c</code> из проекта для F1, заменить в нём только
-<code>#include "stm32f1xx_hal.h"</code> на
-<code>#include "stm32g0xx_hal.h"</code> и проверить файл с заголовками и
-настройками компилятора для G0, то уже в
-<code>SystemClock_Config()</code> GCC 13.2.1 выдаёт две ошибки
-(приведены сокращённо).</p>
-<pre class="text"><code>error: &#39;RCC_CLOCKTYPE_PCLK2&#39; undeclared
-error: &#39;RCC_ClkInitTypeDef&#39; has no member named &#39;APB2CLKDivider&#39;</code></pre>
 <p><a href="videos/video_11@14-12-2025_00-31-25.mp4"
 class="video-link"><span class="video-poster"><img
 src="videos/video_11@14-12-2025_00-31-25.poster.webp" decoding="async"
