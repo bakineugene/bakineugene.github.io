@@ -14,7 +14,7 @@ title: Рубрики блога
 
 ## C++ и Qt {#cpp}
 
-- [Списки инициализации полей класса](../blog/2025-08-24-Documentation/index.html)
+- [Списки инициализации полей класса](../blog/2025-08-24-Initializer-List/index.html)
 - [Неявные преобразования типов и explicit](../blog/2025-09-15-Cpp/index.html)
 - [Создание объектов на стеке и emplace_back](../blog/2025-11-04-Cpp/index.html)
 - [Первый модуль C++ и тренер для йоги на Qt](../blog/2025-10-18-Cpp/index.html)
@@ -25,7 +25,7 @@ title: Рубрики блога
 ## Инструменты разработчика {#tools}
 
 - [Диаграммы из текста — PlantUML, D2 и Mermaid](../blog/2025-08-24-Documentation/index.html)
-- [Системный буфер обмена в Vim](../blog/2025-09-15-Cpp/index.html)
+- [Системный буфер обмена в Vim](../blog/2025-09-15-Vim/index.html)
 - [Шпаргалка по GDB](../blog/2026-02-13-Gdb/index.html)
 - [SourceCraft и подключение моделей в VS Code](../blog/2025-12-04-Ai/index.html)
 

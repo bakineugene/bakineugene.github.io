@@ -116,8 +116,8 @@ def generate_blog_listing(blog_dir='src/blog'):
     if not posts:
         return "# Blog\n\nNo blog posts yet.\n"
     
-    # Sort in reverse chronological order (newest first)
-    posts.sort(key=lambda x: x['raw_date'], reverse=True)
+    # Keep same-day posts in a consistent order across filesystems.
+    posts.sort(key=lambda x: (x['raw_date'], x['dirname']), reverse=True)
     
     # Generate markdown
     lines = ["# Blog Posts\n"]

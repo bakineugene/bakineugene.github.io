@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Eugene" />
+  <meta name="dcterms.date" content="2025-09-15" />
+  <title>Системный буфер обмена в Vim</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="/syntax.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<div class="nav-home">
+<p><a href="https://bakineugene.github.io/">На главную</a></p>
+</div>
+<header id="title-block-header">
+<h1 class="title">Системный буфер обмена в Vim</h1>
+<p class="author">Eugene</p>
+<p class="date">2025-09-15</p>
+</header>
+<p><a href="../../topics/index.html#tools">Инструменты
+разработчика</a></p>
+<p><em>17:29</em><br />
+TIL: Копирование в системный буфер обмена в Vim</p>
+<p>В базовой версии Vim (который <code>sudo apt install vim</code> aka
+<code>vim.basic</code>) отсутствует поддержка системного буфера обмена
+Для работы с ним необходимо установить сборку vim-gtk3</p>
+<p>Пример команды на копирование текущего файла в системный буфер</p>
+<pre><code>&quot;+yggG</code></pre>
+<p>При этом vim.gtk3 точно так же работает в терминале и сохраняет все
+остальные функции vim.basic</p>
+<p>#vim</p>
+<div class="nav-home">
+<p><a href="https://bakineugene.github.io/">На главную</a></p>
+</div>
+</body>
+</html>
