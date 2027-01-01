@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Yogapp — тренер для йоги на Qt</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="/syntax.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<nav id="top" class="site-nav" aria-label="Основная навигация">
+<a href="/" class="site-name">Евгений Бакин</a><a
+href="/#blog-posts">Блог</a><a href="/topics/index.html">Рубрики</a><a
+href="/#series">Серии</a><a href="/#projects">Проекты</a><a
+href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
+</nav>
+<header id="title-block-header">
+<h1 class="title">Yogapp — тренер для йоги на Qt</h1>
+</header>
+<div class="repository-links">
+<a href="https://github.com/bakineugene/yogapp">Код на GitHub</a> <a
+href="https://github.com/bakineugene/yogapp#readme">README</a>
+</div>
+<p>Yogapp — тренер для йоги на C++ и Qt 6. При запуске начинается
+«Приветствие солнцу». На экране появляется первая поза, звучит
+инструкция. Дальше можно заниматься, не отвлекаясь на переключение
+картинок.</p>
+<p><a
+href="../blog/2025-10-18-Cpp/images/photo_39@18-10-2025_23-36-43.jpg"><img
+src="../blog/2025-10-18-Cpp/images/photo_39@18-10-2025_23-36-43.preview.webp"
+alt="Окно Yogapp с упражнением и стрелками для переключения поз" /></a></p>
+<h2 id="запись-в-блоге">Запись в блоге</h2>
+<ol type="1">
+<li><a href="../blog/2025-10-18-Cpp/index.html">Первый модуль C++ и мой
+тренер для йоги на Qt</a></li>
+</ol>
+<h2 id="когда-пора-менять-позу">Когда пора менять позу</h2>
+<p>Для первого упражнения в <a
+href="https://github.com/bakineugene/yogapp/blob/main/yogasequence.h">списке
+поз</a> задано всего три секунды. Что делать, если за это время озвучка
+ещё не закончилась? А если голос уже замолчал, но позу нужно удерживать
+ещё полминуты?</p>
+<p>В <a
+href="https://github.com/bakineugene/yogapp/blob/main/mainwindow.cpp">MainWindow</a>
+одновременно запускаются таймер и плеер. Когда истекает время, окно
+вызывает у <code>YogaSequence</code> метод <code>OnTimer()</code>. Когда
+плеер доходит до конца записи — <code>OnAudioFinished()</code>. Каждый
+метод отмечает своё событие и проверяет, произошло ли второе. Кто бы ни
+финишировал последним, именно он и запустит переход к следующей
+позе.</p>
+<p>Стрелки внизу окна позволяют в любой момент перейти к соседнему
+упражнению. Для новой позы отсчёт и озвучка начинаются заново.</p>
+<h2 id="как-устроен-комплекс">Как устроен комплекс</h2>
+<p>В комплексе 18 шагов и восемь разных поз. Например, «собака мордой
+вниз» встречается трижды. В первый раз на неё отведено 30 секунд, в
+следующие два — по минуте. Картинка и запись при этом одни и те же.</p>
+<p>Имя позы используется сразу в двух путях к <a
+href="https://github.com/bakineugene/yogapp/blob/main/resources.qrc">ресурсам
+приложения</a>. Для <code>down_dog</code> это <a
+href="https://github.com/bakineugene/yogapp/blob/main/images/down_dog.jpeg">изображение</a>
+и <a
+href="https://github.com/bakineugene/yogapp/blob/main/sounds/down_dog.mp3">голосовая
+инструкция</a>.</p>
+<p><a href="../index.html">На главную</a></p>
+</body>
+</html>

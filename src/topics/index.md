@@ -18,6 +18,8 @@ title: Рубрики блога
 - [Создание объектов на стеке и emplace_back](../blog/2025-11-04-Cpp/index.html)
 - [Первый модуль C++ и тренер для йоги на Qt](../blog/2025-10-18-Cpp/index.html)
 
+Проект · [Yogapp — тренер для йоги на Qt](../projects/yogapp.html)
+
 Серия · [Управление памятью в C++](../series/cpp-memory.html)
 
 ## Инструменты разработчика {#tools}

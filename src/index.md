@@ -26,6 +26,7 @@ Backend-разработчик в Яндексе.
 
 - [Тетрис на AVR](projects/tetris-avr.html)
 - [Новогодняя гирлянда](projects/garland.html)
+- [Yogapp — тренер для йоги на Qt](projects/yogapp.html)
 :::
 
 ::: {#articles}

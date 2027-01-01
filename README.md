@@ -40,7 +40,7 @@ sudo apt-get install pandoc make rsync python3-pil ffmpeg
 # Clone repository with submodules
 git clone https://github.com/bakineugene/bakineugene.github.io
 cd bakineugene.github.io
-git submodule update --init resume projects/garland projects/tetris-avr
+git submodule update --init resume projects/garland projects/tetris-avr projects/yogapp
 
 # Build the site
 make

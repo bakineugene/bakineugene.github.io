@@ -7,3 +7,6 @@
 [submodule "projects/tetris-avr"]
 	path = projects/tetris-avr
 	url = https://github.com/bakineugene/tetris_c.git
+[submodule "projects/yogapp"]
+	path = projects/yogapp
+	url = https://github.com/bakineugene/yogapp.git
