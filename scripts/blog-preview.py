@@ -1,4 +1,4 @@
-"""Generate blog previews for Pandoc or refresh all video posters manually."""
+"""Generate missing previews for Pandoc or explicitly refresh existing ones."""
 import argparse
 from io import BytesIO
 import os
@@ -33,9 +33,8 @@ def generate(original, force=False):
     video = original.suffix.lower() == ".mp4"
     suffix = ".poster.webp" if video else ".preview.webp"
     preview = Path("docs/blog") / relative.with_suffix(suffix)
-    if force or not preview.exists() or preview.stat().st_mtime < max(
-        original.stat().st_mtime, Path(__file__).stat().st_mtime
-    ):
+    # Previews are committed. Checkout timestamps do not indicate changed media.
+    if force or not preview.is_file():
         preview.parent.mkdir(parents=True, exist_ok=True)
         with video_frame(original) if video else Image.open(original) as image:
             thumb = ImageOps.exif_transpose(image)
@@ -50,10 +49,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--videos", action="store_true", help="scan src/blog for MP4s")
+    mode.add_argument("--refresh", type=Path, help="regenerate one source JPEG or MP4")
     mode.add_argument("--page", nargs=2, metavar=("MARKDOWN", "URL"))
     parser.add_argument("--force", action="store_true", help="replace existing previews")
     args = parser.parse_args()
-    if args.videos:
+    if args.refresh:
+        if args.refresh.suffix.lower() not in {".jpg", ".jpeg", ".mp4"}:
+            parser.error("--refresh expects a JPEG or MP4 in src/blog")
+        print(generate(args.refresh.resolve(), force=True)[0])
+    elif args.videos:
         for path in sorted(BLOG.rglob("*")):
             if path.suffix.lower() == ".mp4" and path.is_file():
                 print(generate(path, args.force)[0])

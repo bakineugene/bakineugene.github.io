@@ -110,9 +110,20 @@ a representative frame from the first 40 frames. The poster lives beside
 the published MP4 as `timer.poster.webp`. CSS draws the play button.
 The browser requests the video only when the reader follows the link.
 
+A normal `make` reuses existing previews regardless of checkout timestamps.
+It creates a preview the first time a post references a new JPEG or MP4.
+A clean build regenerates missing previews. If you replace a file under
+the same name, refresh its preview explicitly and rebuild the HTML to
+update the dimensions.
+
+```sh
+/usr/bin/python3 scripts/blog-preview.py --refresh src/blog/2025-07-19-Tetris_C/videos/tetris_hard_19072025.mp4
+make -B
+```
+
 Run `make video-previews` to regenerate every poster, or
-`/usr/bin/python3 scripts/blog-preview.py --videos` to process only missing
-or outdated posters. If FFmpeg is not on PATH, set `FFMPEG` to its executable path or place it in
+`/usr/bin/python3 scripts/blog-preview.py --videos` for missing posters only.
+If FFmpeg is not on PATH, set `FFMPEG` to its executable path or place it in
 `.tools/ffmpeg` (ignored by Git).
 
 ### Project repositories
