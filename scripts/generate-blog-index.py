@@ -123,18 +123,16 @@ def generate_blog_listing(blog_dir='src/blog'):
     lines = ["# Blog Posts\n"]
     for post in posts:
         link = f"blog/{post['dirname']}/index.html"
-        lines.append(f"- **{post['date']}**: [{post['title']}]({link})")
-        # Optional: Add author/tags if available
-        if 'tags' in post and post['tags']:
-            if isinstance(post['tags'], list):
-                tags_str = ', '.join(post['tags'])
-            else:
-                tags_str = str(post['tags'])
-            if (len(tags_str) > 0):
-                lines[-1] += f" *(tags: {tags_str})*"
-        if 'summary' in post:
-            lines[-1] += f" — {post['summary']}"
-    
+        entry = f"- [{post['date']}]{{.post-date}} [{post['title']}]({link}){{.post-title}}"
+        if post.get('summary'):
+            entry += f" {post['summary']}"
+        tags = post.get('tags')
+        if isinstance(tags, list):
+            tags = ', '.join(filter(None, tags))
+        if tags:
+            entry += f" [Теги · {tags}]{{.post-tags}}"
+        lines.append(entry)
+
     return '\n'.join(lines)
 
 if __name__ == '__main__':

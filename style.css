@@ -1,152 +1,178 @@
-/* ===== Base ===== */
 :root {
-  --bg: #ffffff;
-  --text: #1a1a1a;
-  --muted: #6b7280;
-  --link: #2563eb;
-  --border: #e5e7eb;
-  --code-bg: #f6f8fa;
-  --quote: #f9fafb;
+  --text: #202b38;
+  --muted: #526379;
+  --link: #1557ab;
+  --line: #dce3eb;
+  --surface: #f5f7fa;
 }
 
-/* ===== Layout ===== */
 body {
-  margin: 0;
-  padding: 2rem 1rem;
-  background: var(--bg);
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 3rem) clamp(1rem, 4vw, 2rem) 4rem;
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.7;
+  background: white;
+  font: clamp(1rem, 0.95rem + 0.25vw, 1.125rem)/1.65 system-ui, sans-serif;
+  overflow-wrap: anywhere;
 }
 
-main, body > * {
-  max-width: 720px;
-}
-
-/* ===== Typography ===== */
 h1, h2, h3, h4 {
-  line-height: 1.25;
-  margin-top: 2rem;
-  margin-bottom: 1rem;
-  font-weight: 600;
+  margin: 1.8em 0 0.65em;
+  line-height: 1.23;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: 2rem;
+  font-size: clamp(1.7rem, 1.4rem + 1.5vw, 2.4rem);
+  letter-spacing: -0.025em;
+  margin-top: 0.7em;
 }
 
 h2 {
-  font-size: 1.5rem;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 0.3rem;
+  font-size: 1.45em;
 }
 
-h3 {
-  font-size: 1.25rem;
-}
+h3 { font-size: 1.2em; }
+p { margin: 1em 0; }
+ul, ol { padding-left: 1.4em; }
+li { margin-block: 0.45em; }
 
-p {
-  margin: 1rem 0;
-}
-
-/* ===== Links ===== */
 a {
   color: var(--link);
-  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  text-decoration-color: #9fbce1;
 }
 
-a:hover {
-  text-decoration: underline;
-}
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 
-/* ===== Lists ===== */
-ul, ol {
-  padding-left: 1.5rem;
-}
-
-li {
-  margin: 0.5rem 0;
-}
-
-/* ===== Code ===== */
-code {
-  background: var(--code-bg);
-  padding: 0.2em 0.4em;
-  border-radius: 6px;
-  font-size: 0.9em;
-}
-
-pre {
-  background: var(--code-bg);
-  padding: 1rem;
-  border-radius: 8px;
-  overflow-x: auto;
-  border: 1px solid var(--border);
-}
-
-pre code {
-  background: none;
-  padding: 0;
-}
-
-/* ===== Blockquotes ===== */
-blockquote {
-  border-left: 4px solid var(--border);
-  background: var(--quote);
-  margin: 1.5rem 0;
-  padding: 0.75rem 1rem;
+/* Article header and reading order */
+#title-block-header { margin-bottom: 1.4em; }
+.title { margin-bottom: 0.3em; }
+.author, .date, small, .meta, figcaption, .post-tags, .post-date {
   color: var(--muted);
+  font-size: 0.875em;
 }
 
-/* ===== Navigation links ===== */
+.author, .date { display: inline; }
+.date::before { content: " · "; }
 
+.nav-home p { margin: 0; }
 .nav-home a {
   display: inline-block;
-  padding: 0.5rem 0.5rem;
+  padding-block: 0.5rem;
+  font-size: 0.92em;
+}
+
+details {
+  margin: 0.6em 0;
+  background: var(--surface);
+  border-radius: 0.5rem;
+  padding-inline: 1em;
+  font-size: 0.94em;
+}
+
+summary {
   color: var(--link);
-  font-weight: 500;
-  text-decoration: none;
-  border: 1px solid var(--link);
+  font-weight: 600;
+  padding-block: 0.75em;
+  cursor: pointer;
 }
 
-.nav-home a:hover {
-  background-color: var(--link);
-  color: white;
+details ol { margin: 0; padding-bottom: 0.75em; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+
+/* Chronological listing */
+#blog-posts { margin-top: 1.5em; font-size: 1.5em; }
+#blog-posts + ul { list-style: none; padding: 0; }
+#blog-posts + ul > li {
+  border-top: 1px solid var(--line);
+  padding-block: 1.35em;
+  margin: 0;
+}
+
+.post-date, .post-tags { display: block; }
+.post-title {
+  display: block;
+  font-size: 1.22em;
+  font-weight: 650;
+  line-height: 1.35;
+  margin: 0.2em 0 0.4em;
   text-decoration: none;
 }
 
-/* ===== Tables ===== */
+.post-title:hover { text-decoration: underline; }
+.post-tags { margin-top: 0.4em; }
+.post-tags + br { display: none; }
+#blog-posts + ul a:not(.post-title) { font-size: 0.9em; }
+
+/* Pandoc keeps syntax colors in syntax.css. */
+code {
+  font-family: ui-monospace, "DejaVu Sans Mono", monospace;
+  font-size: 0.88em;
+  padding: 0.12em 0.28em;
+  border-radius: 0.25rem;
+  background: var(--surface);
+}
+
+pre, pre.sourceCode {
+  margin: 1.25em 0;
+  padding: clamp(0.7rem, 2.5vw, 1.1rem);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow-x: auto;
+  font-size: 1em;
+  line-height: 1.55;
+  tab-size: 4;
+}
+
+pre code { background: none; padding: 0; }
+pre > code.sourceCode > span { line-height: inherit; }
+div.sourceCode { overflow: visible; }
+blockquote {
+  margin: 1.4em 0;
+  padding: 0.2em 1.1em;
+  border-left: 3px solid #749ac8;
+  color: #384960;
+  background: var(--surface);
+}
+
 table {
   border-collapse: collapse;
   width: 100%;
-  margin: 1.5rem 0;
+  margin: 1.5em 0;
+  font-size: 0.93em;
 }
 
 th, td {
-  border: 1px solid var(--border);
-  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  padding: 0.5em 0.7em;
   text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
 }
 
-th {
-  background: var(--code-bg);
+th { background: var(--surface); }
+
+@media screen {
+  table { display: block; overflow-x: auto; }
 }
 
-/* ===== Images ===== */
-img {
+figure { margin: 1.5em 0; }
+img, video, svg {
+  display: block;
   max-width: 100%;
-  border-radius: 8px;
+  height: auto;
+  margin-inline: auto;
 }
 
-/* ===== Horizontal rule ===== */
-hr {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 2rem 0;
-}
+img + img { margin-top: 1rem; }
+figcaption { margin-top: 0.5em; text-align: center; }
 
-/* ===== Subtle meta text ===== */
-small, .meta {
-  color: var(--muted);
+@media print {
+  body { max-width: none; padding: 0; font-size: 11pt; }
+  .nav-home, details { display: none; }
+  pre, pre > code.sourceCode { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
-
