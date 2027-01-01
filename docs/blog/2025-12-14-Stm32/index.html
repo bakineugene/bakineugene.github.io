@@ -77,51 +77,101 @@ href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink#readme">stm32-g0-
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;"></th>
+<th style="text-align: left;">Настройка</th>
 <th style="text-align: left;"><a
-href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink">STM32F1</a></th>
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/tree/537b6fd0405a7031f7e7fcd25a6bc3e76b50cfea">STM32F1</a></th>
 <th style="text-align: left;"><a
-href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink">STM32G0</a></th>
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/tree/7bb133498b9ccee70bf90c4f8f2713791341b7d0">STM32G0</a></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Микроконтроллер</td>
-<td style="text-align: left;">STM32F103C6</td>
-<td style="text-align: left;">STM32G030F6</td>
+<td style="text-align: left;"><strong>Конфигурация HAL</strong></td>
+<td style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/537b6fd0405a7031f7e7fcd25a6bc3e76b50cfea/include/stm32f1xx_hal_conf.h"><code>stm32f1xx_hal_conf.h</code></a></td>
+<td style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/blob/7bb133498b9ccee70bf90c4f8f2713791341b7d0/include/stm32g0xx_hal_conf.h"><code>stm32g0xx_hal_conf.h</code></a></td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Ядро</td>
-<td style="text-align: left;">Cortex-M3</td>
-<td style="text-align: left;">Cortex-M0+</td>
+<td style="text-align: left;"><code>HSI_VALUE</code></td>
+<td style="text-align: left;">8 МГц</td>
+<td style="text-align: left;">16 МГц</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Флаг GCC</td>
-<td style="text-align: left;"><code>-mcpu=cortex-m3</code></td>
-<td style="text-align: left;"><code>-mcpu=cortex-m0plus</code></td>
+<td style="text-align: left;"><code>LSI_VALUE</code></td>
+<td style="text-align: left;">40 кГц</td>
+<td style="text-align: left;">32 кГц</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Макрос устройства</td>
-<td style="text-align: left;"><code>STM32F103x6</code></td>
-<td style="text-align: left;"><code>STM32G030xx</code></td>
+<td style="text-align: left;"><code>TICK_INT_PRIORITY</code></td>
+<td style="text-align: left;"><code>15U</code></td>
+<td style="text-align: left;"><code>3U</code></td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Стартовый файл</td>
-<td style="text-align: left;"><code>startup_stm32f103x6.s</code></td>
-<td style="text-align: left;"><code>startup_stm32g030xx.s</code></td>
+<td style="text-align: left;"><code>INSTRUCTION_CACHE_ENABLE</code></td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;"><code>1U</code></td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Скрипт линкера</td>
-<td style="text-align: left;">Из CMSIS</td>
-<td style="text-align: left;">Сгенерирован CubeMX</td>
+<td
+style="text-align: left;"><strong><code>SystemClock_Config()</code></strong></td>
+<td style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/537b6fd0405a7031f7e7fcd25a6bc3e76b50cfea/src/main.c#L28-L51"><code>main.c</code></a></td>
+<td style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/blob/7bb133498b9ccee70bf90c4f8f2713791341b7d0/src/main.c#L28-L53"><code>main.c</code></a></td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Вывод, который переключает код</td>
-<td style="text-align: left;">PC13</td>
-<td style="text-align: left;">PA8</td>
+<td style="text-align: left;"><code>HSIDiv</code></td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;"><code>RCC_HSI_DIV1</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>APB2CLKDivider</code></td>
+<td style="text-align: left;"><code>RCC_HCLK_DIV1</code></td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>RCC_CLOCKTYPE_PCLK2</code></td>
+<td style="text-align: left;">Входит в маску <code>ClockType</code></td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><code>HAL_PWREx_ControlVoltageScaling()</code></td>
+<td style="text-align: left;">—</td>
+<td
+style="text-align: left;"><code>PWR_REGULATOR_VOLTAGE_SCALE1</code></td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><strong><code>HAL_MspInit()</code></strong></td>
+<td style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/537b6fd0405a7031f7e7fcd25a6bc3e76b50cfea/src/stm32f1xx_hal_msp.c"><code>stm32f1xx_hal_msp.c</code></a></td>
+<td style="text-align: left;"><a
+href="https://github.com/bakineugene/stm32-g0-cubemx-hal-blink/blob/7bb133498b9ccee70bf90c4f8f2713791341b7d0/src/stm32g0xx_hal_msp.c"><code>stm32g0xx_hal_msp.c</code></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Тактирование системной периферии</td>
+<td style="text-align: left;">AFIO</td>
+<td style="text-align: left;">SYSCFG</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Настройка SWJ через AFIO</td>
+<td
+style="text-align: left;"><code>__HAL_AFIO_REMAP_SWJ_NONJTRST()</code></td>
+<td style="text-align: left;">—</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Отдельный эксперимент.</strong> Если взять
+<code>main.c</code> из проекта для F1, заменить в нём только
+<code>#include "stm32f1xx_hal.h"</code> на
+<code>#include "stm32g0xx_hal.h"</code> и проверить файл с заголовками и
+настройками компилятора для G0, то уже в
+<code>SystemClock_Config()</code> GCC 13.2.1 выдаёт две ошибки
+(приведены сокращённо).</p>
+<pre class="text"><code>error: &#39;RCC_CLOCKTYPE_PCLK2&#39; undeclared
+error: &#39;RCC_ClkInitTypeDef&#39; has no member named &#39;APB2CLKDivider&#39;</code></pre>
 <p><a href="videos/video_11@14-12-2025_00-31-25.mp4"
 class="video-link"><span class="video-poster"><img
 src="videos/video_11@14-12-2025_00-31-25.poster.webp" decoding="async"
