@@ -7,7 +7,7 @@ series: stm32
 summary: "Генерация проекта в CubeMX, настройки отладки и сравнение размеров прошивок HAL, SPL и CMSIS с -Og."
 ---
 
-## 8 декабря. HAL и LL
+## HAL и LL
 
 Современные альтернативы SPL — HAL и LL.
 
@@ -23,7 +23,7 @@ summary: "Генерация проекта в CubeMX, настройки отл
 
 P.S. Размер прошивки мигалки с HAL — 3,5 Кбайт ([3608 байт](https://github.com/bakineugene/stm32-f1-cubemx-hal-blink/blob/eb508d92e309f86604eb504f443b6b114be8f722/build/blink.bin)).
 
-## 12 декабря. Загрузка прошивки без Reset
+## Загрузка прошивки без Reset
 
 Немного покопал сгенерированный проект. [Нашлась причина](https://stackoverflow.com/questions/30829838/stm32-flashing-disabled-after-flashing-a-code-without-r-w-protection), по которой не работала загрузка прошивки без зажатого Reset.
 
