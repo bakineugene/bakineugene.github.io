@@ -5,7 +5,7 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="dcterms.date" content="2025-05-18" />
-  <title>Тетрис на C и SDL2</title>
+  <title>Тетрис на C и SDL2. Первый прототип</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -34,13 +34,13 @@ href="/#series">Серии</a><a href="/#projects">Проекты</a><a
 href="/#articles">Статьи</a><a href="/resume/index.html">Резюме</a>
 </nav>
 <header id="title-block-header">
-<h1 class="title">Тетрис на C и SDL2</h1>
+<h1 class="title">Тетрис на C и SDL2. Первый прототип</h1>
 <p class="date">2025-05-18</p>
 </header>
 <div>
 <details><summary>Проект · Тетрис на AVR · Запись 1 из 5</summary>
 <ol>
-<li><strong>Прототип на C и SDL2. Вращение фигур</strong></li>
+<li><strong>Тетрис на C и SDL2. Первый прототип</strong></li>
 <li><a href="../2025-06-08-Tetris_C/index.html">AVR под Linux. Сборка и
 прошивка</a></li>
 <li><a href="../2025-06-12-max7219/index.html">Подключение светодиодной
@@ -63,19 +63,19 @@ src="images/photo_3@22-05-2025_23-07-38.preview.webp" decoding="async"
 width="584" height="900" alt="Тетрис на SDL2" /></a>
 <figcaption>Тетрис на SDL2</figcaption>
 </figure>
-<p>Цель - сделать несложную игрушку на микроконтроллере и вспомнить
+<p>Цель — сделать несложную игрушку на микроконтроллере и вспомнить
 C.<br />
-В качестве первой “жертвы” выбрал “тетрис”.<br />
-Но чтобы проще было отлаживать решил для начала написать вариант для
-десктопа, а уже потом переписать отдельные части, чтобы выполнялось на
-микроконтроллере.</p>
-<p>Целевой “экран” будет состоять из LED матриц 8 * 8.<br />
-Решил, что у меня будет 2 * 3 матрицы - то есть экран 16 * 24.</p>
-<h2 id="правила">Правила</h2>
+В качестве первой «жертвы» выбрал «Тетрис».<br />
+Но чтобы проще было отлаживать, решил для начала написать вариант для
+десктопа, а уже потом переписать отдельные части, чтобы игра запускалась
+на микроконтроллере.</p>
+<p>Целевой “экран” будет состоять из LED-матриц 8 × 8.<br />
+Решил, что у меня будет 2 × 3 матрицы — то есть экран 16 × 24.</p>
+<h2 id="фигуры-и-их-вращение">Фигуры и их вращение</h2>
 <p>Фигуры в тетрисе называются тетрамино (<a
 href="https://ru.wikipedia.org/wiki/Тетрамино">Тетрамино в
 Википедии</a>)<br />
-Вот здесь есть summary по различным правилам вращения - <a
+Вот здесь есть обзор различных правил вращения — <a
 href="https://strategywiki.org/wiki/Tetris/Rotation_systems">Правила
 вращения на StrategyWiki</a></p>
 <script src="/photos.js" defer></script>

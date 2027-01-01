@@ -83,7 +83,7 @@ Backend-разработчик в Яндексе.
 - [08 июня 2025]{.post-date} [AVR под Linux](blog/2025-06-08-Tetris_C/index.html){.post-title} Общая информация и коллекция ссылок по работе с AVR и MAX7219 под линуксом [[avr]{.tag} [max7219]{.tag} [linux]{.tag} [atmega]{.tag} [tetris_c]{.tag}]{.post-tags}
 - [01 июня 2025]{.post-date} [Симуляция фильтров в EasyEDA](blog/2025-06-01-EasyEDA-Filters/index.html){.post-title} Осваиваю симуляцию в EasyEDA на примере частотных фильтров [[cad]{.tag} [electronics]{.tag} [simulation]{.tag} [filters]{.tag}]{.post-tags}
 - [30 мая 2025]{.post-date} [Частотные фильтры](blog/2025-05-30-Frequency-Filters/index.html){.post-title} Генерация постоянного напряжения из ШИМ сигнала с помощью частотного фильтра [[electronics]{.tag} [filters]{.tag} [pwm]{.tag}]{.post-tags}
-- [18 мая 2025]{.post-date} [Тетрис на C и SDL2](blog/2025-05-18-Tetris_C/index.html){.post-title} Прототип для отладки на компьютере, правила вращения фигур и планы на экран из шести светодиодных матриц. [[tetris_c]{.tag}]{.post-tags}
+- [18 мая 2025]{.post-date} [Тетрис на C и SDL2. Первый прототип](blog/2025-05-18-Tetris_C/index.html){.post-title} Первый прототип Тетриса на компьютере и планы по переносу игры на микроконтроллер с экраном из шести светодиодных матриц. [[tetris_c]{.tag}]{.post-tags}
 
 <!-- BLOG_POSTS_END -->
 
